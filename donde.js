@@ -316,7 +316,7 @@ const st=document.createElement("style");st.textContent=`
 .dn-busca input{font-size:1.05rem;padding:14px 16px;border-radius:16px;box-shadow:var(--sombra)}
 .dn-favs,.dn-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;flex-wrap:nowrap}.dn-chips{flex-wrap:wrap}.dn-favs::-webkit-scrollbar{display:none}
 .dn-favs .chip,.dn-chips .chip{flex:0 0 auto;background:#fff;color:var(--ink);border:1.5px solid #f1ecf5;box-shadow:none;padding:7px 12px;font-size:.84rem;border-radius:999px;display:flex;align-items:center;gap:6px}
-.dn-casa{background:#fffaf4;border-radius:24px;padding:10px;box-shadow:var(--sombra);border:1px solid #f1ecf5;margin-top:8px;touch-action:none}
+.dn-casa{background:#fffaf4;border-radius:24px;padding:10px;box-shadow:var(--sombra);border:1px solid #f1ecf5;margin-top:8px;touch-action:pan-y pinch-zoom}
 .plano{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
 .plano.editar{touch-action:none}.plano.editar .hab,.plano.editar .mueble{cursor:grab}
 .hab-n{font:700 10px "Plus Jakarta Sans",system-ui;fill:#3b2a55}
