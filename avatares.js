@@ -310,6 +310,7 @@ const css=`
 .tortilla{transform-box:fill-box;transform-origin:50% 50%;animation:tortilla 1.6s ease-in-out infinite}@keyframes tortilla{0%,15%,100%{transform:translateY(12px) rotate(0)}50%{transform:translateY(-20px) rotate(180deg)}85%{transform:translateY(12px) rotate(360deg)}}
 .nieve circle{animation:conf 4s linear infinite}.nieve circle:nth-child(2n){animation-delay:1.3s}.nieve circle:nth-child(3n){animation-delay:2.6s}
 .lazo{transform-box:fill-box;transform-origin:50% 0;animation:pend 2.2s ease-in-out infinite alternate}
+.vivo .esc>*{transition:opacity .38s ease}.vivo.cambia .esc>*{opacity:0}
 @media (prefers-reduced-motion:reduce){.vivo *{animation:none!important}}
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
@@ -326,5 +327,9 @@ function escena(q){
 window.parejaSVG=function(){return `<div class="vivo" id="pareja">${escena("Vale")}${escena("Achi")}</div>`};
 window.ponerActividad=(q,a,g)=>{actual[q]=a;if(g!==undefined)gafas=g};
 window.cambiarActividad=function(q){elegir(q);if(typeof pintar==="function")pintar()};
+/* con la app abierta, cada minuto cambian de escena (solo se repinta la pareja, sin tocar lo demás) */
+setInterval(()=>{const p=document.getElementById("pareja");if(!p||document.hidden||document.querySelector("dialog[open]"))return;
+  elegir("Vale");elegir("Achi");const t=document.createElement("div");t.innerHTML=window.parejaSVG();
+  p.classList.add("cambia");setTimeout(()=>{const q=document.getElementById("pareja");if(q){q.innerHTML=t.firstElementChild.innerHTML;q.classList.remove("cambia")}},380)},window.VACHI_CAMBIO_MS||60000);
 window.celebrarPareja=function(){const p=document.getElementById("pareja");if(!p)return;p.classList.remove("fiesta");void p.offsetWidth;p.classList.add("fiesta");setTimeout(()=>p.classList.remove("fiesta"),2000)};
 })();
