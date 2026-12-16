@@ -40,6 +40,16 @@ Sin este paso la app funciona, pero cada móvil guarda sus propios datos.
 
 La primera vez, cada una elige "Soy Vale" o "Soy Achi" para que los puntos vayan a la persona correcta.
 
+## 4. Notificaciones (llegan con la app cerrada)
+
+`publicar.py` monta gratis un mini-servidor en Cloudflare (`push-worker.js`) y escribe su dirección en `config.js`.
+Avisa de: «necesito amor», ánimo bajo y lo que necesita, peticiones de ayuda del horario, notitas,
+modos y plan de la noche de cita, y cada martes a las 9:30 (hora del móvil) recuerda la noche de cita.
+
+- **Android (Chrome):** abre Vachi → aviso «Activa las notificaciones» (o Más → 🔔) → Permitir.
+- **iPhone (iOS 16.4 o más):** Safari → Compartir → «Añadir a pantalla de inicio» → abre Vachi DESDE EL ICONO → Soy Vale → 🔔 Activar → Permitir.
+- En Más → 🔔 Notificaciones, si ya están activas, tocar manda una notificación de prueba.
+
 ## Qué tiene
 
 - 🧊 **Nevera / Congelador / Despensa** con semáforo de caducidad (🟢 bien, 🟡 usar pronto, 🔴 caducado).
