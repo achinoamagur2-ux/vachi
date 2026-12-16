@@ -166,11 +166,15 @@ button:active::after{opacity:1;transition:0s}
 <script src="nevera3d.js"></script>
 <script src="emojis.js"></script>
 <script src="extras.js"></script>
+<script src="juegos2.js"></script>
+<script src="capsula.js"></script>
+<script src="sonidos.js"></script>
 <script src="cita.js"></script>
 <script src="recetas.js"></script>
 <script src="ticket.js"></script>
 <script src="donde.js"></script>
 <script src="tablero.js"></script>
+<script src="tareas.js"></script>
 <script src="estamos.js"></script>
 <script src="menu.js"></script>
 <script src="hucha.js"></script>
@@ -456,7 +460,7 @@ V.frases = () => `
   ${S.frases.slice().reverse().map(f=>`<div class="card" onclick="editarFrase('${f.id}')"><div class="quote">“${esc(f.texto)}”</div><div class="muted" style="margin-top:6px">— ${esc(f.quien)}${f.fecha?" · "+esc(f.fecha):""}</div></div>`).join("")||`<div class="empty">Aún no hay frases</div>`}`;
 
 /* ============ Acciones ============ */
-const TITULOS={nevera:["Nuestra","nevera"],inicio:null,compras:["Lista de la","compra"],tareas:["Tareas de","casa"],metas:["Nuestras","metas"],
+const TITULOS={senala:["¿Quién es más","probable?"],dibujo:["Dibuja y","adivina"],cocinaciegas:["Cocina a","ciegas"],trivia:["Trivia de","Chile e Israel"],ruletab:["Ruleta de","besos"],capsula:null,nevera:["Nuestra","nevera"],inicio:null,compras:["Lista de la","compra"],tareas:["Nuestras","misiones"],metas:["Nuestras","metas"],
   mas:["Mucho","más"],juegos:["Juegos de","pareja"],gastos:["Cuentas","claras"],calendario:["Nuestros","planes"],retos:["Retos y","medallas"],
   recuerdos:["Cápsula de","recuerdos"],resumen:["Nuestra","semana"],deseos:["Lista de","deseos"],cita:["Noche de","cita"],horario:["Nuestro","horario"],recetas:["Nuestro","recetario"],donde:null,estamos:["Cómo","estamos"],menu:["Menú de la","semana"],hucha:["Nuestra","hucha"],viajes:["Nuestros","viajes"],pregunta:null,musica:["Nuestra","playlist"],fechas:["Nuestras","fechas"],limpieza:["Limpieza por","zonas"],logros:["Nuestros","logros"],recordatorios:["Que no se nos","olvide"],frases:["Frases","legendarias"]};
 function tituloVista(){
