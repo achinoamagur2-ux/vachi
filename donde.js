@@ -13,7 +13,7 @@ window.EXTRAS_INICIAL = () => ({ ...base(), casaHabs: null, casaMuebles: null, c
 })();
 
 (function(){
-const C = 25, COLS = 12, FILAS = 16;           // celda del plano (unidades SVG)
+const C = 25, COLS = 12, FILAS = 21;           // celda del plano (unidades SVG)
 const sinT = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 
 /* ---------- Catálogo ---------- */
@@ -29,7 +29,8 @@ const HABS = {
   lavadero: {n:"Lavadero",   e:"🧺", c:"#e6f0f7", s:"azulejo"},
   vestidor: {n:"Vestidor",   e:"👗", c:"#fde2f3", s:"alfombra"},
   trastero: {n:"Trastero",   e:"📦", c:"#ece5da", s:"baldosa"},
-  invitados:{n:"Cuarto de invitados", e:"🧳", c:"#e9e3ff", s:"alfombra"}
+  invitados:{n:"Cuarto de invitados", e:"🧳", c:"#e9e3ff", s:"alfombra"},
+  habitacion:{n:"Habitación", e:"🛏️", c:"#ffe4d1", s:"alfombra"}
 };
 const MUEBLES = {
   armario:   {n:"Armario",     w:2, h:1.3},
@@ -81,14 +82,38 @@ const FAVS = [["Llaves","🔑"],["Cartera","👛"],["Cascos","🎧"],["Cargador"
 
 /* ---------- Casa por defecto (se puede cambiar todo) ---------- */
 function casaInicial(){
-  const h=(id,t,x,y,w,hh)=>({id,tipo:t,nombre:HABS[t].n,x,y,w,h:hh});
+  /* Vuestra casa real (Achi la describió el 16 dic): entrada abajo, pasillo hacia el salón;
+     a la izquierda habitación, estudio y cocina; a la derecha el baño 1; al fondo el salón grande,
+     la habitación pequeña a su izquierda y el dormitorio principal con su baño a la izquierda. */
+  const h=(id,t,x,y,w,hh,nombre)=>({id,tipo:t,nombre:nombre||HABS[t].n,x,y,w,h:hh});
   const m=(id,t,x,y,nombre)=>({id,tipo:t,nombre:nombre||MUEBLES[t].n,x,y});
   return {
-    habs:[h("h1","salon",0,0,7,6),h("h2","cocina",7,0,5,6),h("h3","entrada",0,6,4,3),h("h4","bano",8,6,4,4),h("h5","pasillo",4,6,4,3),h("h6","dormitorio",0,9,8,7),h("h7","despacho",8,10,4,6)],
-    muebles:[m("m1","mueble_tv",1.6,1.2),m("m2","estanteria",4.4,3.6),m("m3","alacena",8.5,1.2),m("m4","cajonera",9.6,3.6,"Cajones de la cocina"),m("m5","zapatero",0.8,7.2),m("m6","perchero",2.8,7),m("m7","lavabo",9.6,7.2),m("m8","botiquin",8.6,7.4),m("m9","armario",1,10.2),m("m10","mesilla",4,12.4,"Mesilla de Vale"),m("m11","mesilla",6.4,12.4,"Mesilla de Achi"),m("m12","cajonera",1.2,14.2),m("m13","escritorio",8.8,11.4),m("m14","caja",10.2,14.2,"Caja de cables")]
+    habs:[h("c-banop","bano",0,0,4,4,"Baño principal"),h("c-dorm","dormitorio",4,0,8,4,"Dormitorio principal"),
+      h("c-peq","habitacion",0,4,5,5,"Habitación pequeña"),h("c-salon","salon",5,4,7,5,"Salón grande"),
+      h("c-coc","cocina",0,9,5,4),h("c-est","despacho",0,13,5,4,"Estudio"),h("c-hab","habitacion",0,17,5,4),
+      h("c-pas","pasillo",5,9,3,9),h("c-ent","entrada",5,18,3,3),h("c-bano1","bano",8,11,4,4,"Baño 1")],
+    muebles:[m("m7","lavabo",0.5,0.5,"Lavabo del baño principal"),
+      m("m9","armario",4.5,0.4,"Armario grande"),m("m12","cajonera",6.8,0.5),m("m10","mesilla",8.5,0.5,"Mesilla de Vale"),m("m11","mesilla",8.5,2.1,"Mesilla de Achi"),
+      m("m16","armario",0.4,4.5,"Armario pequeño"),
+      m("m2","estanteria",5.4,4.4),m("m1","mueble_tv",8.6,4.5),
+      m("m3","alacena",0.4,9.5),m("m4","cajonera",2.2,10.9,"Cajones de la cocina"),
+      m("m13","escritorio",0.5,13.6),m("m18","estanteria",2.9,13.4,"Estantería del estudio"),m("m14","caja",3.4,15.1,"Caja de cables"),
+      m("m17","armario",0.4,17.5),
+      m("m6","perchero",6.0,15.4),m("m5","zapatero",5.7,18.4),
+      m("m15","lavabo",8.4,11.4,"Lavabo del baño 1"),m("m8","botiquin",8.5,12.9)]
   };
 }
-const habs = () => S.casaHabs || (S.casaHabs = casaInicial().habs);
+/* Si seguís con la casa de ejemplo, se cambia sola por la vuestra (las cosas guardadas siguen en su mueble) */
+const CASA_EJEMPLO = "h1,salon,0,0,7,6|h2,cocina,7,0,5,6|h3,entrada,0,6,4,3|h4,bano,8,6,4,4|h5,pasillo,4,6,4,3|h6,dormitorio,0,9,8,7|h7,despacho,8,10,4,6";
+function casaReal(){
+  if(!S.casaHabs || S.casaV2) return;
+  const firma = S.casaHabs.map(h=>[h.id,h.tipo,h.x,h.y,h.w,h.h].join(",")).join("|");
+  if(firma!==CASA_EJEMPLO){ S.casaV2 = true; return; }
+  const c = casaInicial(), viejos = S.casaMuebles||[];
+  c.muebles.forEach(m=>{ const v=viejos.find(x=>x.id===m.id); if(v && v.nombre!==MUEBLES[v.tipo].n && !["m4","m10","m11","m14"].includes(v.id)) m.nombre=v.nombre; });
+  S.casaHabs = c.habs; S.casaMuebles = c.muebles; S.casaV2 = true; setTimeout(()=>{ try{guardar()}catch(e){} },0);
+}
+const habs = () => { casaReal(); return S.casaHabs || (S.casaV2 = true, S.casaHabs = casaInicial().habs); };
 const muebles = () => S.casaMuebles || (S.casaMuebles = casaInicial().muebles);
 const mueble = id => muebles().find(x=>x.id===id);
 const habDe = m => { if(!m) return null; const t=MUEBLES[m.tipo]||{w:1,h:1}, cx=m.x+t.w/2, cy=m.y+t.h/2; return habs().find(h=>cx>=h.x&&cx<=h.x+h.w&&cy>=h.y&&cy<=h.y+h.h) || null; };
@@ -98,6 +123,50 @@ const rutaDe = c => { const m=mueble(c.mueble), h=habDe(m); return [h&&h.nombre,
 let modo = "ver", busca = "", foco = null, selMueble = null;   // modo: ver | editar | responder
 window.DONDE = { get modo(){return modo} };
 
+
+/* ---------- Ambiente: camas, sofá, cocina, baños (decoración, no se abren) ---------- */
+const Tn="#3b2a55";
+function ambiente(h){
+  const X=v=>(h.x+v)*C, Y=v=>(h.y+v)*C, R=h.x+h.w, B=h.y+h.h, n=sinT(h.nombre);
+  const cama=(x,y,w,hh,c)=>`<g transform="translate(${x} ${y})"><rect width="${w}" height="${hh}" rx="6" fill="#fff" stroke="${Tn}" stroke-width="1.6"/><rect x="3" y="${hh*.34}" width="${w-6}" height="${hh*.62}" rx="5" fill="${c}" stroke="${Tn}" stroke-width="1.2"/><path d="M3 ${hh*.44} H${w-3}" stroke="#ffffff88" stroke-width="2"/>${w>40?`<rect x="5" y="4" width="${w/2-8}" height="${hh*.22}" rx="4" fill="#fbf6ff" stroke="${Tn}" stroke-width="1"/><rect x="${w/2+3}" y="4" width="${w/2-8}" height="${hh*.22}" rx="4" fill="#fbf6ff" stroke="${Tn}" stroke-width="1"/>`:`<rect x="5" y="4" width="${w-10}" height="${hh*.22}" rx="4" fill="#fbf6ff" stroke="${Tn}" stroke-width="1"/>`}</g>`;
+  const planta=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="6" fill="#d98a5a" stroke="${Tn}" stroke-width="1.2"/><circle cx="-4" cy="-5" r="5" fill="#5ab875"/><circle cx="4" cy="-6" r="5" fill="#4fa865"/><circle cy="-10" r="5" fill="#6cc27a"/></g>`;
+  switch(h.tipo){
+    case "dormitorio": case "habitacion": case "invitados": {
+      const doble=h.w>=6, w=(doble?1.9:1.4)*C, hh=2.5*C; return cama((R-(doble?2.3:1.85))*C, Y(.45), w, hh, h.tipo==="dormitorio"?"#b9a6ff":"#ffc7a6"); }
+    case "salon": return `<ellipse cx="${(R-2.4)*C}" cy="${(B-2.6)*C}" rx="${1.9*C}" ry="${.9*C}" fill="#ffffff77" stroke="#ffb3cb" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+      <g transform="translate(${(R-3.9)*C} ${(B-1.9)*C})"><rect width="${3*C}" height="${1.1*C}" rx="9" fill="#f0508c" stroke="${Tn}" stroke-width="1.6"/><rect x="5" y="4" width="${3*C-10}" height="${.55*C}" rx="6" fill="#ff8fb3"/><rect x="${1.5*C-1}" y="4" width="2" height="${.55*C}" fill="#e0407c"/><circle cx="12" cy="${.9*C}" r="4" fill="#ffd36b"/></g>
+      <rect x="${(R-3.0)*C}" y="${(B-3.3)*C}" width="${1.2*C}" height="${.7*C}" rx="5" fill="#e8b97c" stroke="${Tn}" stroke-width="1.4"/><circle cx="${(R-2.6)*C}" cy="${(B-3)*C}" r="3" fill="#fff"/>${planta((R-.6)*C,(B-.7)*C)}`;
+    case "cocina": return `<g transform="translate(${(R-1.15)*C} ${Y(.4)})"><rect width="${.95*C}" height="${3*C}" rx="4" fill="#fff" stroke="${Tn}" stroke-width="1.6"/>${[.5,1.15].map(v=>`<circle cx="${.47*C}" cy="${v*C}" r="7" fill="none" stroke="${Tn}" stroke-width="1.6"/><circle cx="${.47*C}" cy="${v*C}" r="3" fill="#ff8a5a"/>`).join("")}<rect x="4" y="${1.8*C}" width="${.95*C-8}" height="${.9*C}" rx="5" fill="#cfeeff" stroke="${Tn}" stroke-width="1.2"/><circle cx="${.47*C}" cy="${2.25*C}" r="2" fill="${Tn}"/></g>
+      <g transform="translate(${X(.6)} ${(B-1.9)*C})"><circle cx="${.7*C}" cy="${.4*C}" r="${.55*C}" fill="#fff" stroke="${Tn}" stroke-width="1.4"/><circle cx="${.7*C}" cy="${.4*C}" r="5" fill="#ffd36b"/></g>`;
+    case "bano": { const ppal=n.includes("principal"); return `<g transform="translate(${(R-1.5)*C} ${Y(.35)})"><rect width="${1.2*C}" height="${1.3*C}" rx="4" fill="#e6f5ff" stroke="${Tn}" stroke-width="1.6"/><path d="M3 3 L${1.2*C-3} ${1.3*C-3} M${1.2*C-3} 3 L3 ${1.3*C-3}" stroke="#9fd2f2" stroke-width="1"/><circle cx="${.6*C}" cy="${.65*C}" r="3" fill="#7cb7e0"/></g>
+      <g transform="translate(${(R-1.15)*C} ${(ppal?h.y+1.85:B-1.55)*C})"><rect x="2" y="0" width="${.7*C-4}" height="7" rx="2" fill="#fff" stroke="${Tn}" stroke-width="1.4"/><ellipse cx="${.35*C}" cy="${.62*C}" rx="${.33*C}" ry="${.42*C}" fill="#fff" stroke="${Tn}" stroke-width="1.6"/><ellipse cx="${.35*C}" cy="${.62*C}" rx="${.2*C}" ry="${.27*C}" fill="#e6f5ff"/></g>`; }
+    case "despacho": return `<circle cx="${X(1.6)}" cy="${Y(2.25)}" r="7" fill="#7c5cff" stroke="${Tn}" stroke-width="1.4"/>${planta((R-.6)*C,(B-.7)*C)}`;
+    case "pasillo": return `<rect x="${X(.7)}" y="${Y(.8)}" width="${(h.w-1.4)*C}" height="${(h.h-1.6)*C}" rx="8" fill="#e7c6a8" opacity=".55"/><rect x="${X(.7)+5}" y="${Y(.8)+5}" width="${(h.w-1.4)*C-10}" height="${(h.h-1.6)*C-10}" rx="5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>`;
+    case "entrada": return "";
+  }
+  return "";
+}
+/* Puertas entre habitaciones: donde una habitación toca el pasillo, el salón o la entrada (y el baño dentro del dormitorio) */
+const CONECTA = ["pasillo","salon","entrada"];
+function puertas(hs){
+  let out = ""; const hecho = new Set();
+  const va = (a,b) => CONECTA.includes(b.tipo) || (a.tipo==="bano" && b.tipo==="dormitorio");
+  hs.forEach(a=>{ const conectores = hs.filter(b=>b!==a && va(a,b));
+    // con qué conector abre: preferir pasillo, luego dormitorio (baño en suite), salón, entrada
+    const orden = ["dormitorio","pasillo","salon","entrada"]; conectores.sort((p,q)=>orden.indexOf(p.tipo)-orden.indexOf(q.tipo));
+    for(const b of conectores){ const k=[a.id,b.id].sort().join(); if(hecho.has(k)) continue;
+      if(CONECTA.includes(a.tipo) && CONECTA.includes(b.tipo) && !(a.tipo==="pasillo"||b.tipo==="pasillo")) continue;
+      let seg=null;
+      if(Math.abs(a.x+a.w-b.x)<.01 || Math.abs(b.x+b.w-a.x)<.01){ const x=Math.abs(a.x+a.w-b.x)<.01?a.x+a.w:a.x, y0=Math.max(a.y,b.y), y1=Math.min(a.y+a.h,b.y+b.h); if(y1-y0>=1) seg={v:1,x,c:(y0+y1)/2}; }
+      else if(Math.abs(a.y+a.h-b.y)<.01 || Math.abs(b.y+b.h-a.y)<.01){ const y=Math.abs(a.y+a.h-b.y)<.01?a.y+a.h:a.y, x0=Math.max(a.x,b.x), x1=Math.min(a.x+a.w,b.x+b.w); if(x1-x0>=1) seg={v:0,y,c:(x0+x1)/2}; }
+      if(!seg) continue; hecho.add(k);
+      const L=.9*C;
+      out += seg.v ? `<g class="dn-puerta"><rect x="${seg.x*C-6}" y="${seg.c*C-L/2}" width="12" height="${L}" fill="#fffaf4"/><path d="M${seg.x*C} ${seg.c*C-L/2} A${L} ${L} 0 0 1 ${seg.x*C+(a.x<b.x?-1:1)*L*.7} ${seg.c*C+L*.2}" fill="none" stroke="#b9a8cf" stroke-width="1.2" stroke-dasharray="2 3"/></g>`
+                   : `<g class="dn-puerta"><rect x="${seg.c*C-L/2}" y="${seg.y*C-6}" width="${L}" height="12" fill="#fffaf4"/><path d="M${seg.c*C-L/2} ${seg.y*C} A${L} ${L} 0 0 0 ${seg.c*C+L*.2} ${seg.y*C+(a.y<b.y?-1:1)*L*.7}" fill="none" stroke="#b9a8cf" stroke-width="1.2" stroke-dasharray="2 3"/></g>`;
+      if(!CONECTA.includes(a.tipo) || a.tipo==="bano") break; }
+  });
+  return out;
+}
 /* ---------- Plano SVG ---------- */
 function planoSVG(){
   const W=COLS*C, H=FILAS*C, hs=habs(), ms=muebles();
@@ -119,8 +188,11 @@ function planoSVG(){
       <text x="${x+10}" y="${y+hh-10}" class="hab-n">${t.e} ${esc(h.nombre)}</text>
       ${modo==="editar"?`<g class="tirador" data-res="${h.id}"><circle cx="${x+w-8}" cy="${y+hh-8}" r="9" fill="#f0508c"/><path d="M${x+w-12} ${y+hh-6} l6 -6 M${x+w-9} ${y+hh-5} l3 -3" stroke="#fff" stroke-width="1.8"/></g>`:""}
     </g>`}).join("");
-  const px = entrada ? entrada.x*C : 0, py = entrada ? (entrada.y+entrada.h/2)*C : 0;
-  const puerta = entrada ? `<g class="puerta-casa"><rect x="${px-4}" y="${py-14}" width="8" height="28" rx="3" fill="#f0508c"/><circle cx="${px-9}" cy="${py}" r="6" fill="#fff" stroke="#f0508c" stroke-width="2"/><text x="${px-9}" y="${py+3}" text-anchor="middle" style="font-size:7px">🏠</text></g>` : "";
+  const abajo = entrada && entrada.y+entrada.h >= FILAS-.01;
+  const px = entrada ? (abajo ? (entrada.x+entrada.w/2)*C : entrada.x*C) : 0, py = entrada ? (abajo ? (entrada.y+entrada.h)*C : (entrada.y+entrada.h/2)*C) : 0;
+  const puerta = !entrada ? "" : abajo
+    ? `<g class="puerta-casa"><rect x="${px-16}" y="${py-5}" width="32" height="9" rx="3" fill="#f0508c"/><circle cx="${px}" cy="${py+10}" r="7" fill="#fff" stroke="#f0508c" stroke-width="2"/><text x="${px}" y="${py+13}" text-anchor="middle" style="font-size:8px">🏠</text></g>`
+    : `<g class="puerta-casa"><rect x="${px-4}" y="${py-14}" width="8" height="28" rx="3" fill="#f0508c"/><circle cx="${px-9}" cy="${py}" r="6" fill="#fff" stroke="#f0508c" stroke-width="2"/><text x="${px-9}" y="${py+3}" text-anchor="middle" style="font-size:7px">🏠</text></g>`;
   const mueblesSVG = ms.map(m=>{const t=MUEBLES[m.tipo]||MUEBLES.caja, w=t.w*C, h=t.h*C, n=cosasDe(m.id).length, es=mObj&&m.id===mObj.id, apagado=objetivo&&!es;
     return `<g class="mueble${es?" objetivo":""}${apagado?" apagada":""}${selMueble===m.id?" sel":""}" data-mueble="${m.id}" transform="translate(${m.x*C} ${m.y*C})">
       ${es?`<circle cx="${w/2}" cy="${h/2}" r="${Math.max(w,h)*1.1}" fill="url(#luz)" class="halo"/>`:""}
@@ -130,14 +202,15 @@ function planoSVG(){
     </g>`}).join("");
   let ruta = "";
   if(mObj && entrada){
-    const t=MUEBLES[mObj.tipo], x1=px+6, y1=py, x2=mObj.x*C+t.w*C/2, y2=mObj.y*C+t.h*C/2;
+    const t=MUEBLES[mObj.tipo], x1=abajo?px:px+6, y1=abajo?py-8:py, x2=mObj.x*C+t.w*C/2, y2=mObj.y*C+t.h*C/2;
     const cx=(x1+x2)/2+(y2<y1?-40:40), cy=(y1+y2)/2;
-    ruta = `<path class="ruta" d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2+t.h*C/2+4}" fill="none" stroke="#e5484d" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+    const pas = hs.find(h=>h.tipo==="pasillo"), yv = abajo&&pas ? Math.max(pas.y*C+C/2, Math.min(y1-10, y2+t.h*C/2+8)) : null;
+    ruta = `<path class="ruta" d="${yv!==null ? `M${x1} ${y1} V${yv} Q${x1} ${y2+t.h*C/2+4} ${x2} ${y2+t.h*C/2+4}` : `M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2+t.h*C/2+4}`}" fill="none" stroke="#e5484d" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
       <g class="equis" transform="translate(${x2} ${y2})"><circle r="16" fill="none" stroke="#e5484d" stroke-width="2.5" class="onda"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/></g>`;
   }
   return `<svg class="plano ${modo}" id="plano" viewBox="-6 -18 ${W+12} ${H+40}">${pat}
     <rect x="-6" y="-18" width="${W+12}" height="${H+40}" fill="transparent"/>
-    <g filter="url(#sombra)">${habsSVG}</g>${puerta}${mueblesSVG}${ruta}</svg>`;
+    <g filter="url(#sombra)">${habsSVG}</g><g class="dn-amb" pointer-events="none">${hs.map(h=>`<g class="${objetivo&&h!==hObj?"apagada":""}">${ambiente(h)}</g>`).join("")}</g><g pointer-events="none">${puertas(hs)}</g>${puerta}${mueblesSVG}${ruta}</svg>`;
 }
 
 /* ---------- Cosas ---------- */
