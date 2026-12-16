@@ -166,6 +166,7 @@ button:active::after{opacity:1;transition:0s}
 <script src="nevera3d.js"></script>
 <script src="extras.js"></script>
 <script src="cita.js"></script>
+<script src="recetas.js"></script>
 <script src="amor.js"></script>
 <script src="hogar.js"></script>
 <script src="avatares.js"></script>
@@ -442,7 +443,7 @@ V.frases = () => `
 /* ============ Acciones ============ */
 const TITULOS={nevera:["Nuestra","nevera"],inicio:null,compras:["Lista de la","compra"],tareas:["Tareas de","casa"],metas:["Nuestras","metas"],
   mas:["Mucho","más"],juegos:["Juegos de","pareja"],gastos:["Cuentas","claras"],calendario:["Nuestros","planes"],retos:["Retos y","medallas"],
-  recuerdos:["Cápsula de","recuerdos"],resumen:["Nuestra","semana"],deseos:["Lista de","deseos"],cita:["Noche de","cita"],horario:["Nuestro","horario"],frases:["Frases","legendarias"]};
+  recuerdos:["Cápsula de","recuerdos"],resumen:["Nuestra","semana"],deseos:["Lista de","deseos"],cita:["Noche de","cita"],horario:["Nuestro","horario"],recetas:["Nuestro","recetario"],frases:["Frases","legendarias"]};
 function tituloVista(){
   const f=new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
   if(vista==="inicio") return ""; if(false){const h=new Date().getHours();const s=h<6?"Buenas noches":h<13?"Buenos días":h<20?"Buenas tardes":"Buenas noches";
