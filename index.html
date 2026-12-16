@@ -151,8 +151,8 @@ button:active::after{opacity:1;transition:0s}
 </header>
 <main id="app"></main>
 <nav id="nav">
-  <button data-v="nevera" class="on"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 9.5h14M8.5 5.5v2M8.5 12.5v3"/></svg>Nevera</button>
-  <button data-v="inicio"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-v="inicio" class="on"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-v="nevera"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 9.5h14M8.5 5.5v2M8.5 12.5v3"/></svg>Nevera</button>
   <button data-v="compras"><svg viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h10.6L20.5 7.5H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>Compras</button>
   <button data-v="tareas"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5-6"/></svg>Tareas</button>
   <button data-v="metas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Metas</button>
@@ -165,12 +165,18 @@ button:active::after{opacity:1;transition:0s}
 <script src="config.js"></script>
 <script src="nevera3d.js"></script>
 <script src="extras.js"></script>
+<script src="cita.js"></script>
+<script src="amor.js"></script>
+<script src="hogar.js"></script>
 <script src="avatares.js"></script>
 <script>
 /* ============ Datos y guardado ============ */
 const PERSONAS = ["Vale","Achi"];
 const KEY = "valeyachi-v1";
-const hoy = () => new Date().toISOString().slice(0,10);
+// Fechas siempre en la hora local del móvil (no UTC)
+const fechaLocal = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+window.fechaLocal = fechaLocal;
+const hoy = () => fechaLocal(new Date());
 const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36);
 
 const FRASES_INICIALES = ["tienes pensamientos muy latinos amor, yo te doy el pasaporte!", "la wea wea y el weaon weaon", "suenas como aviota!", "que estamos en el leon king", "Vete a tomar por aire", "voy a pensar en ello", "ecoluca", "cuando se hace calentito chop chop", "eres rota picante", "tienes la balleza de una mapuche"];
@@ -200,12 +206,12 @@ const estadoInicial = () => ({
   actualizado: 0
 });
 
-function sumarDias(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function sumarDias(n){const d=new Date();d.setDate(d.getDate()+n);return fechaLocal(d)}
 function diasHasta(f){if(!f)return null;const a=new Date(hoy()),b=new Date(f);return Math.round((b-a)/86400000)}
 
 let S = cargar();
 let yo = localStorage.getItem("valeyachi-yo") || "";
-let vista = "nevera";
+let vista = window.VACHI_VISTA_INICIAL || "inicio";
 let subVista = {nevera:"Todo", tareas:"pendientes"};
 
 function cargar(){
@@ -232,19 +238,74 @@ function guardar(){
   .then(()=>{
     firebase.initializeApp(cfg.firebase);
     const ref = firebase.firestore().collection("hogares").doc(cfg.codigoHogar || "vale-y-achi");
-    let ignorar = false;
-    window.nube = {
-      subir(estado){ ignorar = true; ref.set({datos: JSON.stringify(estado), t: estado.actualizado}).finally(()=>ignorar=false); }
-    };
-    ref.onSnapshot(doc=>{
-      if(!doc.exists){ window.nube.subir(S); return; }
-      const d = doc.data();
-      if(d.t > (S.actualizado||0)){
-        S = Object.assign(estadoInicial(), JSON.parse(d.datos));
-        localStorage.setItem(KEY, JSON.stringify(S));
-        pintar();
+    // Fusión a tres bandas: si las dos cambian cosas a la vez, se juntan los cambios
+    // en lugar de que gane la última (p. ej. las dos eligen modo de cita al mismo tiempo).
+    let base = (()=>{try{return JSON.parse(localStorage.getItem("vachi-base"))}catch(e){return null}})(), pendiente = false, subiendo = false;
+    const clon = x => x===undefined ? undefined : JSON.parse(JSON.stringify(x));
+    const est = x => JSON.stringify(x, (k,v)=> v&&typeof v==="object"&&!Array.isArray(v) ? Object.keys(v).sort().reduce((o,kk)=>(o[kk]=v[kk],o),{}) : v);
+    const igual = (a,b) => est(a)===est(b);
+    const esObj = x => x && typeof x==="object" && !Array.isArray(x);
+    function fusionar(b, l, r){
+      if(igual(l,b)) return clon(r);
+      if(igual(r,b) || igual(l,r)) return clon(l);
+      if(esObj(l) && esObj(r) && ("en" in l) && ("en" in r)) return clon(l.en<=r.en?l:r);
+      if(esObj(l) && esObj(r)){
+        const o={}, bb=esObj(b)?b:{};
+        new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=fusionar(bb[k],l[k],r[k]); if(v!==undefined) o[k]=v});
+        return o;
       }
-    });
+      if(Array.isArray(l) && Array.isArray(r)){
+        const k=i=>(i&&typeof i==="object"&&i.id)?"id:"+i.id:"j:"+est(i);
+        const bm=new Map((Array.isArray(b)?b:[]).map(i=>[k(i),i])), lm=new Map(l.map(i=>[k(i),i])), rm=new Map(r.map(i=>[k(i),i])), out=[];
+        const ids=[...r.map(k).filter(x=>!lm.has(x)&&!bm.has(x)), ...l.map(k), ...r.map(k).filter(x=>!lm.has(x)&&bm.has(x))];
+        [...new Set(ids)].forEach(id=>{const v=fusionar(bm.get(id),lm.get(id),rm.get(id)); if(v!==undefined) out.push(v)});
+        return out;
+      }
+      return clon(l); // conflicto real en un valor simple: gana el cambio de este móvil
+    }
+    function aplicarRemoto(remoto){
+      const local = JSON.parse(JSON.stringify(S));
+      const fusion = base ? fusionar(base, local, remoto) : (remoto.actualizado>(local.actualizado||0) ? remoto : local);
+      base = clon(remoto); localStorage.setItem("vachi-base", JSON.stringify(base));
+      const cambia = !igual(fusion, local);
+      S = Object.assign(estadoInicial(), fusion);
+      localStorage.setItem(KEY, JSON.stringify(S));
+      if(cambia) pintarSeguro();
+      return !igual(fusion, remoto);
+    }
+    async function subir(){
+      if(subiendo){pendiente=true;return}
+      subiendo=true; pendiente=false;
+      try{
+        await firebase.firestore().runTransaction(async tx=>{
+          const doc=await tx.get(ref);
+          if(doc.exists){ aplicarRemoto(JSON.parse(doc.data().datos)); }
+          let txt=JSON.stringify(S);
+          // Firestore admite 1 MB por documento: si nos pasamos, se van primero los audios más antiguos
+          while(txt.length>950000 && (S.voces||[]).length>1){S.voces.pop();S.historial=S.historial.slice(0,150);txt=JSON.stringify(S);localStorage.setItem(KEY,txt)}
+          if(txt.length>950000) throw new Error("grande");
+          tx.set(ref,{datos:txt,t:S.actualizado||Date.now()});
+          return txt;
+        });
+        base = clon(S); localStorage.setItem("vachi-base", JSON.stringify(base));
+        document.body.classList.remove("sin-nube");
+      }catch(e){
+        pendiente = true;
+        if(e && e.message==="grande") toast("📦 Hay demasiadas fotos o audios guardados. Borra alguno para que se sincronice.",5000);
+        else document.body.classList.add("sin-nube");
+      }finally{
+        subiendo=false;
+        if(pendiente && navigator.onLine) setTimeout(subir, 4000);
+      }
+    }
+    window.nube = { subir(){ subir(); } };
+    addEventListener("online", ()=>subir());
+    ref.onSnapshot(doc=>{
+      if(doc.metadata.hasPendingWrites) return;
+      if(!doc.exists){ subir(); return; }
+      const debeSubir = aplicarRemoto(JSON.parse(doc.data().datos));
+      if(debeSubir || pendiente) subir();
+    }, ()=>document.body.classList.add("sin-nube"));
   }).catch(()=>toast("No pude conectar con la nube, sigo en modo local"));
 })();
 
@@ -270,7 +331,7 @@ function darPuntos(quien, n, motivo, tipo){
   const h=hoy();
   if(S.racha.ultimo!==h){
     const ayer=new Date();ayer.setDate(ayer.getDate()-1);
-    S.racha.dias = (S.racha.ultimo===ayer.toISOString().slice(0,10)) ? S.racha.dias+1 : 1;
+    S.racha.dias = (S.racha.ultimo===fechaLocal(ayer)) ? S.racha.dias+1 : 1;
     S.racha.ultimo=h;
   }
   toast(`+${n} ⭐ ${quien}<br><small>${AFIRMACIONES[Math.floor(Math.random()*AFIRMACIONES.length)]}</small>`, 3200);
@@ -304,52 +365,17 @@ function tareaHecha(t){
 }
 function abrir(html, alMontar){const d=$("#dlg");d.innerHTML=html;d.showModal();alMontar&&alMontar(d)}
 function cerrar(){$("#dlg").close()}
+// Si llega un cambio de la otra mientras escribes o tienes una ventana abierta, se pinta después (no se pierde lo que escribes)
+let pintarLuego=false;
+function ocupada(){const a=document.activeElement;return !!document.querySelector("dialog[open]")||!!(a&&a.closest&&a.closest("#app")&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
+function pintarSeguro(){if(ocupada()){pintarLuego=true;return}pintarLuego=false;pintar()}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pintarLuego&&!ocupada())pintarSeguro()},50));
+document.getElementById("dlg").addEventListener("close",()=>{if(pintarLuego)setTimeout(pintarSeguro,50)});
 
 /* ============ Vistas ============ */
 var V = window.V || {};
 
-V.inicio = () => {
-  const frases = S.frases.filter(f=>f.texto);
-  const fr = frases.length ? frases[Math.floor(Math.random()*frases.length)] : null;
-  const porCaducar = S.nevera.filter(i=>{const d=diasHasta(i.caduca);return d!==null&&d<=3}).sort((a,b)=>a.caduca.localeCompare(b.caduca));
-  const pend = S.tareas.filter(t=>!tareaHecha(t));
-  const meta = S.metas.filter(m=>!m.canjeada).sort((a,b)=>a.costo-b.costo)[0];
-  const disp = disponibles();
-  const mascota = disp>=200?"🦄":disp>=100?"🐱":disp>=40?"🐣":"🥚";
-  const prox = S.eventos.filter(e=>diasHasta(e.fecha)>=0).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];
-  return `
-  ${avisosHTML()}
-  <div class="card hero" style="text-align:center">
-    ${parejaSVG()}
-    ${S.racha.dias?`<div style="margin-top:6px"><span class="pill pink">🔥 Racha de ${S.racha.dias} día${S.racha.dias>1?"s":""}</span></div>`:""}
-  </div>
-  <div class="card">
-    <div class="scores">
-      <div><div class="muted">Vale</div><div class="big">${S.puntos.Vale||0}</div></div>
-      <div><div class="muted">Achi</div><div class="big">${S.puntos.Achi||0}</div></div>
-      <div><div class="muted">Juntas 💞</div><div class="big">${disp}</div></div>
-    </div>
-    ${meta?`<div style="margin-top:12px"><div class="row"><b class="grow">🎯 ${esc(meta.titulo)}</b><span class="muted">${Math.min(disp,meta.costo)}/${meta.costo}</span></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,disp/meta.costo*100)}%"></i></div></div>`:""}
-  </div>
-  ${pend.length?`<div class="card"><h2>Una cosita ahora</h2>
-    <div class="row"><div class="grow"><b>${esc(pend[0].titulo)}</b><div class="muted">+${pend[0].puntos} ⭐</div></div>
-    <button onclick="modoEnfoque()">Modo enfoque</button></div></div>`:`<div class="card"><h2>¡Todo hecho por hoy!</h2><div class="muted">Descansen, se lo ganaron.</div></div>`}
-  ${animoHoyHTML()}
-  ${prox?`<div class="card" onclick="ir('calendario')" style="cursor:pointer"><div class="evento" style="border:0;padding:0"><span class="emo">${esc(prox.emoji||"📅")}</span><div class="grow"><div class="muted">Próximo plan</div><b>${esc(prox.titulo)}</b></div><div class="cuenta"><b>${diasHasta(prox.fecha)||"¡Hoy!"}</b>${diasHasta(prox.fecha)?"<small>días</small>":""}</div></div></div>`:""}
-  ${new Date().getDay()===0?`<button class="aviso" style="width:100%;margin-bottom:14px" onclick="ir('resumen')"><span>✨</span><span class="grow">Es domingo: ¡miren su resumen de la semana!</span><span class="flecha">›</span></button>`:""}
-  ${porCaducar.length?`<div class="card"><h2>Usar pronto</h2>${porCaducar.map(i=>{const[s,t]=semaforo(i.caduca);return`<div class="item"><span class="dot ${s}"></span><span class="grow">${esc(i.nombre)}</span><span class="muted">${t}</span></div>`}).join("")}</div>`:""}
-  ${fr?`<div class="card"><h2>Frase del día</h2><div class="quote">“${esc(fr.texto)}”</div><div class="muted" style="margin-top:6px">— ${esc(fr.quien)}</div></div>`:""}
-  <div class="card"><h2>Notita de amor</h2>
-    <div class="row"><input id="nota" placeholder="Escríbele algo bonito..."><button onclick="enviarNota()">Enviar</button></div>
-    ${S.notas&&S.notas.length?`<div style="margin-top:10px">${S.notas.slice(0,3).map(n=>`<div class="item"><span class="grow">${esc(n.texto)}</span><span class="muted">${esc(n.de)}</span></div>`).join("")}</div>`:""}
-    ${vocesHTML()}
-  </div>
-  <div class="grid2"><button class="tile" onclick="ir('juegos')"><span>🎲</span><b>Juegos de pareja</b><small>${S.rondas.filter(r=>r.estado!=="cerrada").length?"¡Tienen una ronda en juego!":"¿Cuánto se conocen?"}</small></button><button class="tile" onclick="ruletaCena()"><span>🍽️</span><b>¿Qué cenamos?</b><small>Con lo que hay</small></button></div>
-  <div class="card"><h2>¿Quién hace qué?</h2>
-    <div class="muted">¿No se deciden? Que la rueda elija una tarea pendiente.</div>
-    <button class="sec" style="margin-top:8px" onclick="rueda()">Girar la rueda</button>
-  </div>`;
-};
+V.inicio = () => hogarHTML();
 
 V.nevera = () => {
   const lugares=["Todo","Nevera","Congelador","Despensa"];
@@ -416,10 +442,10 @@ V.frases = () => `
 /* ============ Acciones ============ */
 const TITULOS={nevera:["Nuestra","nevera"],inicio:null,compras:["Lista de la","compra"],tareas:["Tareas de","casa"],metas:["Nuestras","metas"],
   mas:["Mucho","más"],juegos:["Juegos de","pareja"],gastos:["Cuentas","claras"],calendario:["Nuestros","planes"],retos:["Retos y","medallas"],
-  recuerdos:["Cápsula de","recuerdos"],resumen:["Nuestra","semana"],deseos:["Lista de","deseos"],frases:["Frases","legendarias"]};
+  recuerdos:["Cápsula de","recuerdos"],resumen:["Nuestra","semana"],deseos:["Lista de","deseos"],cita:["Noche de","cita"],horario:["Nuestro","horario"],frases:["Frases","legendarias"]};
 function tituloVista(){
   const f=new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
-  if(vista==="inicio"){const h=new Date().getHours();const s=h<6?"Buenas noches":h<13?"Buenos días":h<20?"Buenas tardes":"Buenas noches";
+  if(vista==="inicio") return ""; if(false){const h=new Date().getHours();const s=h<6?"Buenas noches":h<13?"Buenos días":h<20?"Buenas tardes":"Buenas noches";
     return `<div class="titulo-vista"><small>${f}</small><h2>${s}${yo?`, <em>${esc(yo)}</em>`:""}</h2></div>`}
   const t=TITULOS[vista]; return t?`<div class="titulo-vista"><small>${f}</small><h2>${t[0]} <em>${t[1]}</em></h2></div>`:"";
 }
@@ -661,6 +687,17 @@ function enviarNota(){
 pintar();
 if(!yo) setTimeout(()=>{if(!yo)elegirPersona()},1700);
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+// Botón "Instalar Vachi" en Android/Chrome
+let avisoInstalar=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault(); avisoInstalar=e;
+  if($("#btnInstalar"))return;
+  const b=document.createElement("button"); b.id="btnInstalar"; b.textContent="📲 Instalar Vachi";
+  b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;border:0;border-radius:999px;padding:12px 20px;font:600 15px 'Plus Jakarta Sans',system-ui;color:#fff;background:linear-gradient(135deg,#FF7A8A,#F0508C 55%,#7C5CFF);box-shadow:0 10px 30px rgba(240,80,140,.4)";
+  b.onclick=async()=>{avisoInstalar.prompt(); await avisoInstalar.userChoice; avisoInstalar=null; b.remove()};
+  document.body.appendChild(b);
+});
+window.addEventListener("appinstalled",()=>{const b=$("#btnInstalar"); if(b)b.remove()});
 </script>
 </body>
 </html>
