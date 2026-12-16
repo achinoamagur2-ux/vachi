@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra rápido y sin internet.
-const CACHE = "vachi-v14";
-const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "extras.js", "avatares.js", "cita.js", "amor.js", "hogar.js", "push.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
+const CACHE = "vachi-v15";
+const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "extras.js", "avatares.js", "cita.js", "recetas.js", "amor.js", "hogar.js", "push.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
   // Cada archivo por separado: si uno falla, la app igual se instala.
