@@ -112,7 +112,7 @@ const D = {
   planeta:()=>`<circle r="12" fill="#ff9fc0" ${OL}/><ellipse rx="22" ry="5" fill="none" stroke="#ffd36b" stroke-width="2.5" transform="rotate(-18)"/><circle cx="-4" cy="-4" r="3" fill="#ffffff66"/>`
 };
 function deco(tipo, x, y, k, esc){ const f = D[tipo]; if(!f) return ""; const s = esc || (.85 + rnd(k)*.3); const kk = Math.floor(rnd(k+7)*9);
-  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})${rnd(k+3)<.5&&!["valpo","ascensor","torres","cupula","bauhaus","muralla","oasis","noria","universidad","saloon","mansion","templo","arcoiris","escalera","dino","rayo"].includes(tipo)?" scale(-1 1)":""}">${f(s,kk)}</g>`; }
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})${rnd(k+3)<.5&&!["campanil","puente","valpo","ascensor","torres","cupula","bauhaus","muralla","oasis","noria","universidad","saloon","mansion","templo","arcoiris","escalera","dino","rayo"].includes(tipo)?" scale(-1 1)":""}">${f(s,kk)}</g>`; }
 
 /* Fondo lejano de cada zona (capa con paralaje) */
 function fondo(z, yt, k){
@@ -379,6 +379,31 @@ const _vivos = vivos; vivos = (z, yt, yb, k) => { const ym = (yt+yb)/2, L = (x,y
   }
   return _vivos(z, yt, yb, k); };
 
+/* ---------- Concepción, la ciudad de Vale (pedido por Achi): música y cueca ---------- */
+Object.assign(D, {
+  campanil:()=>`${sombra(18,6)}<path d="M-12 0 V-70 H12 V0Z" fill="#c75b4a" ${OL}/><path d="M-12 -70 L0 -86 L12 -70Z" fill="#8f3b30" ${OL}/><circle cy="-56" r="7" fill="#fff" ${OL}/><path d="M0 -56 v-4.5 M0 -56 h3.5" stroke="#1e1528" stroke-width="1.2"/>${[-40,-28,-16].map(y=>`<rect x="-5" y="${y}" width="10" height="7" rx="4" fill="#ffe7a8" stroke="#1e1528" stroke-width="1"/>`).join("")}<path d="M-12 -64 h24" stroke="#ffffff55" stroke-width="2"/>`,
+  guitarra:()=>`${sombra(10,4)}<g transform="rotate(-18)"><rect x="-1.6" y="-46" width="3.2" height="26" fill="#6b3f22" ${OL}/><rect x="-4" y="-52" width="8" height="8" rx="2" fill="#4a2a16" ${OL}/><circle cy="-14" r="8" fill="#e8a05a" ${OL}/><circle cy="-4" r="10" fill="#e8a05a" ${OL}/><circle cy="-11" r="3" fill="#4a2a16"/></g>`,
+  parlante:()=>`${sombra(10,4)}<rect x="-10" y="-30" width="20" height="30" rx="3" fill="#2a2236" ${OL}/><circle cy="-9" r="6" fill="#4a3f63" stroke="#7c5cff" stroke-width="1.5" class="tb-late"/><circle cy="-23" r="3" fill="#4a3f63" stroke="#7c5cff" stroke-width="1"/>`,
+  copihue:()=>`<path d="M0 0 Q-2 -14 4 -24" stroke="#3e7a3a" stroke-width="2" fill="none"/><ellipse cx="-4" cy="-10" rx="4" ry="2" fill="#4fae63" transform="rotate(-30 -4 -10)"/><path d="M4 -24 q-6 2 -6 10 q4 -3 6 -2 q2 -1 6 2 q0 -8 -6 -10z" fill="#e0234e" ${OL}/>`,
+  puente:()=>`<path d="M-48 -6 H48" stroke="#8a7f9c" stroke-width="5"/>${[-36,-12,12,36].map(x=>`<path d="M${x} -6 V8" stroke="#8a7f9c" stroke-width="3"/><path d="M${x-12} -6 Q${x} 4 ${x+12} -6" stroke="#8a7f9c" stroke-width="1.5" fill="none"/>`).join("")}<path d="M-50 8 Q0 16 50 8" stroke="#6fb7e0" stroke-width="6" fill="none" opacity=".8"/>`,
+  nota:(s,k)=>`<g class="tb-flota" style="animation-delay:-${k%3}s"><path d="M0 0 V-16 l9 -3 V-3" stroke="#7c5cff" stroke-width="2" fill="none"/><ellipse cx="-2" cy="0" rx="3.4" ry="2.6" fill="#7c5cff"/><ellipse cx="7" cy="-3" rx="3.4" ry="2.6" fill="#7c5cff"/></g>`
+});
+ZONAS.splice(ZONAS.findIndex(z=>z.id==="paine"), 0,
+  { id:"conce", n:["Concepción",""], f:"🇨🇱", suelo:["#d4ecd9","#bfe2c6"], top:["#fff8f4","#ffeee6"], izq:"#e3a593", der:"#c67a66", deco:["copihue","guitarra","arbol","nota","parlante"], hueco:["puente","guitarra"], hito:"campanil", fondo:"biobio", part:"notas" });
+const _fondoC = fondo; fondo = (z, yt, k) => { const y = yt + 10;
+  if(z.fondo==="biobio") return `<path d="M0 ${y+22} Q60 ${y-2} 110 ${y+16} T230 ${y+8} T360 ${y+20} V${y+60} H0Z" fill="#9fcf9a" opacity=".8"/><path d="M0 ${y+40} Q180 ${y+30} 360 ${y+44}" stroke="#7cc3ea" stroke-width="10" fill="none" opacity=".75"/><g opacity=".7" stroke="#8a7f9c" stroke-width="2">${[60,110,160,210,260,310].map(x=>`<path d="M${x} ${y+30} v14"/>`).join("")}<path d="M40 ${y+31} H330"/></g>`;
+  return _fondoC(z, yt, k); };
+const _partC = particulas; particulas = (z, y0, y1, k) => { if(z.part!=="notas") return _partC(z, y0, y1, k);
+  let h = ""; for(let j=0;j<7;j++){ const x = 20+rnd(k*31+j)*320, y = y0 + rnd(k*17+j)*(y1-y0); h += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="pt-nota" style="animation-delay:-${(rnd(j+k)*5).toFixed(2)}s"><text font-size="13" fill="${["#7c5cff","#f0508c","#e0234e"][j%3]}">${["♪","♫","♬"][j%3]}</text></g></g>`; } return h; };
+const cuequero = (huasa, d) => `<g class="tb-cueca" style="animation-delay:${d}s">${huasa
+  ? `<path d="M-9 4 L0 -18 L9 4Z" fill="#e0234e" stroke="#1e1528" stroke-width="1"/><path d="M-9 4 Q0 8 9 4" stroke="#fff" stroke-width="1.5" fill="none"/><circle cy="-22" r="5" fill="#c98a55" stroke="#1e1528" stroke-width="1"/><path d="M-5 -24 q5 -7 10 0 q2 6 -1 10" fill="#2a1a12"/>`
+  : `<path d="M-4 4 V-6 M4 4 V-6" stroke="#2a2236" stroke-width="3"/><rect x="-6" y="-18" width="12" height="13" rx="2" fill="#fff" stroke="#1e1528" stroke-width="1"/><path d="M-7 -18 L7 -18 L5 -10 L-5 -10Z" fill="#e0234e" opacity=".85"/><circle cy="-22" r="5" fill="#e8b48a" stroke="#1e1528" stroke-width="1"/><ellipse cy="-27" rx="10" ry="2.2" fill="#2a2236"/><rect x="-5" y="-33" width="10" height="6" rx="1" fill="#2a2236"/>`}
+  <g class="tb-panuelo"><path d="M8 -16 l8 -10 q4 3 2 7 q-3 1 -4 4z" fill="#fff" stroke="#1e1528" stroke-width=".8"/></g></g>`;
+const _vivosC = vivos; vivos = (z, yt, yb, k) => { if(z.id!=="conce") return _vivosC(z, yt, yb, k);
+  const ym = (yt+yb)/2;
+  return `<g transform="translate(42 ${(yb-34).toFixed(0)}) scale(1.4)"><ellipse rx="26" ry="6" fill="#1e152818"/><g class="tb-ronda"><g transform="translate(-14 0)">${cuequero(true,0)}</g><g transform="translate(14 0) scale(-1 1)">${cuequero(false,-.4)}</g></g></g>`
+; };
+
 NZ = ZONAS.length;
 /* ---------- Ideas de metas (catálogo, se añaden con un toque) ---------- */
 const IDEAS = [
@@ -428,7 +453,7 @@ function vistaMetas(){
     <div class="tb-sig">${listas.length?`<b>🎉 ¡Podéis canjear ${listas.length===1?esc(listas[0].titulo):listas.length+" metas"}!</b>`:sig?`<small>Próxima parada</small><b>${(sig.sorpresa&&sig.de!==yo)?"🎀 Sorpresa":esc((sig.emoji||"🎁")+" "+sig.titulo)}</b><span>Faltan ${Math.ceil((sig.costo-disp)/pps)} casillas · ${sig.costo-disp}⭐</span>`:`<b>Añadid vuestra primera meta</b>`}</div></div>
   <div class="tb-acc"><button onclick="editarMeta()">➕ Nueva meta</button><button class="sec" onclick="ideasMetas()">💡 Ideas</button><button class="sec${dadoHoy?" usado":""}" onclick="dadoSuerte()">${dadoHoy?`🎲 Hoy sacaste ${dadoHoy}`:"🎲 Dado de la suerte"}</button></div>
   <div class="tb-marco"><div class="tb-mapa">${tableroSVG()}</div><div class="tb-cam"><button onclick="TBirA('nos')">📍 Nosotras</button><button onclick="TBirA('meta')">🚩 Próxima meta</button></div></div>
-  <div class="tb-ley"><span><i class="pt" style="background:#7c5cff"></i>Vale</span><span><i class="pt" style="background:#f0508c"></i>Achi</span><span>Cada casilla = ${pps}⭐ · De casa a las estrellas, pasando por Chile 🇨🇱 e Israel 🇮🇱</span></div>
+  <div class="tb-ley"><span><i class="pt" style="background:#7c5cff"></i>Vale</span><span><i class="pt" style="background:#f0508c"></i>Achi</span><span>Cada casilla = ${pps}⭐ · De casa a las estrellas, pasando por Concepción, Chile 🇨🇱 e Israel 🇮🇱</span></div>
   ${act.length?`<div class="card"><h2>Vuestras metas</h2>${act.map(m=>{const ok=disp>=m.costo, oc=m.sorpresa&&m.de!==yo&&!ok;return `<div class="tb-meta" onclick="verMeta('${m.id}')"><span class="e">${oc?"🎀":esc(m.emoji||"🎁")}</span><div class="grow"><b>${oc?"Sorpresa de "+esc(m.de):esc(m.titulo)}</b><div class="bar"><i style="width:${Math.min(100,disp/m.costo*100)}%"></i></div><small>${Math.min(disp,m.costo)}/${m.costo}⭐${m.limite?` · antes del ${new Date(m.limite+"T12:00").toLocaleDateString("es",{day:"numeric",month:"short"})}`:""}</small></div>${ok?`<button class="small" onclick="event.stopPropagation();canjear('${m.id}')">¡Canjear! 🎁</button>`:""}</div>`}).join("")}</div>`:""}
   ${logradas.length?`<div class="card"><h2>Álbum de metas logradas</h2><div class="tb-album">${logradas.map(m=>`<div class="sello"><span>${esc(m.emoji||"🎁")}</span><b>${esc(m.titulo)}</b><small>${esc(m.fecha||"")}</small></div>`).join("")}</div></div>`:""}
   <div class="muted" style="text-align:center;margin:6px 0 14px">Ganáis puntitos con tareas, la nevera, citas, juegos… y avanzáis juntas 💞</div>`;
@@ -566,6 +591,11 @@ const st=document.createElement("style");st.textContent=`
 .pt-niebla{animation:pt-niebla 9s ease-in-out infinite}@keyframes pt-niebla{0%,100%{transform:translateX(-20px);opacity:.3}50%{transform:translateX(30px);opacity:.9}}
 .pt-oro{animation:tb-tw 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .pt-burbuja{animation:pt-burbuja 7s ease-in infinite}@keyframes pt-burbuja{0%{transform:translateY(20px) scale(.5);opacity:0}20%{opacity:1}100%{transform:translate(10px,-70px) scale(1.2);opacity:0}}
+.tb-cueca{animation:tb-cueca .9s ease-in-out infinite}@keyframes tb-cueca{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+.tb-panuelo{animation:tb-panuelo .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 100%}@keyframes tb-panuelo{to{transform:rotate(-35deg)}}
+.tb-ronda{animation:tb-ronda 6s ease-in-out infinite}@keyframes tb-ronda{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.tb-late{animation:tb-late .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes tb-late{to{transform:scale(1.2)}}
+.pt-nota{animation:pt-nota 5s ease-in-out infinite}@keyframes pt-nota{0%{transform:translateY(10px);opacity:0}25%{opacity:1}100%{transform:translate(12px,-50px) rotate(18deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tablero *{animation:none!important}}
 .tb-ley{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:.74rem;color:var(--muted);margin:8px 0 14px}
 .tb-ley .pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
