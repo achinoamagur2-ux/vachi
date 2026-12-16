@@ -1,9 +1,10 @@
 // Guarda la app en el móvil para que abra rápido y sin internet.
-const CACHE = "vachi-v7";
-const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "extras.js", "avatares.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png"];
+const CACHE = "vachi-v12";
+const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "extras.js", "avatares.js", "cita.js", "amor.js", "hogar.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)));
+  // Cada archivo por separado: si uno falla, la app igual se instala.
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ARCHIVOS.map(a => c.add(a).catch(() => null)))));
   self.skipWaiting();
 });
 self.addEventListener("activate", e => {
@@ -15,9 +16,25 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(
     fetch(e.request).then(r => {
-      const copia = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copia));
+      if (r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }
       return r;
-    }).catch(() => caches.match(e.request))
+    }).catch(() => caches.match(e.request, { ignoreSearch: true })
+      .then(r => r || (e.request.mode === "navigate" ? caches.match("./") : Response.error())))
   );
+});
+
+// Aviso de los martes (Android con la app instalada; sin servidor)
+self.addEventListener("periodicsync", e => {
+  if (e.tag !== "vachi-martes") return;
+  e.waitUntil((async () => {
+    const d = new Date(); if (d.getDay() !== 2 || d.getHours() < 9) return;
+    const marca = "./__aviso-" + d.toISOString().slice(0, 10), c = await caches.open(CACHE);
+    if (await c.match(marca)) return;
+    await c.put(marca, new Response("1"));
+    await self.registration.showNotification("💘 Hoy es noche de cita", { body: "¿En qué modo estás? Entra a Vachi y elige", icon: "icon-192.png", badge: "icon-192.png", data: "./?v=cita" });
+  })());
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.openWindow(e.notification.data || "./"));
 });
