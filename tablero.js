@@ -517,7 +517,7 @@ const st=document.createElement("style");st.textContent=`
 .tb-ideas-f{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}.tb-ideas-f button{flex:0 0 auto;white-space:nowrap;background:#fff;color:var(--ink);box-shadow:none;border:1.5px solid #ece4f2;border-radius:999px;padding:6px 11px;font-size:.78rem}.tb-ideas-f button.on{background:#1e1528;color:#fff;border-color:#1e1528}
 .tb-ideas{max-height:52vh;overflow:auto}.tb-idea{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f3edf6}.tb-idea .e{font-size:1.5rem;width:40px;text-align:center}.tb-idea b{display:block;font-size:.88rem;line-height:1.2}.tb-idea small{color:var(--muted);font-weight:700;font-size:.74rem}.tb-idea.ya{opacity:.75}.tb-acc .usado{opacity:.7}
 .tb-marco{position:relative;margin-bottom:6px}
-.tb-mapa{border-radius:28px;overflow-y:auto;overflow-x:hidden;height:min(66vh,580px);box-shadow:0 18px 40px #1e152840;border:3px solid #1e1528;background:#2a1f52;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tb-mapa{border-radius:28px;overflow-y:auto;overflow-x:hidden;height:clamp(340px,calc(100svh - 260px),560px);box-shadow:0 18px 40px #1e152840;border:3px solid #1e1528;background:#2a1f52;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .tb-mapa::-webkit-scrollbar{display:none}
 .tb-marco::after{content:"";position:absolute;inset:3px;border-radius:25px;pointer-events:none;box-shadow:inset 0 0 40px #1e152838,inset 0 10px 20px -10px #ffffff66}
 .tablero{display:block;width:100%}
