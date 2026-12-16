@@ -164,9 +164,24 @@ button:active::after{opacity:1;transition:0s}
 
 <script src="config.js"></script>
 <script src="nevera3d.js"></script>
+<script src="emojis.js"></script>
 <script src="extras.js"></script>
 <script src="cita.js"></script>
 <script src="recetas.js"></script>
+<script src="ticket.js"></script>
+<script src="donde.js"></script>
+<script src="tablero.js"></script>
+<script src="estamos.js"></script>
+<script src="menu.js"></script>
+<script src="hucha.js"></script>
+<script src="viajes.js"></script>
+<script src="pregunta.js"></script>
+<script src="musica.js"></script>
+<script src="fechas.js"></script>
+<script src="limpieza.js"></script>
+<script src="logros.js"></script>
+<script src="recordatorios.js"></script>
+<script src="oscuro.js"></script>
 <script src="amor.js"></script>
 <script src="hogar.js"></script>
 <script src="avatares.js"></script>
@@ -443,7 +458,7 @@ V.frases = () => `
 /* ============ Acciones ============ */
 const TITULOS={nevera:["Nuestra","nevera"],inicio:null,compras:["Lista de la","compra"],tareas:["Tareas de","casa"],metas:["Nuestras","metas"],
   mas:["Mucho","más"],juegos:["Juegos de","pareja"],gastos:["Cuentas","claras"],calendario:["Nuestros","planes"],retos:["Retos y","medallas"],
-  recuerdos:["Cápsula de","recuerdos"],resumen:["Nuestra","semana"],deseos:["Lista de","deseos"],cita:["Noche de","cita"],horario:["Nuestro","horario"],recetas:["Nuestro","recetario"],frases:["Frases","legendarias"]};
+  recuerdos:["Cápsula de","recuerdos"],resumen:["Nuestra","semana"],deseos:["Lista de","deseos"],cita:["Noche de","cita"],horario:["Nuestro","horario"],recetas:["Nuestro","recetario"],donde:null,estamos:["Cómo","estamos"],menu:["Menú de la","semana"],hucha:["Nuestra","hucha"],viajes:["Nuestros","viajes"],pregunta:null,musica:["Nuestra","playlist"],fechas:["Nuestras","fechas"],limpieza:["Limpieza por","zonas"],logros:["Nuestros","logros"],recordatorios:["Que no se nos","olvide"],frases:["Frases","legendarias"]};
 function tituloVista(){
   const f=new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
   if(vista==="inicio") return ""; if(false){const h=new Date().getHours();const s=h<6?"Buenas noches":h<13?"Buenos días":h<20?"Buenas tardes":"Buenas noches";
@@ -480,6 +495,7 @@ function editarProducto(id){
   const i=S.nevera.find(x=>x.id===id)||{nombre:"",lugar:"Nevera",cantidad:"",caduca:""};
   abrir(`<h3>${id?"Editar":"Añadir"} producto</h3>
     <label>Nombre</label><input id="pNombre" value="${esc(i.nombre)}">
+    ${typeof campoEmojiHTML==="function"?campoEmojiHTML(i):""}
     <label>Dónde</label><select id="pLugar">${["Nevera","Congelador","Despensa"].map(l=>`<option ${l===i.lugar?"selected":""}>${l}</option>`).join("")}</select>
     <label>Cantidad</label><input id="pCant" value="${esc(i.cantidad)}" placeholder="2, medio, 1 kg...">
     <label>Caduca</label><input id="pCad" type="date" value="${esc(i.caduca)}">
@@ -487,7 +503,7 @@ function editarProducto(id){
 }
 function guardarProducto(id){
   const nombre=$("#pNombre").value.trim(); if(!nombre)return;
-  const datos={nombre,lugar:$("#pLugar").value,cantidad:$("#pCant").value.trim(),caduca:$("#pCad").value};
+  const datos={nombre,lugar:$("#pLugar").value,cantidad:$("#pCant").value.trim(),caduca:$("#pCad").value,emoji:$("#pEmo")?$("#pEmo").value:""};
   if(id) Object.assign(S.nevera.find(x=>x.id===id),datos); else S.nevera.push({id:uid(),...datos});
   cerrar(); guardar();
 }
