@@ -23,8 +23,8 @@ window.EXTRAS_INICIAL = () => ({
 
 /* ---------- Utilidades ---------- */
 const MONEDA = n => (Math.round(n*100)/100).toLocaleString("es", {minimumFractionDigits: 0, maximumFractionDigits: 2});
-function lunesDe(fecha){const d=new Date(fecha||hoy());const dia=(d.getDay()+6)%7;d.setDate(d.getDate()-dia);return d.toISOString().slice(0,10)}
-function estaSemana(iso){return lunesDe(iso.slice(0,10))===lunesDe()}
+function lunesDe(fecha){const d=new Date((fecha||hoy()).slice(0,10)+"T12:00");const dia=(d.getDay()+6)%7;d.setDate(d.getDate()-dia);return fechaLocal(d)}
+function estaSemana(iso){return lunesDe(iso.length>10?fechaLocal(new Date(iso)):iso)===lunesDe()}
 const otra = p => p==="Vale" ? "Achi" : "Vale";
 const ganadoTotal = () => (S.puntos.Vale||0)+(S.puntos.Achi||0);
 function contarSemana(tipo, quien){return S.historial.filter(h=>h.tipo===tipo&&estaSemana(h.fecha)&&(!quien||h.quien===quien)).length}
@@ -231,18 +231,36 @@ const ANIMOS=[["😫","Fatal"],["😕","Regular"],["😐","Normal"],["🙂","Bie
 function animoHoyHTML(){
   const a=S.animo[hoy()]||{};
   return `<div class="card"><h2>¿Cómo estamos hoy?</h2>
-    <div class="termos">${PERSONAS.map(p=>{const v=a[p]?a[p].v:null;return`<div class="termo"><div class="tubo"><i style="height:${v===null?0:(v+1)*20}%;background:${v===null?"#ddd":["#e5484d","#f2a93b","#c9b8ff","#7c5cff","#e8537f"][v]}"></i></div><div><b>${p}</b><div style="font-size:1.6rem">${v===null?"❔":ANIMOS[v][0]}</div><div class="muted">${v===null?"Sin registrar":esc(a[p].nota||ANIMOS[v][1])}</div></div></div>`}).join("")}</div>
+    <div class="termos">${PERSONAS.map(p=>{const v=a[p]?a[p].v:null;return`<div class="termo"><div class="tubo"><i style="height:${v===null?0:(v+1)*20}%;background:${v===null?"#ddd":["#e5484d","#f2a93b","#c9b8ff","#7c5cff","#e8537f"][v]}"></i></div><div><b>${p}</b><div style="font-size:1.6rem">${v===null?"❔":ANIMOS[v][0]}</div><div class="muted">${v===null?"Sin registrar":esc(a[p].nota||ANIMOS[v][1])}</div></div></div>`}).join("")}</div>${necesitaHTML(a)}
     ${yo?`<div class="row" style="justify-content:space-between;margin-top:12px">${ANIMOS.map(([e,t],i)=>`<button class="sec emo-btn ${a[yo]&&a[yo].v===i?"on-emo":""}" title="${t}" onclick="ponerAnimo(${i})">${e}</button>`).join("")}</div>`:""}
   </div>`;
 }
+const NECESIDADES=[["abrazo","🫂","Un abrazo"],["hablar","🗣️","Hablar"],["espacio","🌙","Un poco de espacio"],["cocina","🍳","Que cocine la otra"],["mimos","🍫","Mimos y chocolate"],["tareas","🧺","Que me ayude con tareas"],["paseo","🚶","Salir a caminar"],["silencio","🤍","Solo compañía en silencio"]];
+function necesitaHTML(a){
+  return PERSONAS.filter(p=>a[p]&&(a[p].necesita||[]).length).map(p=>`<div class="necesita"><div class="grow"><b>${p} necesita:</b> ${esc(textoNecesita(a[p]))}</div>${a[p].atiende?`<span class="muted">💗 ${esc(a[p].atiende)} va</span>`:yo&&yo!==p?`<button onclick="atenderAnimo('${p}')">Voy 💗</button>`:""}</div>`).join("");
+}
 window.ponerAnimo=function(v){
   if(!yo){elegirPersona();return}
-  const nota = v<=1 ? (prompt("¿Quieres contar por qué? (opcional)")||"") : "";
-  S.animo[hoy()]=S.animo[hoy()]||{}; S.animo[hoy()][yo]={v,nota};
-  // limpiar días antiguos (más de 60)
-  Object.keys(S.animo).forEach(k=>{if(diasHasta(k)<-60) delete S.animo[k]});
-  toast(v<=1?"Te mando un abrazo enorme 🫂":"¡Anotado! 💕"); guardar();
+  if(v<=1){
+    abrir(`<h3>${ANIMOS[v][0]} Siento que hoy cueste</h3>
+      <div class="muted" style="margin-bottom:10px">¿Qué necesitas ahora? Elige lo que quieras y ${otra(yo)} lo verá.</div>
+      <div class="necesidades">${NECESIDADES.map(n=>`<button class="sec nec" data-n="${n[0]}" onclick="this.classList.toggle('on')"><span>${n[1]}</span>${n[2]}</button>`).join("")}</div>
+      <label style="margin-top:10px">¿Algo más? (opcional)<input id="anNota" placeholder="Lo que quieras contar"></label>
+      <div class="row" style="margin-top:14px"><button class="sec grow" onclick="cerrar();guardarAnimo(${v},[],'')">Ahora no</button><button class="grow" onclick="guardarAnimo(${v},[...document.querySelectorAll('.nec.on')].map(b=>b.dataset.n),$('#anNota').value.trim());cerrar()">Enviar a ${otra(yo)} 💌</button></div>`);
+    return;
+  }
+  guardarAnimo(v,[],"");
 };
+window.guardarAnimo=function(v,necesita,nota){
+  S.animo[hoy()]=S.animo[hoy()]||{}; S.animo[hoy()][yo]={v,nota,necesita,atiende:null};
+  Object.keys(S.animo).forEach(k=>{if(diasHasta(k)<-60) delete S.animo[k]});
+  toast(v<=1?(necesita.length?`🫂 ${otra(yo)} ya lo sabe. Te queremos`:"Te mando un abrazo enorme 🫂"):"¡Anotado! 💕",3000); guardar();
+};
+window.atenderAnimo=function(p){
+  const a=(S.animo[hoy()]||{})[p]; if(!a||a.atiende)return; a.atiende=yo;
+  darPuntos(yo,5,`Cuidó a ${p} 🫂`,"nota"); toast(`💗 ${p} verá que vas`); guardar();
+};
+const textoNecesita=a=>(a.necesita||[]).map(k=>{const n=NECESIDADES.find(x=>x[0]===k);return n?n[1]+" "+n[2].toLowerCase():""}).join(", ");
 
 /* ============ RETOS SEMANALES Y MEDALLAS ============ */
 const RETOS=[
@@ -289,7 +307,7 @@ window.grabarVoz=async function(btn){
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
     const tipo=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
-    grabadora=new MediaRecorder(stream,tipo?{mimeType:tipo,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});
+    grabadora=new MediaRecorder(stream,tipo?{mimeType:tipo,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000});
     trozos=[]; inicioGrab=Date.now();
     grabadora.ondataavailable=e=>trozos.push(e.data);
     grabadora.onstop=()=>{
@@ -332,7 +350,7 @@ window.nuevoRecuerdo=function(){
     <div class="row"><span class="grow"></span><button class="ghost" onclick="cerrar()">Cancelar</button><button onclick="guardarRecuerdo()">Guardar</button></div>`);
 };
 function reducirFoto(file){
-  return new Promise(ok=>{const img=new Image();img.onload=()=>{const m=420,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};img.onerror=()=>ok(null);img.src=URL.createObjectURL(file)});
+  return new Promise(ok=>{const img=new Image();img.onload=()=>{const m=380,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.66))};img.onerror=()=>ok(null);img.src=URL.createObjectURL(file)});
 }
 window.guardarRecuerdo=async function(){
   const titulo=$("#rTit").value.trim(); if(!titulo) return;
@@ -359,7 +377,7 @@ function avisosSuaves(){
   const pend=S.tareas.filter(t=>!tareaHecha(t)).length;
   if(pend&&h>=18) a.push(["🌙",`Quedan ${pend} tareas. ¿Hacemos solo una pequeñita?`,"modoEnfoque()"]);
   const ani=(S.animo[hoy()]||{})[otra(yo)];
-  if(yo&&ani&&ani.v<=1) a.push(["🫂",`${otra(yo)} está teniendo un día difícil. ¿Le mandas una notita?`,"document.getElementById('nota').focus()"]);
+  if(yo&&ani&&ani.v<=1&&!ani.atiende) a.unshift(["🫂",(ani.necesita||[]).length?`${otra(yo)} tiene un día difícil y necesita: ${textoNecesita(ani)}`:`${otra(yo)} está teniendo un día difícil. ¿Le mandas una notita?`,(ani.necesita||[]).length?`atenderAnimo('${otra(yo)}')`:"document.getElementById('nota').focus()"]);
   const ev=S.eventos.find(e=>{const d=diasHasta(e.fecha);return d>=0&&d<=2});
   if(ev) a.push([ev.emoji||"📅",`${ev.titulo} ${diasHasta(ev.fecha)===0?"es hoy":"en "+diasHasta(ev.fecha)+" días"} 💃`,"vista='calendario';pintar()"]);
   if(yo&&!(S.animo[hoy()]||{})[yo]) a.push(["💭","¿Cómo te sientes hoy? Toca un emoji abajo","document.querySelector('.termos').scrollIntoView({behavior:'smooth'})"]);
@@ -376,7 +394,7 @@ V.resumen = () => {
   const pts=p=>h.filter(x=>x.quien===p).reduce((a,x)=>a+x.n,0);
   const tareas=h.filter(x=>x.tipo==="tarea").length, salv=h.filter(x=>x.tipo==="salvada").length, juegos=h.filter(x=>x.tipo==="juego").length, notas=h.filter(x=>x.tipo==="nota").length;
   const gasto=S.gastos.filter(g=>lunesDe(g.fecha)===lunesDe()).reduce((a,g)=>a+g.monto,0);
-  const dias=[...Array(7)].map((_,i)=>{const d=new Date(lunesDe());d.setDate(d.getDate()+i);return d.toISOString().slice(0,10)});
+  const dias=[...Array(7)].map((_,i)=>{const d=new Date(lunesDe()+"T12:00");d.setDate(d.getDate()+i);return fechaLocal(d)});
   const medSem=S.medallas.filter(m=>m.semana===lunesDe()).length;
   const mvp=pts("Vale")===pts("Achi")?"¡Empate de amor! 💞":(pts("Vale")>pts("Achi")?"Vale":"Achi")+" fue la MVP de la casa 👑";
   return `
@@ -453,6 +471,8 @@ window.ir=function(v){vista=v;pintar();scrollTo(0,0)};
 
 /* ============ Estilos de los extras ============ */
 (function(){const st=document.createElement("style");st.textContent=`
+.necesidades{display:grid;grid-template-columns:1fr 1fr;gap:6px}.nec{display:flex;align-items:center;gap:6px;padding:9px 10px;font-size:.82rem;text-align:left;border-radius:12px}.nec span{font-size:1.2rem}.nec.on{border-color:#f0508c;background:#fff0f5}
+.necesita{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:#fff0f5;font-size:.86rem}.necesita button{padding:8px 12px;font-size:.8rem}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .tile{background:#fff;color:var(--ink);border:1px solid #f1ecf5;box-shadow:var(--sombra);border-radius:20px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:120px}
 .tile span{font-size:1.8rem}.tile b{font-size:.95rem;letter-spacing:-.01em}.tile small{color:var(--muted);font-weight:500;font-size:.75rem;line-height:1.3}
