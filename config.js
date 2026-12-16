@@ -1,8 +1,8 @@
 // Configuración de Vachi (generada por publicar.py)
 window.VYA_CONFIG = {
-  codigoHogar: "vale-y-achi-2251c4c9",
+  codigoHogar: "vale-y-achi-35cf7deb",
   firebase: {
-    "apiKey": "AIzaSyBup8EAPh0eXtd-y6Pqr8Yifa2TTwk7qDQ",
+    "apiKey": "AIzaSyBu\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
     "authDomain": "vachi-3df1d.firebaseapp.com",
     "projectId": "vachi-3df1d",
     "storageBucket": "vachi-3df1d.firebasestorage.app",
