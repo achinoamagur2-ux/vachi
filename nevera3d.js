@@ -53,8 +53,8 @@ const css = `
   background:linear-gradient(#dff1f9cc,#bfe0efcc);border:2px solid #ffffffcc;box-shadow:inset 0 6px 12px #ffffff99}
 .cajon-tit{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:9px;font-weight:700;color:#6b8aa0;letter-spacing:1px}
 /* productos */
-.fila{position:absolute;left:12px;width:236px;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:52px}
-.prod{position:relative;font-size:34px;line-height:1;cursor:pointer;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),filter .3s;filter:drop-shadow(0 4px 3px #0003);padding:0 1px}
+.fila{position:absolute;left:12px;width:236px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:52px}
+.prod{position:relative;font-size:32px;line-height:1;cursor:pointer;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),filter .3s;filter:drop-shadow(0 4px 3px #0003);padding:0 1px}
 .prod:hover{transform:translateZ(10px) translateY(-4px)}
 .prod .sem{position:absolute;right:-1px;top:-2px;width:9px;height:9px;border-radius:50%;border:1.5px solid #fff}
 .prod .sem.ok{background:#3fbf7f}.prod .sem.warn{background:#ffbf3c}.prod .sem.bad{background:#ff5c5c;animation:latido 1s infinite}
@@ -118,7 +118,7 @@ function prodHTML(i,peq){
   return `<div class="prod" data-id="${i.id}" title="${esc(i.nombre)}">${emojiDe(i.nombre)}${s!=="none"?`<i class="sem ${s}"></i>`:""}</div>`;
 }
 function filaHTML(items,max,top){
-  const vis=items.slice(0,max), resto=items.length-vis.length;
+  const vis=items.slice(0,items.length>max?max-1:max), resto=items.length-vis.length; // deja sitio para el "+N" sin salirse de la nevera
   return `<div class="fila" style="top:${top}px;transform:translateZ(-55px)">${vis.map(i=>prodHTML(i)).join("")}${resto>0?`<span class="mas">+${resto}</span>`:""}</div>`;
 }
 
@@ -129,7 +129,7 @@ window.nevera3dHTML=function(){
   const estantes=enNevera.filter(i=>!cajon.includes(i)&&!puerta.includes(i));
   // si hay demasiadas cosas en la puerta, pasan a los estantes
   while(puerta.length>8) estantes.push(puerta.pop());
-  const filas=[estantes.slice(0,6),estantes.slice(6,12),estantes.slice(12)];
+  const filas=[estantes.slice(0,5),estantes.slice(5,10),estantes.slice(10)];
   const faltan=S.compras.filter(c=>!c.hecho).length;
   const pronto=S.nevera.filter(i=>{const d=diasHasta(i.caduca);return d!==null&&d<=3}).length;
   const cls=(puertas.n?"abierta-n ":"")+(puertas.c?"abierta-c":"");
@@ -151,16 +151,16 @@ window.nevera3dHTML=function(){
       <div class="luz c"></div><div class="luz n"></div>
 
       <!-- congelador -->
-      ${filaHTML(enCongelador,6,88)}
+      ${filaHTML(enCongelador,5,88)}
       <div class="divisor"></div><div class="divisor-f"></div>
 
       <!-- nevera -->
-      ${filaHTML(filas[0],6,204)}
+      ${filaHTML(filas[0],5,204)}
       <div class="estante" style="top:258px"></div><div class="estante-borde" style="top:256px"></div>
-      ${filaHTML(filas[1],6,284)}
+      ${filaHTML(filas[1],5,284)}
       <div class="estante" style="top:338px"></div><div class="estante-borde" style="top:336px"></div>
-      ${filaHTML(filas[2],6,362)}
-      <div class="fila" style="top:404px;transform:translateZ(-50px)">${cajon.slice(0,6).map(i=>prodHTML(i)).join("")}${cajon.length>6?`<span class="mas">+${cajon.length-6}</span>`:""}</div>
+      ${filaHTML(filas[2],5,362)}
+      <div class="fila" style="top:404px;transform:translateZ(-50px)">${cajon.slice(0,cajon.length>6?5:6).map(i=>prodHTML(i)).join("")}${cajon.length>6?`<span class="mas">+${cajon.length-5}</span>`:""}</div>
       <div class="cajon" style="top:400px"><div class="cajon-tit">FRUTAS Y VERDURAS</div></div>
       <div class="marco"></div>
 
@@ -169,7 +169,7 @@ window.nevera3dHTML=function(){
         <div class="cara frente"><div class="manilla"></div>
           <div class="iman corazon">Vale 💕 Achi</div>
         </div>
-        <div class="cara dentro"><div class="balda" style="border-bottom-width:12px;height:40px">${enCongelador.slice(6,10).map(i=>prodHTML(i)).join("")}</div></div>
+        <div class="cara dentro"><div class="balda" style="border-bottom-width:12px;height:40px">${enCongelador.slice(4,8).map(i=>prodHTML(i)).join("")}</div></div>
         <div class="canto"></div>
       </div>
       <!-- puerta nevera -->
@@ -217,7 +217,7 @@ function sonidoPuerta(){
 /* ---- Sacar un producto ---- */
 window.sacarProducto=function(id,el){
   const i=S.nevera.find(x=>x.id===id); if(!i) return;
-  el.classList.add("sacando"); if(navigator.vibrate) navigator.vibrate(15);
+  if(el) el.classList.add("sacando"); if(navigator.vibrate) navigator.vibrate(15);
   setTimeout(()=>{
     const[s,t]=semaforo(i.caduca);
     const num=parseFloat(i.cantidad);
@@ -261,6 +261,16 @@ document.addEventListener("pointerup",e=>{
   if(!arrastre) return;
   const a=arrastre;
   if(!a.movio&&a.prod){ sacarProducto(a.prod.dataset.id,a.prod); }
+  // Red de seguridad: en algunos móviles el 3D no detecta bien el toque en la puerta;
+  // si tocas la nevera y no cayó en una puerta ni en un producto, abrimos la puerta de esa zona.
+  else if(!a.movio && !e.target.closest(".puerta,.prod,button,.iman")){
+    const nv=document.getElementById("nv"); const r=nv&&nv.getBoundingClientRect();
+    const abierta=document.getElementById("escena").classList.contains("abierta");
+    const prod=abierta&&[...document.querySelectorAll("#nv .prod")].find(p=>{const b=p.getBoundingClientRect();return b.width>2&&e.clientX>=b.left-4&&e.clientX<=b.right+4&&e.clientY>=b.top-4&&e.clientY<=b.bottom+4});
+    if(prod) sacarProducto(prod.dataset.id,prod);
+    else if(r && e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom)
+      abrirPuerta((e.clientY-r.top)/r.height<0.27?"c":"n");
+  }
   setTimeout(()=>{arrastre=null},0);
 });
 document.addEventListener("pointercancel",()=>{arrastre=null});
