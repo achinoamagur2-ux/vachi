@@ -324,6 +324,7 @@ function escena(q){
     <rect x="-120" y="-110" width="240" height="330" fill="${a.bg}"/>${a.back||""}
     <g${flota}><g class="${a.anim||""}"><g class="cuerpo">${modelo}${a.front(q)}</g></g></g></svg><div class="lbl">${a.txt}</div></div>`;
 }
+window.modeloSVG=(q,exp="feliz")=>q==="Vale"?vale(exp,false):achi(exp);
 window.parejaSVG=function(){return `<div class="vivo" id="pareja">${escena("Vale")}${escena("Achi")}</div>`};
 window.ponerActividad=(q,a,g)=>{actual[q]=a;if(g!==undefined)gafas=g};
 window.cambiarActividad=function(q){elegir(q);if(typeof pintar==="function")pintar()};
