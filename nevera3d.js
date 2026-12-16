@@ -115,7 +115,7 @@ let puertas={n:false,c:false}, giro={x:-4,y:-22}, arrastre=null;
 
 function prodHTML(i,peq){
   const[s]=semaforo(i.caduca);
-  return `<div class="prod" data-id="${i.id}" title="${esc(i.nombre)}">${emojiDe(i.nombre)}${s!=="none"?`<i class="sem ${s}"></i>`:""}</div>`;
+  return `<div class="prod" data-id="${i.id}" title="${esc(i.nombre)}">${emojiProducto(i)}${s!=="none"?`<i class="sem ${s}"></i>`:""}</div>`;
 }
 function filaHTML(items,max,top){
   const vis=items.slice(0,items.length>max?max-1:max), resto=items.length-vis.length; // deja sitio para el "+N" sin salirse de la nevera
@@ -221,7 +221,7 @@ window.sacarProducto=function(id,el){
   setTimeout(()=>{
     const[s,t]=semaforo(i.caduca);
     const num=parseFloat(i.cantidad);
-    abrir(`<div class="ficha"><div class="emo">${emojiDe(i.nombre)}</div>
+    abrir(`<div class="ficha"><div class="emo">${emojiProducto(i)}</div>
       <h3 style="margin:6px 0 2px">${esc(i.nombre)}</h3>
       <div class="muted">${esc(i.lugar)}${i.cantidad?" · "+esc(i.cantidad):""}</div>
       <div style="margin:10px 0"><span class="dot ${s}" style="display:inline-block;vertical-align:middle"></span> <b>${t}</b>${i.caduca?` <span class="muted">(${esc(i.caduca)})</span>`:""}</div>
@@ -232,7 +232,7 @@ window.sacarProducto=function(id,el){
       </div>
       <button class="ghost" style="margin-top:8px" onclick="cerrar()">Devolver a la nevera</button></div>`);
     const d=document.getElementById("dlg");
-    d.addEventListener("close",()=>el.classList.remove("sacando"),{once:true});
+    d.addEventListener("close",()=>el&&el.classList.remove("sacando"),{once:true});
   },380);
 };
 window.usarUno=function(id){
