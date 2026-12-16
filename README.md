@@ -1,2 +1,80 @@
-# vachi
-Vachi: la casa de Vale y Achi 🧊💕
+# 🧊💕 Vachi
+*La casa de Vale y Achi*
+
+Nuestra nevera virtual: qué tenemos, qué falta, tareas de casa con puntitos, metas (citas y caprichos), ruleta de tareas, notitas de amor y nuestras frases legendarias.
+
+Es una **PWA**: una web que se instala como app en iPhone y en Android, sin pasar por App Store ni Play Store.
+
+## 1. Publicarla gratis con GitHub Pages
+
+1. Crea un repositorio en GitHub (por ejemplo `vachi`) y sube todos estos archivos.
+2. En el repo: **Settings → Pages → Source: Deploy from a branch → `main` / `(root)`** → Save.
+3. En un minuto tendrás la dirección: `https://TU-USUARIO.github.io/vachi/`
+
+## 2. Que las dos vean lo mismo (Firebase, gratis)
+
+Sin este paso la app funciona, pero cada móvil guarda sus propios datos.
+
+1. Entra en <https://console.firebase.google.com> → **Crear proyecto** (puedes desactivar Analytics).
+2. **Compilación → Firestore Database → Crear base de datos** (modo producción, la ubicación más cercana).
+3. En **Reglas**, pega esto y publica:
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /hogares/{hogar} {
+         allow read, write: if true;
+       }
+     }
+   }
+   ```
+4. **Configuración del proyecto (⚙️) → Tus apps → Web (</>)** → registra la app y copia el bloque `firebaseConfig`.
+5. Pégalo en `config.js` en lugar de `firebase: null`, y cambia `codigoHogar` por algo único y difícil de adivinar (funciona como la llave de su casa virtual).
+
+> Nota: con estas reglas, cualquiera que sepa el `codigoHogar` podría ver la lista. Para una lista de la compra está bien; si algún día quieren más privacidad se puede añadir inicio de sesión.
+
+## 3. Instalarla en el móvil
+
+- **iPhone (Vale):** abrir el enlace en **Safari** → botón Compartir → **Añadir a pantalla de inicio**.
+- **Android (Achi):** abrir el enlace en **Chrome** → menú ⋮ → **Instalar app** (o "Añadir a pantalla de inicio").
+
+La primera vez, cada una elige "Soy Vale" o "Soy Achi" para que los puntos vayan a la persona correcta.
+
+## Qué tiene
+
+- 🧊 **Nevera / Congelador / Despensa** con semáforo de caducidad (🟢 bien, 🟡 usar pronto, 🔴 caducado).
+- 🛒 **Compras**: "Se acabó" manda el producto solito a la lista; al volver del súper, "Guardar en la nevera" (+10 ⭐).
+- ✅ **Tareas** diarias, semanales o de una vez, con puntos, afirmaciones positivas y confeti.
+- ⚡ **Modo enfoque TDAH**: una sola tarea en pantalla y un temporizador de 15 min.
+- 🎡 **Ruleta de tareas** que gira de verdad (con clic-clic y vibración) y decide quién hace qué.
+- 🎯 **Metas**: juntan puntitos y los canjean por una cita, una peli, lo que quieran.
+- 🔥 **Racha** de días seguidos y 🥚→🐣→🐱→🦄 **mascota** que crece con los puntos.
+- 💌 **Notitas de amor** (+3 ⭐) y 😂 **frases graciosas**, con una frase al azar en el inicio.
+
+## Publicar con el asistente
+
+En vez de hacer los pasos 1 y 2 a mano, ejecuta `python3 publicar.py` (en Windows `py publicar.py`) en esta carpeta y te guía por todo.
+
+## La nevera 3D
+
+Al abrir la app aparece la nevera: toca una puerta para abrirla, arrastra para girarla y toca un producto para sacarlo, ver cuándo caduca, marcar "usé uno" o "se acabó". Las frutas y verduras van solas al cajón, y las bebidas, salsas y huevos a la puerta.
+
+## Más secciones (botón "Más")
+
+- 🎲 **Juegos de pareja**: "¿Cuánto me conoces?" (una responde sobre sí misma en secreto, la otra adivina y la primera dice si acertó), "¿Quién es más probable?" (votan sin verse) y cartas de verdad o reto.
+- 🍽️ **¿Qué cenamos?**: propone recetas con lo que hay, priorizando lo que caduca pronto.
+- 🌠 **Lista de deseos**: de Vale, de Achi o de las dos; se puede reservar un deseo en secreto para regalarlo.
+- 💸 **Gastos compartidos** a medias, con quién le debe a quién.
+- 📅 **Calendario** con cuenta atrás para citas, aniversarios y viajes.
+- 🌡️ **Termómetro del ánimo** diario, 🏅 **retos semanales con medallas**, 🥦 **comida salvada**.
+- 🎙️ **Notas de voz** (hasta 20 s, se guardan las 4 últimas) y 📸 **cápsula de recuerdos** que se desbloquea con puntos.
+- 🌙 **Avisos suaves** al abrir la app y ✨ **resumen de la semana** (los domingos aparece en el inicio).
+
+> Los avisos aparecen al abrir la app. Notificaciones con la app cerrada necesitarían un servidor de notificaciones; se puede añadir más adelante.
+
+## Identidad de marca
+
+- **Nombre:** vachi (en minúsculas, como marca). Lema: *la casa de Vale y Achi*.
+- **Logo:** un corazón que también es una nevera (línea de la puerta y dos manillas), sobre un degradado coral → frambuesa → uva.
+- **Colores:** Coral `#FF7A8A` · Frambuesa `#F0508C` · Uva `#7C5CFF` · Tinta `#1E1528` · Nube `#F7F4F9`.
+- **Tipografías:** Fredoka (marca y números) y Plus Jakarta Sans (textos), de Google Fonts.
