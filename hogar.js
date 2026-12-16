@@ -49,7 +49,7 @@ window.hogarHTML = function(){
   const citaEstado=!c?"":c.res?"Plan listo ✨":c.Vale&&c.Achi?"¡A tirar los dados! 🎲":yo&&c[yo]?`Esperando a ${otra(yo)}…`:"Elige tu modo";
   const pedidosAmor=yo?amorHoy().filter(x=>x.de!==yo&&!x.atiende):[];
   const prox=S.eventos.filter(e=>diasHasta(e.fecha)>=0).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];
-  const items=S.nevera.slice(0,6).map(i=>typeof emojiDe==="function"?emojiDe(i.nombre):"🥫");
+  const items=S.nevera.slice(0,6).map(i=>typeof emojiProducto==="function"?emojiProducto(i):"🥫");
 
   return `
   <section class="hogar t-${m} ${oscuro?"oscuro":""}" id="hogar">
