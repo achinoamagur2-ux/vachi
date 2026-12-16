@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra rápido y sin internet.
-const CACHE = "vachi-v12";
-const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "extras.js", "avatares.js", "cita.js", "amor.js", "hogar.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
+const CACHE = "vachi-v13";
+const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "extras.js", "avatares.js", "cita.js", "amor.js", "hogar.js", "push.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
   // Cada archivo por separado: si uno falla, la app igual se instala.
@@ -36,5 +36,22 @@ self.addEventListener("periodicsync", e => {
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  e.waitUntil(self.clients.openWindow(e.notification.data || "./"));
+  const url = new URL(e.notification.data || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => x.url.startsWith(self.registration.scope));
+    if (c) return c.focus().then(w => (w || c).navigate ? (w || c).navigate(url) : null).catch(() => self.clients.openWindow(url));
+    return self.clients.openWindow(url);
+  }));
+});
+
+// Notificaciones push (llegan con la app cerrada)
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { cuerpo: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.titulo || "Vachi 💕", {
+    body: d.cuerpo || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "vachi", renotify: true,
+    vibrate: [60, 40, 60], data: d.url || "./"
+  }));
+});
+self.addEventListener("pushsubscriptionchange", e => {
+  // El navegador renovó la suscripción: la app la vuelve a registrar al abrirse.
 });
