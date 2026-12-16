@@ -1,0 +1,343 @@
+/* =====================================================================
+   Vachi · Cómo estamos
+   Check-in diario (ánimo, energía, estrés, etiquetas y diario), mosaico
+   del mes, gráficas de dos líneas, patrones, racha de cuidarse y resumen
+   emocional del domingo.
+   PRIVACIDAD: cada parte del check-in puede ser "Compartido" (va al
+   documento común) o "Solo yo" 🔒. Lo privado vive SOLO en este móvil
+   (localStorage "vachi-privado"); nunca se sube a la nube.
+   ===================================================================== */
+(function(){
+const LPRIV = "vachi-privado", LPREF = "vachi-priv-pref";
+const ESCALA = { // colores del mosaico (tormenta → sol)
+  v:["#5b6b8c","#9bb0d4","#f1dd96","#ffb38a","#ff6f91"] };
+const ENERGIA = [["🪫","Agotada"],["😮‍💨","Baja"],["🙂","Normal"],["💪","Con pilas"],["⚡","A tope"]];
+const ESTRES  = [["🧘","Nada"],["🌤️","Poco"],["😬","Algo"],["🌀","Mucho"],["🌋","Al tope"]];
+const TAGS = [["sueno_mal","😴","Dormí mal"],["sueno_bien","🛌","Dormí bien"],["trabajo","💼","Trabajo"],["estudio","📚","Estudio"],["deporte","🏃‍♀️","Deporte"],
+  ["cita","💞","Cita"],["juntas","🫶","Tiempo juntas"],["regla","🩸","Regla"],["familia","👨‍👩‍👧","Familia"],["amigas","🥂","Amigas"],["salud","🤒","Salud"],
+  ["estres","😵‍💫","Estrés"],["discusion","🌧️","Discusión"],["logro","🏆","Un logro"],["descanso","🛋️","Descanso"],["sol","☀️","Sol"],["gris","☔","Día gris"],
+  ["comida","🍝","Comí rico"],["naturaleza","🌿","Naturaleza"]];
+const TAG = Object.fromEntries(TAGS.map(t=>[t[0],t]));
+const CAMPOS = ["v","e","st","tags","diario"];
+const COLOR = { Vale:"#7c5cff", Achi:"#f0508c" };
+
+const leer = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) || d }catch(e){ return d } };
+const priv = () => leer(LPRIV, {});
+const pref = () => leer(LPREF, {});
+const yoA = () => { try{ return yo }catch(e){ return "" } };
+const dia = (off, base) => { const d = new Date((base||hoy())+"T12:00"); d.setDate(d.getDate()+off); return fechaLocal(d); };
+
+/* Registro de una persona un día: compartido (+ lo privado si es una misma) */
+function reg(p, d){
+  const c = ((S.animo||{})[d]||{})[p];
+  const r = c ? {...c} : null;
+  if(p===yoA()){ const pr = priv()[d]; if(pr){ const o = r || {}; for(const f in pr){ o[f] = pr[f]; } o._priv = Object.keys(pr); return o; } }
+  return r;
+}
+const tiene = r => r && (r.v!=null || r.hecho);
+
+/* Guarda campos de hoy respetando qué es privado */
+function guardarHoy(campos, privados){
+  const d = hoy(), y = yoA(); if(!y) return;
+  S.animo[d] = S.animo[d] || {}; const r = S.animo[d][y] = S.animo[d][y] || {};
+  const P = priv(), pr = P[d] = P[d] || {};
+  for(const f in campos){
+    const v = campos[f], vacio = v==null || v==="" || (Array.isArray(v)&&!v.length);
+    if(privados.has(f)){ if(vacio) delete pr[f]; else pr[f] = v; delete r[f]; }
+    else { if(vacio) delete r[f]; else r[f] = v; delete pr[f]; }
+  }
+  r.hecho = 1;
+  if(!Object.keys(pr).length) delete P[d];
+  Object.keys(P).forEach(k=>{ if(diasHasta(k) < -400) delete P[k]; });
+  localStorage.setItem(LPRIV, JSON.stringify(P));
+  Object.keys(S.animo).forEach(k=>{ if(diasHasta(k) < -200) delete S.animo[k]; });
+}
+
+/* Racha: días seguidos con check-in (hoy o ayer cuentan como "sigue viva") */
+function racha(p, juntas){
+  const ok = d => juntas ? PERSONAS.every(q=>tiene(reg(q,d))) : tiene(reg(p,d));
+  let off = ok(hoy()) ? 0 : -1, n = 0;
+  while(n < 400 && ok(dia(off))){ n++; off--; }
+  return n;
+}
+
+/* ---------- Check-in completo ---------- */
+window.checkin = (vIni) => {
+  const y = yoA(); if(!y){ elegirPersona(); return; }
+  const r = reg(y, hoy()) || {}, pf = pref(), privHoy = new Set(r._priv || []);
+  const lock = f => `<button type="button" class="es-lock${(r[f]!=null?privHoy.has(f):pf[f])?" priv":""}" data-f="${f}" onclick="this.classList.toggle('priv')"><span class="a">👀 Compartido</span><span class="b">🔒 Solo yo</span></button>`;
+  const fila = (f, lista, val) => `<div class="es-opc" data-f="${f}">${lista.map(([e,t],i)=>`<button type="button" class="${val===i?"on":""}" onclick="ESsel(this,${i})"><span>${e}</span><small>${t}</small></button>`).join("")}</div>`;
+  const v = vIni!=null ? vIni : r.v;
+  abrir(`<div class="es-ck">
+    <div class="es-ck-top"><b>Mi check-in</b><span>${new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</span></div>
+    <div class="es-sec"><div class="es-h"><h4>¿Cómo te sientes?</h4>${lock("v")}</div>${fila("v",ANIMOS,v)}</div>
+    <div class="es-sec"><div class="es-h"><h4>Energía</h4>${lock("e")}</div>${fila("e",ENERGIA,r.e)}</div>
+    <div class="es-sec"><div class="es-h"><h4>Estrés</h4>${lock("st")}</div>${fila("st",ESTRES,r.st)}</div>
+    <div class="es-sec"><div class="es-h"><h4>¿Qué ha influido hoy?</h4>${lock("tags")}</div>
+      <div class="es-tags">${TAGS.map(([k,e,t])=>`<button type="button" class="${(r.tags||[]).includes(k)?"on":""}" data-k="${k}" onclick="this.classList.toggle('on')">${e} ${t}</button>`).join("")}</div></div>
+    <div class="es-sec"><div class="es-h"><h4>Una línea de hoy</h4>${lock("diario")}</div>
+      <textarea id="esDiario" rows="2" maxlength="280" placeholder="Hoy me ha hecho sonreír…">${esc(r.diario||"")}</textarea></div>
+    <div class="es-sec es-secreto"><div class="es-h"><h4>🔒 Solo para mí</h4><span class="es-solo">Nunca sale de este móvil</span></div>
+      <textarea id="esSecreto" rows="2" maxlength="1000" placeholder="Lo que quieras guardarte">${esc((priv()[hoy()]||{}).secreto||"")}</textarea></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="ghost" onclick="cerrar()">Cancelar</button><span class="grow"></span><button onclick="guardarCheckin()">Guardar 💕</button></div>
+  </div>`);
+};
+window.ESsel = (b, i) => { const p = b.parentNode, on = b.classList.contains("on"); p.querySelectorAll("button").forEach(x=>x.classList.remove("on")); if(!on) b.classList.add("on"); };
+window.guardarCheckin = () => {
+  const y = yoA(), d = document.getElementById("dlg");
+  const val = f => { const b = d.querySelector(`.es-opc[data-f="${f}"] .on`); return b ? [...b.parentNode.children].indexOf(b) : null; };
+  const campos = { v:val("v"), e:val("e"), st:val("st"), tags:[...d.querySelectorAll(".es-tags .on")].map(b=>b.dataset.k), diario:$("#esDiario").value.trim() };
+  const privados = new Set([...d.querySelectorAll(".es-lock.priv")].map(b=>b.dataset.f));
+  const pf = {}; CAMPOS.forEach(f=>pf[f] = privados.has(f)); localStorage.setItem(LPREF, JSON.stringify(pf));
+  const ya = S.historial.some(h=>h.quien===y&&h.tipo==="cuidado"&&fechaLocal(new Date(h.fecha))===hoy());
+  guardarHoy(campos, privados);
+  const P = priv(), sec = $("#esSecreto").value.trim();
+  if(sec){ (P[hoy()] = P[hoy()]||{}).secreto = sec; } else if(P[hoy()]) { delete P[hoy()].secreto; if(!Object.keys(P[hoy()]).length) delete P[hoy()]; }
+  localStorage.setItem(LPRIV, JSON.stringify(P));
+  if(!ya && campos.v!=null) darPuntos(y, 2, "Se cuidó con su check-in 💗", "cuidado");
+  cerrar();
+  if(campos.v!=null && campos.v<=1 && !privados.has("v")){ guardar(); ORIG.ponerAnimo(campos.v); return; }
+  guardar();
+  const n = racha(y);
+  toast(campos.v!=null && campos.v<=1 ? "Gracias por contármelo. Esto queda solo para ti 🔒🫂" : `Anotado 💕${n>1?` · 🔥 ${n} días cuidándote`:""}`, 3000);
+};
+
+/* Toque rápido desde el inicio (pensado para TDAH: un toque y listo) */
+const ORIG = { ponerAnimo: window.ponerAnimo };
+window.ponerAnimo = v => {
+  const y = yoA(); if(!y){ elegirPersona(); return; }
+  const privado = !!pref().v;
+  if(v<=1 && !privado){ ORIG.ponerAnimo(v); return; }
+  guardarHoy({v}, new Set(privado?["v"]:[])); guardar();
+  toast(`${ANIMOS[v][0]} Anotado${privado?" (solo para ti 🔒)":""} · <button class="small sec" onclick="checkin()">Añadir más</button>`, 3500);
+};
+/* Lo usa el flujo de "¿qué necesitas?": ahora completa el registro en vez de pisarlo */
+window.guardarAnimo = (v, necesita, nota) => {
+  const y = yoA(); S.animo[hoy()] = S.animo[hoy()] || {};
+  const r = S.animo[hoy()][y] = S.animo[hoy()][y] || {};
+  Object.assign(r, { v, nota, necesita, atiende:null, hecho:1 });
+  const P = priv(); if(P[hoy()]) { delete P[hoy()].v; localStorage.setItem(LPRIV, JSON.stringify(P)); }
+  Object.keys(S.animo).forEach(k=>{ if(diasHasta(k) < -200) delete S.animo[k]; });
+  toast(v<=1 ? ((necesita||[]).length ? `🫂 ${otra(y)} ya lo sabe. Te queremos` : "Te mando un abrazo enorme 🫂") : "¡Anotado! 💕", 3000);
+  guardar();
+};
+
+/* ---------- Tarjeta del inicio ---------- */
+const barras = r => `<div class="es-mini"><span title="Energía">${r&&r.e!=null?ENERGIA[r.e][0]:"·"}<i><b style="width:${r&&r.e!=null?(r.e+1)*20:0}%;background:#22b07d"></b></i></span><span title="Estrés">${r&&r.st!=null?ESTRES[r.st][0]:"·"}<i><b style="width:${r&&r.st!=null?(r.st+1)*20:0}%;background:#ff9f43"></b></i></span></div>`;
+window.animoHoyHTML = () => {
+  const y = yoA(), a = S.animo[hoy()]||{}, mio = y ? reg(y, hoy()) : null, n = y ? racha(y) : 0;
+  return `<div class="card es-home"><div class="row"><h2 class="grow" style="margin:0">¿Cómo estamos hoy?</h2>${n>1?`<span class="es-racha">🔥 ${n}</span>`:""}</div>
+    <div class="es-duo">${PERSONAS.map(p=>{ const r = reg(p, hoy()), v = r&&r.v!=null ? r.v : null, oculto = r && r.hecho && v===null && p!==y;
+      return `<div class="es-per" style="--c:${COLOR[p]}"><div class="es-cara" style="background:${v!==null?ESCALA.v[v]:"var(--vacio,#f3eef7)"}">${v!==null?ANIMOS[v][0]:oculto?"🔒":"❔"}</div>
+        <div class="grow"><b>${p}</b><small>${v!==null?ANIMOS[v][1]:oculto?"Se lo guarda hoy":"Sin registrar"}</small>${barras(r)}</div></div>`; }).join("")}</div>
+    ${PERSONAS.map(p=>{ const r = reg(p, hoy()); return r&&r.diario ? `<div class="es-linea"><b style="color:${COLOR[p]}">${p}:</b> ${esc(r.diario)}</div>` : ""; }).join("")}
+    ${necesitaHTML(a)}
+    ${y?`<div class="es-rapido">${ANIMOS.map(([e,t],i)=>`<button class="${mio&&mio.v===i?"on":""}" title="${t}" onclick="ponerAnimo(${i})">${e}</button>`).join("")}</div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="sec small grow" onclick="checkin()">✍️ Check-in</button><button class="sec small grow" onclick="ir('estamos')">📈 Seguimiento</button></div>`:""}</div>`;
+};
+
+/* ---------- Gráfica de dos líneas ---------- */
+function grafica(campo, dias){
+  const W = 340, H = 150, L = 26, R = 8, T = 10, B = 22, n = dias.length;
+  const x = i => L + (n<2?0:i*(W-L-R)/(n-1)), yv = v => T + (4-v)*(H-T-B)/4;
+  const ic = campo==="v"?ANIMOS:campo==="e"?ENERGIA:ESTRES;
+  const lineas = PERSONAS.map(p=>{
+    const pts = dias.map((d,i)=>{ const r = reg(p,d); return r && r[campo]!=null ? [x(i), yv(r[campo])] : null; });
+    let d = "", prev = null;
+    pts.forEach(pt=>{ if(!pt){ prev = null; return; } if(!prev) d += `M${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`; else { const mx = (prev[0]+pt[0])/2; d += ` C${mx.toFixed(1)} ${prev[1].toFixed(1)} ${mx.toFixed(1)} ${pt[1].toFixed(1)} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`; } prev = pt; });
+    const area = pts.filter(Boolean);
+    return `<path d="${d}" fill="none" stroke="${COLOR[p]}" stroke-width="3" stroke-linecap="round" class="es-ln"/>
+      ${area.map(pt=>`<circle cx="${pt[0]}" cy="${pt[1]}" r="${n>14?2.4:4}" fill="#fff" stroke="${COLOR[p]}" stroke-width="2"/>`).join("")}`;
+  }).join("");
+  const eje = dias.map((d,i)=>{ const f = new Date(d+"T12:00"); const t = n<=7 ? "LMXJVSD"[(f.getDay()+6)%7] : (f.getDate()===1||f.getDate()%5===0 ? f.getDate() : ""); return t!=="" ? `<text x="${x(i)}" y="${H-5}" text-anchor="middle" class="es-ax">${t}</text>` : ""; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="es-graf">
+    ${[0,1,2,3,4].map(v=>`<line x1="${L}" x2="${W-R}" y1="${yv(v)}" y2="${yv(v)}" stroke="#efe8f4" stroke-dasharray="${v%2?"3 4":""}"/><text x="2" y="${yv(v)+5}" font-size="12">${ic[v][0]}</text>`).join("")}
+    ${eje}${lineas}</svg>`;
+}
+
+/* ---------- Mosaico del mes ---------- */
+let mesOff = 0, grafModo = "semana", grafCampo = "v";
+function mosaico(){
+  const b = new Date(); b.setDate(1); b.setMonth(b.getMonth()+mesOff);
+  const y = b.getFullYear(), m = b.getMonth(), nd = new Date(y, m+1, 0).getDate(), hueco = (b.getDay()+6)%7;
+  const celdas = [];
+  for(let i=0;i<hueco;i++) celdas.push(`<span class="es-c vacia"></span>`);
+  for(let d=1; d<=nd; d++){
+    const f = fechaLocal(new Date(y, m, d, 12)), col = p => { const r = reg(p,f); return r&&r.v!=null ? ESCALA.v[r.v] : (r&&r.hecho ? "var(--privado,#d9d2e3)" : "var(--vacio,#f3eef7)"); };
+    const futuro = diasHasta(f) > 0;
+    celdas.push(`<button class="es-c${f===hoy()?" hoy":""}${futuro?" fut":""}" ${futuro?"disabled":`onclick="verDiaEs('${f}')"`} style="--a:${col("Vale")};--b:${col("Achi")}"><small>${d}</small></button>`);
+  }
+  return `<div class="card es-mes"><div class="row"><button class="small ghost" onclick="ESmes(-1)">‹</button><h2 class="grow" style="margin:0;text-align:center">${(m=>m[0].toUpperCase()+m.slice(1))(b.toLocaleDateString("es",{month:"long"}))} ${y}</h2><button class="small ghost" onclick="ESmes(1)" ${mesOff>=0?"disabled":""}>›</button></div>
+    <div class="es-semh">${"LMXJVSD".split("").map(l=>`<span>${l}</span>`).join("")}</div>
+    <div class="es-grid">${celdas.join("")}</div>
+    <div class="es-ley"><span class="es-mitad"><i style="--a:#7c5cff;--b:var(--vacio,#f3eef7)"></i>Vale arriba</span><span class="es-mitad"><i style="--a:var(--vacio,#f3eef7);--b:#f0508c"></i>Achi abajo</span></div>
+    <div class="es-escala">${ANIMOS.map(([e],i)=>`<span><i style="background:${ESCALA.v[i]}"></i>${e}</span>`).join("")}<span><i style="background:#d9d2e3"></i>🔒</span></div></div>`;
+}
+window.ESmes = k => { mesOff = Math.min(0, mesOff + k); pintar(); };
+window.ESgraf = (modo, campo) => { if(modo) grafModo = modo; if(campo) grafCampo = campo; pintar(); };
+
+/* ---------- Patrones ---------- */
+function patrones(p){
+  const dias = [...Array(90)].map((_,i)=>dia(-i)).map(d=>reg(p,d)).filter(r=>r&&r.v!=null);
+  if(dias.length < 6) return [];
+  const media = a => a.reduce((s,x)=>s+x,0)/a.length;
+  const out = [];
+  TAGS.forEach(([k,e,t])=>{
+    const con = dias.filter(r=>(r.tags||[]).includes(k)), sin = dias.filter(r=>!(r.tags||[]).includes(k));
+    if(con.length < 3 || sin.length < 3) return;
+    const dv = media(con.map(r=>r.v)) - media(sin.map(r=>r.v));
+    const ce = con.filter(r=>r.e!=null), se = sin.filter(r=>r.e!=null);
+    const de = ce.length>=3&&se.length>=3 ? media(ce.map(r=>r.e)) - media(se.map(r=>r.e)) : 0;
+    if(Math.abs(dv) >= .4 || Math.abs(de) >= .6) out.push({k,e,t,dv,de,n:con.length});
+  });
+  return out.sort((a,b)=>Math.abs(b.dv)-Math.abs(a.dv)).slice(0,4);
+}
+function frasePatron(p, x){
+  const tu = p===yoA(), s = Math.abs(x.dv).toFixed(1).replace(".",","), cuando = tu ? `Cuando marcas <b>${x.e} ${x.t}</b>,` : `Cuando ${p} marca <b>${x.e} ${x.t}</b>,`;
+  if(x.dv >= .4) return `${cuando} ${tu?"tu":"su"} ánimo sube +${s}. ${tu?"Apúntalo como algo que te sienta bien 🌱":"¡Bueno saberlo! 🌱"}`;
+  if(x.dv <= -.4) return `${cuando} el día suele costar un poco más (−${s}). ${tu?"No es culpa tuya: esos días, trátate con más cariño 💛":`Esos días, un mimo extra a ${p} 💛`}`;
+  return `${cuando} ${tu?"tu":"su"} energía ${x.de>0?"sube ⚡":"baja 🪫"}`;
+}
+
+/* ---------- Resumen emocional de la semana ---------- */
+function resumenSemana(){
+  const lun = lunesDe(), dias = [...Array(7)].map((_,i)=>dia(i, lun)).filter(d=>diasHasta(d)<=0);
+  const filas = PERSONAS.map(p=>{
+    const rs = dias.map(d=>[d,reg(p,d)]).filter(([,r])=>r&&r.v!=null);
+    if(!rs.length) return `<div class="es-rs"><b style="color:${COLOR[p]}">${p}</b><span class="muted">Sin registros esta semana todavía</span></div>`;
+    const m = rs.reduce((s,[,r])=>s+r.v,0)/rs.length, mejor = rs.slice().sort((a,b)=>b[1].v-a[1].v)[0];
+    const cuenta = {}; rs.forEach(([,r])=>(r.tags||[]).forEach(t=>cuenta[t]=(cuenta[t]||0)+1));
+    const top = Object.entries(cuenta).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>TAG[k]?TAG[k][1]:"").join(" ");
+    return `<div class="es-rs"><b style="color:${COLOR[p]}">${p}</b><span class="es-rs-e">${ANIMOS[Math.round(m)][0]}</span><span>${rs.length} día${rs.length>1?"s":""} · mejor el ${new Date(mejor[0]+"T12:00").toLocaleDateString("es",{weekday:"long"})}${top?` · ${top}`:""}</span></div>`;
+  }).join("");
+  const todos = PERSONAS.flatMap(p=>dias.map(d=>reg(p,d))).filter(r=>r&&r.v!=null), m = todos.length ? todos.reduce((s,r)=>s+r.v,0)/todos.length : null;
+  const msg = m===null ? "Cuando registréis algún día, aquí os contaré cómo ha ido la semana." :
+    m >= 3 ? "Ha sido una semana bonita. Guardad lo que funcionó y repetidlo 💞" :
+    m >= 2 ? "Una semana normal, con sus cosas. Lo estáis haciendo bien, de verdad 🌿" :
+    "Ha sido una semana pesada. No hace falta arreglarlo todo: un plan tranquilo juntas puede ayudar 🫂";
+  return `<div class="card es-resumen${new Date().getDay()===0?" domingo":""}"><h2>${new Date().getDay()===0?"🌙 Resumen del domingo":"Esta semana"}</h2>${filas}<p class="es-msg">${msg}</p></div>`;
+}
+
+/* ---------- Día concreto ---------- */
+window.verDiaEs = d => {
+  const y = yoA();
+  abrir(`<h3 style="margin-top:0;text-transform:capitalize">${new Date(d+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</h3>
+    ${PERSONAS.map(p=>{ const r = reg(p,d); if(!tiene(r)) return `<div class="es-dia"><b style="color:${COLOR[p]}">${p}</b><span class="muted">Sin check-in</span></div>`;
+      const pv = new Set(r._priv||[]), l = f => pv.has(f) ? ` <span class="es-candado">🔒</span>` : "";
+      return `<div class="es-dia"><b style="color:${COLOR[p]}">${p}</b>
+        <div>${r.v!=null?`${ANIMOS[r.v][0]} ${ANIMOS[r.v][1]}${l("v")}`:p!==y?"🔒 Se lo guardó":""}
+        ${r.e!=null?` · ${ENERGIA[r.e][0]} ${ENERGIA[r.e][1]}${l("e")}`:""}${r.st!=null?` · ${ESTRES[r.st][0]} estrés ${ESTRES[r.st][1].toLowerCase()}${l("st")}`:""}</div>
+        ${(r.tags||[]).length?`<div class="es-tg">${r.tags.map(k=>TAG[k]?`<span>${TAG[k][1]} ${TAG[k][2]}</span>`:"").join("")}${l("tags")}</div>`:""}
+        ${r.diario?`<p class="es-d">${esc(r.diario)}${l("diario")}</p>`:""}
+        ${p===y&&r.secreto?`<p class="es-d es-sec2">🔒 ${esc(r.secreto)}</p>`:""}</div>`; }).join("")}
+    <div class="row" style="margin-top:12px"><span class="grow"></span>${d===hoy()&&y?`<button class="sec" onclick="cerrar();checkin()">✍️ ${tiene(reg(y,d))?"Editar":"Hacer"} mi check-in</button>`:""}<button class="ghost" onclick="cerrar()">Cerrar</button></div>`);
+};
+
+/* ---------- Vista ---------- */
+V.estamos = () => {
+  const y = yoA(), nDias = grafModo==="semana" ? 7 : 30, dias = [...Array(nDias)].map((_,i)=>dia(i-nDias+1));
+  const diario = [...Array(21)].map((_,i)=>dia(-i)).flatMap(d=>PERSONAS.map(p=>[d,p,reg(p,d)])).filter(([,,r])=>r&&(r.diario||r.secreto)).slice(0,8);
+  const nV = racha("Vale"), nA = racha("Achi"), nJ = racha(null, true);
+  const pats = PERSONAS.map(p=>[p, patrones(p)]);
+  return `
+  ${new Date().getDay()===0 ? resumenSemana() : ""}
+  <div class="es-top">
+    <div class="es-hoy">${PERSONAS.map(p=>{ const r = reg(p,hoy()); return `<div style="--c:${COLOR[p]}"><span class="e">${r&&r.v!=null?ANIMOS[r.v][0]:r&&r.hecho?"🔒":"❔"}</span><b>${p}</b></div>`; }).join("")}</div>
+    <div class="es-rachas"><div><b>🔥 ${y==="Achi"?nA:nV}</b><small>días cuidándote</small></div><div><b>💞 ${nJ}</b><small>días juntas</small></div></div>
+  </div>
+  ${y?`<button class="es-cta" onclick="checkin()">${tiene(reg(y,hoy()))?"✍️ Editar mi check-in de hoy":"✨ Hacer mi check-in de hoy"}</button>`:""}
+  <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h2 class="grow" style="margin:0">Cómo vamos</h2>
+    <div class="es-seg">${[["semana","Semana"],["mes","Mes"]].map(([k,t])=>`<button class="${grafModo===k?"on":""}" onclick="ESgraf('${k}')">${t}</button>`).join("")}</div></div>
+    <div class="es-seg es-seg2">${[["v","Ánimo"],["e","Energía"],["st","Estrés"]].map(([k,t])=>`<button class="${grafCampo===k?"on":""}" onclick="ESgraf(null,'${k}')">${t}</button>`).join("")}</div>
+    ${grafica(grafCampo, dias)}
+    <div class="es-ley"><span><i class="pt" style="background:${COLOR.Vale}"></i>Vale</span><span><i class="pt" style="background:${COLOR.Achi}"></i>Achi</span></div></div>
+  ${mosaico()}
+  <div class="card"><h2>Lo que nos influye</h2>
+    ${pats.some(([,x])=>x.length) ? pats.map(([p,x])=>x.length?`<div class="es-pat-p" style="--c:${COLOR[p]}"><b>${p}</b>${x.map(z=>`<p>${frasePatron(p,z)}</p>`).join("")}</div>`:"").join("")
+      : `<div class="empty">Cuando tengáis unos días con etiquetas, aquí aparecerán vuestros patrones: qué os sube el ánimo y qué os lo pone difícil 🌱</div>`}
+    <div class="muted" style="font-size:.74rem;margin-top:6px">Son pistas, no juicios. Cada una ve sus patrones con lo privado incluido; de la otra, solo lo que comparte.</div></div>
+  <div class="card"><h2>Nuestro diario</h2>
+    ${diario.length ? diario.map(([d,p,r])=>`<div class="es-entrada" onclick="verDiaEs('${d}')" style="--c:${COLOR[p]}"><small>${new Date(d+"T12:00").toLocaleDateString("es",{weekday:"short",day:"numeric"})} · ${p}</small>
+      ${r.diario?`<p>${esc(r.diario)}${(r._priv||[]).includes("diario")?" 🔒":""}</p>`:""}${p===y&&r.secreto?`<p class="es-sec2">🔒 ${esc(r.secreto)}</p>`:""}</div>`).join("") : `<div class="empty">Una línea al día basta. Lo que marques como "Solo yo" 🔒 nunca sale de tu móvil.</div>`}
+  </div>
+  ${new Date().getDay()!==0 ? resumenSemana() : ""}
+  <div class="card es-privacidad"><b>🔒 Sobre lo privado</b><p>Lo que marcas como "Solo yo" se guarda únicamente en este móvil: ni ${y?otra(y):"la otra"} ni la nube pueden verlo. Si cambias de móvil o borras la app, eso privado se pierde.</p></div>`;
+};
+
+/* ---------- Integraciones ---------- */
+(function(){ const b = window.avisosSuaves; window.avisosSuaves = function(){ const a = b ? b() : [];
+  try{ const y = yoA(), r = y && reg(y, hoy());
+    if(y && new Date().getDay()===0) a.push(["🌙","Es domingo: ya está vuestro resumen emocional de la semana","ir('estamos')"]);
+    if(r && r.e!=null && r.e<=1) a.push(["🪫","Hoy tienes poca energía. En Tareas te dejo solo las pequeñitas 💛","ir('tareas')"]);
+  }catch(e){}
+  return a; }; })();
+document.addEventListener("DOMContentLoaded", ()=>{
+  const bt = V.tareas;
+  V.tareas = () => { let h = bt(); try{ const y = yoA(), r = y && reg(y, hoy());
+    if(r && r.e!=null && r.e<=1){ const pend = S.tareas.filter(t=>!tareaHecha(t)&&(t.para==="Ambas"||t.para===y)).sort((a,b)=>a.puntos-b.puntos).slice(0,3);
+      if(pend.length) h = `<div class="card es-bateria"><h2>🪫 Modo batería baja</h2><p class="muted" style="margin:0 0 8px">Hoy basta con una cosita. Empieza por la más pequeña:</p>${pend.map(t=>`<div class="item"><button class="check" onclick="completarTarea('${t.id}')"></button><b class="grow">${esc(t.titulo)}</b><span class="pill">+${t.puntos}⭐</span></div>`).join("")}<small class="muted">Lo demás puede esperar. Descansar también cuenta 🌙</small></div>` + h; } }catch(e){}
+    return h; };
+  const bm = V.mas; V.mas = () => bm().replace('<div class="grid2">', `<div class="grid2"><button class="tile" onclick="ir('estamos')"><span>📈</span><b>Cómo estamos</b><small>${racha(yoA())>1?`🔥 ${racha(yoA())} días cuidándote`:"Ánimo, energía y diario"}</small></button>`);
+  try{ if(vista==="estamos") pintar(); }catch(e){}
+});
+
+const st = document.createElement("style"); st.textContent = `
+.es-home .es-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.es-per{display:flex;gap:10px;align-items:center;background:#fbf8fd;border-radius:18px;padding:10px;border:1.5px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.es-per b{display:block;font-family:Fredoka,system-ui}.es-per small{color:var(--muted);font-size:.74rem;display:block}
+.es-cara{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:1.6rem;flex:0 0 46px;box-shadow:inset 0 -3px 0 #0000001a}
+.es-mini{display:flex;flex-direction:column;gap:3px;margin-top:4px}.es-mini span{display:flex;align-items:center;gap:4px;font-size:.72rem}
+.es-mini i{flex:1;height:5px;border-radius:9px;background:#eee6f3;overflow:hidden;display:block}.es-mini i b{display:block;height:100%;border-radius:9px}
+.es-linea{font-family:Caveat,cursive;font-size:1.2rem;margin-top:8px;line-height:1.2}
+.es-racha{background:#fff1e6;color:#d0611b;font-weight:800;border-radius:999px;padding:3px 10px;font-size:.85rem}
+.es-rapido{display:flex;justify-content:space-between;margin-top:12px;gap:6px}
+.es-rapido button{flex:1;font-size:1.5rem;padding:8px 0;background:#fff;border:2px solid #f1ecf5;box-shadow:none;border-radius:14px;transition:transform .15s}
+.es-rapido button.on{border-color:#f0508c;background:#fff0f5;transform:scale(1.08)}
+.es-ck-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.es-ck-top b{font-family:Fredoka,system-ui;font-size:1.3rem}.es-ck-top span{color:var(--muted);font-size:.8rem;text-transform:capitalize}
+.es-sec{padding:10px 0;border-bottom:1px solid #f3edf6}.es-sec:last-of-type{border:0}
+.es-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.es-h h4{margin:0;font-size:.92rem}
+.es-lock{font-size:.72rem;padding:4px 10px;border-radius:999px;background:#eefaf3;color:#127a52;box-shadow:none;border:1px solid #c8eed9;white-space:nowrap}
+.es-lock .b{display:none}.es-lock.priv{background:#1e1528;color:#fff;border-color:#1e1528}.es-lock.priv .a{display:none}.es-lock.priv .b{display:inline}
+.es-solo{font-size:.72rem;color:var(--muted)}
+.es-opc{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.es-opc button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;background:#fbf8fd;border:2px solid transparent;box-shadow:none;border-radius:14px;color:var(--ink)}
+.es-opc button span{font-size:1.45rem}.es-opc button small{font-size:.62rem;font-weight:700;color:var(--ink2)}
+.es-opc button.on{border-color:#f0508c;background:#fff0f5}
+.es-tags{display:flex;flex-wrap:wrap;gap:6px}.es-tags button{padding:6px 10px;font-size:.8rem;border-radius:999px;background:#fff;color:var(--ink);border:1.5px solid #ece4f2;box-shadow:none}
+.es-tags button.on{background:#7c5cff;color:#fff;border-color:#7c5cff}
+.es-ck textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1.5px solid #ece4f2;padding:10px;font:inherit;resize:vertical}
+.es-secreto{background:#1e1528;color:#fff;border-radius:18px;padding:12px;margin-top:8px}.es-secreto .es-solo{color:#ffffffaa}.es-secreto textarea{background:#2b2138;border-color:#3d3150;color:#fff}
+.es-top{display:flex;gap:10px;margin-bottom:10px}
+.es-hoy{flex:1;display:flex;gap:8px;background:radial-gradient(130% 120% at 0 0,#ffe0e8,#efe6ff);border-radius:22px;padding:12px;justify-content:space-around}
+.es-hoy>div{display:flex;flex-direction:column;align-items:center}.es-hoy .e{font-size:2rem;width:54px;height:54px;display:grid;place-items:center;background:#fff;border-radius:18px;box-shadow:0 6px 14px #1e152814;border:2px solid var(--c)}
+.es-hoy b{font-size:.8rem;margin-top:4px}
+.es-rachas{display:flex;flex-direction:column;gap:8px}.es-rachas>div{background:#fff;border-radius:16px;padding:8px 12px;box-shadow:var(--sombra);text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center}
+.es-rachas b{font-family:Fredoka,system-ui;font-size:1.15rem}.es-rachas small{font-size:.66rem;color:var(--muted)}
+.es-cta{width:100%;margin-bottom:12px;padding:14px;font-size:1rem}
+.es-seg{display:inline-flex;background:#f4eff8;border-radius:999px;padding:3px}.es-seg button{background:none;box-shadow:none;color:var(--ink2);padding:5px 12px;font-size:.8rem;border-radius:999px}.es-seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px #1e152818}
+.es-seg2{margin:10px 0 4px}
+.es-graf{width:100%;height:auto;display:block}.es-ax{font:700 9px "Plus Jakarta Sans",system-ui;fill:#a397ad}
+.es-ln{stroke-dasharray:900;stroke-dashoffset:900;animation:es-dibuja 1.1s ease-out forwards}@keyframes es-dibuja{to{stroke-dashoffset:0}}
+.es-ley{display:flex;gap:14px;justify-content:center;font-size:.74rem;color:var(--muted);margin-top:6px;flex-wrap:wrap}.es-ley .pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.es-semh,.es-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.es-semh{margin:10px 0 4px;text-align:center;font-size:.68rem;font-weight:800;color:var(--muted)}
+.es-c{aspect-ratio:1;border-radius:10px;border:0;padding:0;box-shadow:none;position:relative;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%);animation:es-pop .35s backwards}
+.es-c:nth-child(7n+2){animation-delay:.03s}.es-c:nth-child(7n+3){animation-delay:.06s}.es-c:nth-child(7n+4){animation-delay:.09s}.es-c:nth-child(7n+5){animation-delay:.12s}.es-c:nth-child(7n+6){animation-delay:.15s}.es-c:nth-child(7n){animation-delay:.18s}
+@keyframes es-pop{from{transform:scale(.6);opacity:0}}
+.es-c small{position:absolute;top:2px;left:4px;font-size:.6rem;font-weight:800;color:#1e1528aa}
+.es-c.hoy{outline:2.5px solid #1e1528;outline-offset:1px}.es-c.fut{opacity:.35}.es-c.vacia{background:none;animation:none}
+.es-mitad i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-right:4px;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%)}
+.es-escala{display:flex;justify-content:center;gap:8px;margin-top:6px;font-size:.8rem}.es-escala i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:2px;vertical-align:middle}
+.es-pat-p{border-left:4px solid var(--c);padding:2px 0 2px 10px;margin:8px 0}.es-pat-p p{margin:4px 0;font-size:.88rem}
+.es-entrada{border-left:4px solid var(--c);padding:6px 10px;margin:8px 0;background:#fbf8fd;border-radius:0 12px 12px 0;cursor:pointer}
+.es-entrada small{color:var(--muted);font-size:.7rem;text-transform:capitalize}.es-entrada p{margin:2px 0;font-family:Caveat,cursive;font-size:1.2rem;line-height:1.2}
+.es-sec2{color:#5a4a6b;opacity:.9}
+.es-rs{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.86rem}.es-rs b{width:42px}.es-rs-e{font-size:1.5rem}
+.es-msg{font-family:"Instrument Serif",serif;font-size:1.15rem;font-style:italic;margin:10px 0 0}
+.es-resumen.domingo{background:linear-gradient(160deg,#2b1f45,#1e1528);color:#fff}.es-resumen.domingo h2{color:#fff}.es-resumen.domingo .muted{color:#ffffffaa}
+.es-dia{padding:10px 0;border-bottom:1px solid #f3edf6}.es-dia b{display:block;margin-bottom:3px}.es-d{margin:6px 0 0;font-family:Caveat,cursive;font-size:1.25rem}
+.es-tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.es-tg span{font-size:.74rem;background:#f4eff8;border-radius:999px;padding:2px 8px}
+.es-candado{font-size:.75rem}
+.es-privacidad{background:#fbf8fd;font-size:.84rem}.es-privacidad p{margin:6px 0 0;color:var(--ink2)}
+.es-bateria{background:linear-gradient(160deg,#fff7e8,#fff);border:1.5px solid #ffe2b0}
+`; document.head.appendChild(st);
+})();
