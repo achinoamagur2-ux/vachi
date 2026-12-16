@@ -380,7 +380,7 @@ function avisosSuaves(){
   if(yo&&ani&&ani.v<=1&&!ani.atiende) a.unshift(["🫂",(ani.necesita||[]).length?`${otra(yo)} tiene un día difícil y necesita: ${textoNecesita(ani)}`:`${otra(yo)} está teniendo un día difícil. ¿Le mandas una notita?`,(ani.necesita||[]).length?`atenderAnimo('${otra(yo)}')`:"document.getElementById('nota').focus()"]);
   const ev=S.eventos.find(e=>{const d=diasHasta(e.fecha);return d>=0&&d<=2});
   if(ev) a.push([ev.emoji||"📅",`${ev.titulo} ${diasHasta(ev.fecha)===0?"es hoy":"en "+diasHasta(ev.fecha)+" días"} 💃`,"vista='calendario';pintar()"]);
-  if(yo&&!(S.animo[hoy()]||{})[yo]) a.push(["💭","¿Cómo te sientes hoy? Toca un emoji abajo","document.querySelector('.termos').scrollIntoView({behavior:'smooth'})"]);
+  if(yo&&!(S.animo[hoy()]||{})[yo]) a.push(["💭","¿Cómo te sientes hoy? Toca un emoji abajo","document.querySelector('.es-home,.termos').scrollIntoView({behavior:'smooth'})"]);
   return a;
 }
 function avisosHTML(){
@@ -405,7 +405,7 @@ V.resumen = () => {
     <div><b>${tareas}</b><small>tareas hechas</small></div><div><b>${salv}</b><small>comidas salvadas</small></div>
     <div><b>${juegos}</b><small>juegos</small></div><div><b>${notas}</b><small>notitas</small></div>
     <div><b>${medSem}</b><small>medallas</small></div><div><b>${MONEDA(gasto)}</b><small>gastado</small></div></div></div>
-  <div class="card"><h2>Ánimo de la semana</h2>${PERSONAS.map(p=>`<div class="row" style="margin:6px 0"><b style="width:46px">${p}</b>${dias.map(d=>{const a=(S.animo[d]||{})[p];return`<span class="dia-animo" title="${d}">${a?ANIMOS[a.v][0]:"·"}</span>`}).join("")}</div>`).join("")}
+  <div class="card"><h2>Ánimo de la semana</h2>${PERSONAS.map(p=>`<div class="row" style="margin:6px 0"><b style="width:46px">${p}</b>${dias.map(d=>{const a=(S.animo[d]||{})[p];return`<span class="dia-animo" title="${d}">${a&&a.v!=null?ANIMOS[a.v][0]:"·"}</span>`}).join("")}</div>`).join("")}
     <div class="row muted" style="margin-left:54px">${["L","M","X","J","V","S","D"].map(d=>`<span class="dia-animo" style="font-size:.7rem">${d}</span>`).join("")}</div></div>
   <div class="card" style="text-align:center"><div class="quote">“${["Lo hicieron increíble esta semana. Una casa no se ordena sola, y ustedes lo lograron juntas.","Cada tarea pequeña cuenta. Estén orgullosas del equipo que son.","Semana a semana, construyendo su hogar. Las quiero ver celebrar 💕"][parseInt(lunesDe().slice(-2))%3]}”</div></div>`;
 };
