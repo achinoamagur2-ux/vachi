@@ -85,7 +85,7 @@ function finNivel(p){
 }
 
 /* ---------- transporte: nube (tiempo real) o práctica (local) ---------- */
-let errT = 0, estT = 0, botEspera = false;
+let errT = 0, estT = 0, botEspera = false, botAzar = {};
 let P = null, modo = null, ref = null, desuscribe = null, bot = null, vistoErr = null, vistoEst = null, bloqueoHasta = 0, ultMesa = 0;
 function nubeLista(){ try{ return !!(window.firebase && firebase.apps && firebase.apps.length && firebase.firestore); }catch(e){ return false; } }
 function refDoc(){ const c = (window.VYA_CONFIG||{}).codigoHogar || "vale-y-achi"; return firebase.firestore().collection("hogares").doc(c + "__sintonia"); }
@@ -115,14 +115,16 @@ function botTick(){
   if(modo!=="practica" || !P) return;
   const b = laOtra(yoQ());
   if(botEspera) return;
-  if(P.fase==="listas" && !P.listas[b] && P.listas[yoQ()]){ botEspera = true; setTimeout(()=>{ botEspera = false; if(P && P.fase==="listas" && modo==="practica") hacer({ tipo:"lista", como:b }); }, 700); return; }
+  if(P.fase==="listas" && !P.listas[b] && P.listas[yoQ()]){ botEspera = true; setTimeout(()=>{ botEspera = false; if(P && P.fase==="listas" && modo==="practica") hacer({ tipo:"lista", como:b }); }, 450); return; }
   if(P.fase==="nivelOk"){ return; }
   if(P.fase!=="juego") return;
   if(P.pide[yoQ()] && !P.pide[b]){ botEspera = true; setTimeout(()=>{ botEspera = false; if(P && P.fase==="juego" && modo==="practica") hacer({ tipo:"estrella", como:b }); }, 900); return; }
   const m = P.manos[b]||[]; if(!m.length) return;
   const top = P.mesa.length ? P.mesa[P.mesa.length-1].n : 0;
   const ref0 = Math.max(P.t, P.mesa.length ? P.mesa[P.mesa.length-1].t : 0, P.error ? errT + 2500 : 0, estT + 2500);
-  const espera = 1400 + (m[0]-top) * 150 * (0.75 + Math.random()*.5);
+  // ritmo de la máquina (Achi, 17 dic: tardaba demasiado): ~0,6 s + 55 ms por número de distancia, máx. 6 s; el azar se fija por jugada
+  const clave = m[0]+"/"+top+"/"+P.mesa.length; if(botAzar.k!==clave) botAzar = { k:clave, f:.8 + Math.random()*.4 };
+  const espera = Math.min(6000, 600 + (m[0]-top) * 55 * botAzar.f);
   if(ahora() - ref0 > espera) hacer({ tipo:"carta", n:m[0], como:b });
 }
 
