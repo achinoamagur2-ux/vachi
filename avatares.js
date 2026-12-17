@@ -172,7 +172,30 @@ function accesorio(F,q){if(!F)return "";
     case "halloween":return bruja(q==="Vale"?"#7C5CFF":"#f28c28");
     case "cumple":return gorroFiesta(q===F.quien?"#F0508C":"#5ad1a0","#fff3a8");
     case "aniversario":return coronaFlores;
+    case "sol":return `<g><path d="M-46 -4 h36 q4 0 4 4 v6 q-2 14 -20 14 q-18 0 -20 -14z M10 -4 h36 q4 0 4 4 v6 q-2 14 -20 14 q-18 0 -20 -14z" fill="#1b1b1f"/><path d="M-6 0 q6 -5 12 0" stroke="#1b1b1f" stroke-width="4" fill="none"/><path d="M-40 0 l10 0 M16 0 l10 0" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/><path d="M-46 -2 l-10 -4 M46 -2 l10 -4" stroke="#1b1b1f" stroke-width="4"/></g>`;
+    case "lana":return `<g><path d="M-58 -50 C-56 -112 56 -112 58 -50Z" fill="#e2483d"/>${[-40,-20,0,20,40].map(x=>`<path d="M${x} -54 q-6 -24 0 -46" stroke="#c0392b" stroke-width="4" fill="none"/>`).join("")}<rect x="-62" y="-62" width="124" height="18" rx="9" fill="#fff4e0"/><path d="M-56 -53 h112" stroke="#e8dcc3" stroke-width="3" stroke-dasharray="4 5"/><circle cx="0" cy="-106" r="13" fill="#fff4e0"/></g>`;
+    case "reno":return `<g stroke="#8a5a32" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-34 -64 C-40 -86 -52 -96 -60 -110 M-44 -86 L-62 -90 M-50 -100 L-44 -112"/><path d="M34 -64 C40 -86 52 -96 60 -110 M44 -86 L62 -90 M50 -100 L44 -112"/></g><path d="M-52 -54 Q0 -82 52 -54" stroke="#d7263d" stroke-width="5" fill="none"/><circle cx="0" cy="22" r="8" fill="#e2263d"/><circle cx="-2" cy="19" r="2.5" fill="#fff" opacity=".7"/>`;
+    case "panuelo":return `<g transform="translate(-42 -56) rotate(-20)">${[0,72,144,216,288].map(r=>`<ellipse cx="0" cy="-10" rx="8" ry="12" fill="#e2263d" transform="rotate(${r})"/>`).join("")}<circle r="6" fill="#ffd36b"/><path d="M8 10 q16 10 30 4" stroke="#2f8a5a" stroke-width="4" fill="none"/></g>`;
+    case "gatita":return `<g><path d="M-52 -54 Q0 -84 52 -54" stroke="#1e1528" stroke-width="5" fill="none"/><path d="M-50 -58 L-46 -100 L-18 -74Z" fill="#1e1528"/><path d="M-44 -66 L-42 -90 L-26 -74Z" fill="#ff9fc0"/><path d="M50 -58 L46 -100 L18 -74Z" fill="#1e1528"/><path d="M44 -66 L42 -90 L26 -74Z" fill="#ff9fc0"/></g>`;
+    case "aureola":return `<g class="av-aureola"><ellipse cx="0" cy="-108" rx="36" ry="9" fill="none" stroke="#ffe27a" stroke-width="7"/><ellipse cx="0" cy="-108" rx="36" ry="9" fill="none" stroke="#fff6c8" stroke-width="2.5"/></g>`;
   }return "";}
+/* disfraz comprado en la tiendita de juegos (fichas.js): S.puestos = {Vale:"corona", ...} */
+const puestoDe=q=>{try{const p=((S.vestir||{})[q]||{}).cabeza;return p?{id:p,anio:new Date().getFullYear()+1}:null}catch(e){return null}};
+/* ropa comprada en la tiendita: se dibuja encima del busto de modeloSVG (no en las escenas de Inicio, que llevan su propia ropa) */
+const TORSO_R="M-66 200 L-66 124 Q-64 98 -30 90 Q0 108 30 90 Q64 98 66 124 L66 200Z";
+function ropaSVG(q){let r=null;try{r=((S.vestir||{})[q]||{}).ropa}catch(e){}if(!r)return "";
+  const cuello=`<path d="M-30 90 Q0 112 30 90" fill="none" stroke="#0003" stroke-width="3"/>`;
+  switch(r){
+    case "chile":return `<g><path d="${TORSO_R}" fill="#d52b1e"/><path d="M-66 150 h132 v50 h-132z" fill="#fff" opacity=".0"/><path d="M-30 90 Q0 112 30 90 L22 96 Q0 114 -22 96Z" fill="#fff"/><rect x="-50" y="120" width="28" height="20" fill="#2f5fb3"/><path d="M-36 124 l2.4 5 5.4.4 -4.1 3.5 1.3 5.3 -5 -3 -5 3 1.3 -5.3 -4.1 -3.5 5.4 -.4z" fill="#fff"/><text x="20" y="168" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="22" fill="#fff">10</text>${cuello}</g>`;
+    case "israel":return `<g><path d="${TORSO_R}" fill="#fff"/><rect x="-66" y="112" width="132" height="9" fill="#1d4fa8"/><rect x="-66" y="176" width="132" height="9" fill="#1d4fa8"/><path d="M0 134 L12 154 H-12Z M0 162 L12 142 H-12Z" fill="none" stroke="#1d4fa8" stroke-width="3"/><path d="M-30 90 Q0 112 30 90 L22 96 Q0 114 -22 96Z" fill="#1d4fa8"/>${cuello}</g>`;
+    case "pijama":return `<g><path d="${TORSO_R}" fill="#ffc2d8"/><g fill="#fff" opacity=".9">${[[-44,120],[-10,140],[30,122],[-40,170],[8,180],[44,160]].map(([x,y])=>`<path transform="translate(${x} ${y}) scale(.9)" d="M0 8 C-14 -2 -8 -14 0 -6 C8 -14 14 -2 0 8Z"/>`).join("")}</g><path d="M0 104 V200" stroke="#f78fb3" stroke-width="3"/><circle cx="0" cy="130" r="3" fill="#f78fb3"/><circle cx="0" cy="160" r="3" fill="#f78fb3"/><path d="M-30 90 Q-14 110 0 104 Q14 110 30 90" fill="none" stroke="#f78fb3" stroke-width="6"/></g>`;
+    case "sudadera":return `<g><path d="${TORSO_R}" fill="#7C5CFF"/><path d="M-34 90 Q0 122 34 90" fill="none" stroke="#6b4fd8" stroke-width="10"/><path transform="translate(0 150) scale(1.8)" d="M0 8 C-14 -2 -8 -14 0 -6 C8 -14 14 -2 0 8Z" fill="#fff"/><text y="182" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="13" fill="#fff">VACHI</text><path d="M-14 104 v22 M14 104 v22" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>`;
+    case "capa":return `<g><path d="M-62 108 Q-92 160 -84 204 L-62 204Z M62 108 Q92 160 84 204 L62 204Z" fill="#e2263d"/><path d="M-62 108 Q-40 94 -30 90 Q0 110 30 90 Q40 94 62 108 Q30 116 0 116 Q-30 116 -62 108Z" fill="#c81d33"/><circle cx="-26" cy="104" r="6" fill="#ffd36b" stroke="#e0a400" stroke-width="2"/><circle cx="26" cy="104" r="6" fill="#ffd36b" stroke="#e0a400" stroke-width="2"/><path d="M-12 150 l12 -14 12 14 -12 14z" fill="#ffd36b" stroke="#e0a400" stroke-width="2"/></g>`;
+  }return "";}
+window.VACHI_ROPA_SVG=ropaSVG;
+window.VACHI_ACC_SVG=(id,q)=>accesorio({id,anio:new Date().getFullYear()+1},q);
+/* escenas de Inicio donde ya llevan algo en la cabeza: ahí no se pone el disfraz */
+const TAPADA=new Set(["capucha","huasa","chef","pintora","bucear","piscina","surf"]);
 /* escenas de fiesta: fondo + ropa + lo que llevan en las manos */
 const estrellasFondo=(c="#fff")=>`<g fill="${c}" class="av-brilla">${[[-100,-70],[-70,-100],[96,-80],[70,-100],[-104,20],[104,10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2"/>`).join("")}</g>`;
 const copa=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-9 -34 h18 l-3 22 q-6 6 -12 0z" fill="#fff8d6" stroke="#e8b53a" stroke-width="2"/><path d="M-8 -26 h16 l-2 14 q-6 5 -12 0z" fill="#ffd54a"/><path d="M0 -10 v14 M-7 4 h14" stroke="#e8b53a" stroke-width="2.5"/><g class="av-burbuja" fill="#fff"><circle cx="-2" cy="-22" r="1.6"/><circle cx="3" cy="-17" r="1.3"/></g></g>`;
@@ -213,6 +236,7 @@ function actFiesta(F,q){
   return null;
 }
 document.head.insertAdjacentHTML("beforeend",`<style>
+.av-aureola{animation:av-aureola 2.4s ease-in-out infinite}@keyframes av-aureola{50%{transform:translateY(-4px)}}
 .av-cueca{transform-box:fill-box;transform-origin:50% 100%;animation:av-cueca 1.1s ease-in-out infinite}@keyframes av-cueca{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
 .av-pan{transform-box:fill-box;transform-origin:0% 100%;animation:av-pan .55s ease-in-out infinite alternate}@keyframes av-pan{to{transform:rotate(-16deg) scaleX(1.1)}}
 .av-mano{animation:av-mano 1.1s ease-in-out infinite}@keyframes av-mano{50%{transform:translate(-3px,4px)}}
@@ -533,9 +557,9 @@ function escena(q){
   return `<div class="esc" onclick="cambiarActividad('${q}')"><svg viewBox="-120 -110 240 320">
     <defs><linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9b8"/><stop offset=".45" stop-color="#bfe6f5"/><stop offset="1" stop-color="#3aa0d8"/></linearGradient><linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#1e88c8"/></linearGradient></defs>
     <rect x="-120" y="-110" width="240" height="330" fill="${a.bg}"/>${a.back||""}
-    <g${flota}><g class="${a.anim||""}"><g class="cuerpo">${modelo}${a.front(q)}</g></g></g></svg><div class="lbl">${a.txt}</div></div>`;
+    <g${flota}><g class="${a.anim||""}"><g class="cuerpo">${modelo}${!fiestaHoy()&&!TAPADA.has(actual[q])?accesorio(puestoDe(q),q):""}${a.front(q)}</g></g></g></svg><div class="lbl">${a.txt}</div></div>`;
 }
-window.modeloSVG=(q,exp="feliz")=>(q==="Vale"?vale(exp,false):achi(exp))+accesorio(fiestaHoy(),q);
+window.modeloSVG=(q,exp="feliz")=>(q==="Vale"?vale(exp,false):achi(exp))+ropaSVG(q)+accesorio(fiestaHoy()||puestoDe(q),q);
 window.parejaSVG=function(){return `<div class="vivo" id="pareja">${escena("Vale")}${escena("Achi")}</div>`};
 window.ponerActividad=(q,a,g)=>{actual[q]=a;if(g!==undefined)gafas=g};
 window.cambiarActividad=function(q){elegir(q);if(typeof pintar==="function")pintar()};
