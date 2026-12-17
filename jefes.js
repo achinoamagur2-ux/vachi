@@ -124,7 +124,7 @@ window.jefeBatallaHTML = (t, base) => {
     ${tiros.map(([q,d,e],i)=>`<g class="jf-tiro jf-de-${q}" style="animation-delay:${d}s"><text font-size="${e==="💖"?30:26}" text-anchor="middle" dominant-baseline="central">${e}</text></g>`).join("")}
     ${tiros.slice(0,5).map(([q,d],i)=>`<g class="jf-pow" style="animation-delay:${(d+.5).toFixed(2)}s" transform="translate(${(i%2?14:-14)} ${-70+(i%3)*10})"><path d="M0 -22 L6 -8 L22 -10 L10 0 L20 14 L4 8 L0 22 L-4 8 L-20 14 L-10 0 L-22 -10 L-6 -8Z" fill="#ffd36b" stroke="#1e1528" stroke-width="2"/><text y="4" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${i===4?11:10}" fill="#1e1528">${["¡POW!","¡ZAS!","¡PAF!","¡BOOM!","¡KO!"][i]}</text></g>`).join("")}
   </svg>
-  <b class="jf-txt">¡Jefe derrotado!</b><span class="jf-txt2">${esc(t.titulo)} · +${t.puntos+5}⭐</span><button class="jf-txt3">¡Toma ya! 💪</button>`;
+  <b class="jf-txt">¡Jefe derrotado!</b><span class="jf-txt2">${esc(t.titulo)} · +5⭐ para cada una</span><button class="jf-txt3">¡Toma ya! 💪</button>`;
 };
 
 /* álbum: se apunta cada jefe derrotado */
