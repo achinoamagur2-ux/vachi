@@ -1,7 +1,7 @@
 /* =====================================================================
    Vachi · Achi bajo el mar  (juego de buceo)
    Achi bucea con sus gafas y su tubo y atrapa burbujas antes de que se
-   le acabe el aire. Cinco niveles: arrecife de Eilat, bosque de algas
+   le acabe el aire. Diez niveles (5 nuevos el 17 dic: hielo, Humboldt, Atlántida, volcán, jardín de corazones): arrecife de Eilat, bosque de algas
    de Chile, barco hundido, cueva oscura y abismo brillante.
    Peces que se mueven y reaccionan: bancos que se asustan, un pez
    glotón que se come tus burbujas, pez globo que se infla, medusas que
@@ -28,7 +28,18 @@ const NIVELES = [
   { id:"cueva",  nom:"La cueva de los ecos",    emo:"🔦", sub:"oscura: solo ves con tu linterna",     meta:20, gasto:3.2,
     agua:["#1d3c63","#122844","#0a1628"], arena:"#5a5468", luz:.25, oscuro:150, peces:{ banco:1, medusa:2, morena:2, globo:1, gloton:1 } },
   { id:"abismo", nom:"El abismo brillante",     emo:"✨", sub:"todo brilla en la oscuridad",          meta:24, gasto:3.4,
-    agua:["#101a46","#0a0f2e","#05061a"], arena:"#2a2648", luz:.15, brilla:1, peces:{ banco:1, medusa:3, rape:1, gloton:1, delfin:0 } }
+    agua:["#101a46","#0a0f2e","#05061a"], arena:"#2a2648", luz:.15, brilla:1, peces:{ banco:1, medusa:3, rape:1, gloton:1, delfin:0 } },
+  // 5 mundos nuevos (Achi pidió más niveles y mundos, 17 dic)
+  { id:"hielo",  nom:"Bajo el hielo antártico",  emo:"🧊", sub:"icebergs y agua helada: el aire dura menos", meta:24, gasto:3.9,
+    agua:["#bfefff","#6cc6e8","#2b7fb0"], arena:"#e9f3fb", luz:1, peces:{ banco:2, delfin:1, globo:1, gloton:1, estrella:1 } },
+  { id:"humboldt", nom:"Corriente de Humboldt",  emo:"🌊", sub:"Chile · la corriente te arrastra",     meta:26, gasto:3.5, corriente:120,
+    agua:["#5fc3c8","#2a8a9e","#154f6e"], arena:"#cdbb8e", luz:.8, peces:{ banco:3, delfin:1, gloton:1, globo:1, cangrejo:1 } },
+  { id:"atlantida", nom:"Las ruinas de la Atlántida", emo:"🏛️", sub:"columnas, estatuas y morenas",     meta:26, gasto:3.6,
+    agua:["#3a9fb0","#1f6b88","#123e5e"], arena:"#cbbd9c", luz:.6, peces:{ banco:1, medusa:2, morena:2, tortuga:1, gloton:2 } },
+  { id:"volcan", nom:"El volcán submarino",      emo:"🌋", sub:"agua caliente: burbujas por todas partes", meta:30, gasto:3.8, corriente:60,
+    agua:["#7a4a6a","#4a2440","#22101e"], arena:"#3a2a2a", luz:.35, brilla:1, peces:{ globo:2, rape:1, morena:1, medusa:1, gloton:1 } },
+  { id:"amor",   nom:"El jardín de corazones",   emo:"💗", sub:"el último: el tesoro sois vosotras",     meta:34, gasto:4,
+    agua:["#ffb8d2","#e9779f","#8a3c78"], arena:"#ffe1ea", luz:1, peces:{ banco:2, tortuga:1, caballito:2, delfin:1, globo:1, medusa:1, estrella:1 } }
 ];
 
 /* ---------- cabeza de Achi ---------- */
@@ -86,6 +97,38 @@ function pintarFondo(N, s){
     // agujeros de las morenas
     [[44,230],[W-44,380]].forEach(([x,y])=>{ g.fillStyle = "#000"; g.beginPath(); g.ellipse(x,y,16,12,0,0,7); g.fill(); });
     g.fillStyle = "rgba(120,255,220,.4)"; for(let i=0;i<30;i++){ g.beginPath(); g.arc(r()*W, 60+r()*480, 1.2, 0, 7); g.fill(); }
+  }
+  if(N.id==="hielo"){
+    g.fillStyle = "rgba(255,255,255,.92)"; g.beginPath(); g.moveTo(0,0); g.lineTo(0,SUP+30); for(let x=0;x<=W;x+=24) g.lineTo(x, SUP+14+r()*34); g.lineTo(W,0); g.fill();
+    [[110,SUP+40,70,150],[360,SUP+36,90,190]].forEach(([x,y,w,h])=>{ g.fillStyle = "rgba(220,245,255,.75)"; g.beginPath(); g.moveTo(x-w,y); g.lineTo(x-w*.6,y+h*.7); g.lineTo(x,y+h); g.lineTo(x+w*.7,y+h*.6); g.lineTo(x+w,y); g.fill();
+      g.fillStyle = "rgba(150,210,240,.45)"; g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+h); g.lineTo(x+w*.7,y+h*.6); g.lineTo(x+w,y); g.fill(); });
+    g.fillStyle = "rgba(255,255,255,.5)"; for(let i=0;i<40;i++){ g.beginPath(); g.arc(r()*W, 80+r()*450, 1.4, 0, 7); g.fill(); }
+  }
+  if(N.id==="humboldt"){
+    g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 3; for(let i=0;i<14;i++){ const y = 90+i*34; g.beginPath(); g.moveTo(0,y); for(let x=0;x<=W;x+=20) g.lineTo(x, y+Math.sin(x*.03+i)*8); g.stroke(); }
+    roca(70,FONDO,80,60,"#2f4a4a"); roca(420,FONDO,70,46,"#2a4040");
+    g.strokeStyle = "#5a7a3a"; g.lineWidth = 5; for(let i=0;i<7;i++){ const x = 30+i*70+r()*20; g.beginPath(); g.moveTo(x,FONDO); g.quadraticCurveTo(x+30,FONDO-90,x+60,FONDO-150-r()*60); g.stroke(); }
+  }
+  if(N.id==="atlantida"){
+    g.fillStyle = "rgba(220,230,220,.38)";
+    [[70,150],[150,120],[330,150],[410,110]].forEach(([x,h])=>{ g.fillRect(x-14, FONDO-h, 28, h); g.fillRect(x-20, FONDO-h-8, 40, 10); for(let k=1;k<4;k++){ g.fillStyle = "rgba(0,0,0,.08)"; g.fillRect(x-14+k*7, FONDO-h, 2, h); g.fillStyle = "rgba(220,230,220,.38)"; } });
+    g.beginPath(); g.moveTo(50,FONDO-170); g.lineTo(170,FONDO-200); g.lineTo(170,FONDO-188); g.lineTo(50,FONDO-158); g.fill();
+    g.fillStyle = "rgba(220,230,220,.5)"; g.beginPath(); g.arc(240,FONDO-70,16,0,7); g.fill(); g.fillRect(228,FONDO-54,24,54);
+    g.fillStyle = "rgba(255,211,107,.6)"; g.beginPath(); g.moveTo(232,FONDO-86); for(let i=0;i<5;i++){ g.lineTo(234+i*3,FONDO-96); g.lineTo(236+i*3,FONDO-86); } g.fill();
+    [[44,230],[W-44,380]].forEach(([x,y])=>{ g.fillStyle = "rgba(0,0,0,.5)"; g.beginPath(); g.ellipse(x,y,16,12,0,0,7); g.fill(); });
+  }
+  if(N.id==="volcan"){
+    g.fillStyle = "#2a1418"; g.beginPath(); g.moveTo(130,FONDO); g.lineTo(215,FONDO-150); g.lineTo(265,FONDO-150); g.lineTo(350,FONDO); g.fill();
+    const lava = g.createRadialGradient(240,FONDO-150,4,240,FONDO-150,90); lava.addColorStop(0,"rgba(255,170,60,.9)"); lava.addColorStop(1,"rgba(255,80,40,0)"); g.fillStyle = lava; g.fillRect(140,FONDO-240,200,180);
+    g.strokeStyle = "rgba(255,120,50,.7)"; g.lineWidth = 3; g.beginPath(); g.moveTo(225,FONDO-148); g.lineTo(205,FONDO-90); g.lineTo(215,FONDO-40); g.moveTo(255,FONDO-148); g.lineTo(270,FONDO-80); g.stroke();
+    g.fillStyle = "rgba(255,160,90,.4)"; for(let i=0;i<40;i++){ g.beginPath(); g.arc(r()*W, r()*H, r()*1.5, 0, 7); g.fill(); }
+  }
+  if(N.id==="amor"){
+    const cor = (x,y,k,col)=>{ g.fillStyle = col; g.beginPath(); g.moveTo(x,y+k); g.bezierCurveTo(x-k*2,y-k*.4,x-k*.8,y-k*1.8,x,y-k*.6); g.bezierCurveTo(x+k*.8,y-k*1.8,x+k*2,y-k*.4,x,y+k); g.fill(); };
+    for(let i=0;i<9;i++){ const x = 30+i*52+r()*10, h = 40+r()*80; g.strokeStyle = "#e0507f"; g.lineWidth = 4; g.beginPath(); g.moveTo(x,FONDO); g.quadraticCurveTo(x+(r()-.5)*30,FONDO-h/2,x,FONDO-h); g.stroke(); cor(x, FONDO-h-6, 9+r()*6, ["#ff7aa8","#F0508C","#ffd1e1","#c56cf0"][i%4]); }
+    g.globalAlpha = .25; for(let i=0;i<18;i++) cor(r()*W, 80+r()*360, 4+r()*7, "#fff"); g.globalAlpha = 1;
+    // cofre del tesoro con V ♥ A
+    g.fillStyle = "#8a4a2a"; g.fillRect(205,FONDO-30,70,30); g.fillStyle = "#ffd36b"; g.fillRect(205,FONDO-34,70,6); g.font = "700 14px Fredoka, system-ui"; g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText("V ♥ A", 240, FONDO-10);
   }
   if(N.id==="abismo"){
     g.fillStyle = "rgba(255,255,255,.5)"; for(let i=0;i<60;i++){ g.beginPath(); g.arc(r()*W, r()*H, r()*1.2, 0, 7); g.fill(); }
@@ -269,6 +312,7 @@ function achi(dt){
   if(!A.sigue){ A.vy += 14*dt; // flota un poco hacia abajo
     const sp = Math.hypot(A.vx, A.vy); if(sp>max){ A.vx *= max/sp; A.vy *= max/sp; }
     A.vx *= Math.pow(.25, dt); A.vy *= Math.pow(.25, dt); }
+  if(G.N.corriente && G.fase==="juego"){ G.corr = Math.sin(G.reloj*.35) >= 0 ? 1 : -1; A.x += G.corr*G.N.corriente*(.6+.4*Math.abs(Math.sin(G.reloj*.35)))*dt; }
   A.x = cl(A.x + A.vx*dt, 30, W-30); A.y = cl(A.y + A.vy*dt, SUP+24, FONDO-24);
   if(Math.abs(A.vx)>12) A.dir = Math.sign(A.vx);
   if(R()<dt*1.5) G.part.push({ tipo:"burbujita", x:A.x + A.dir*10, y:A.y-34, vx:0, vy:-50, t:0, vida:1.2, r:2+R()*2 });
@@ -472,6 +516,8 @@ function carteles(){
   if(c.sub){ ctx.font = `700 16px ${TXT}`; ctx.lineWidth = 5; ctx.strokeText(c.sub,0,28); ctx.fillStyle = "#fff"; ctx.fillText(c.sub,0,28); }
   ctx.restore();
 }
+function dibCorriente(){ const t = G.reloj, d = G.corr||1; ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 2; ctx.beginPath();
+  for(let i=0;i<12;i++){ const y = SUP+40+i*((FONDO-SUP-60)/12), x = ((i*97 + d*t*G.N.corriente*1.4) % (W+120) + W+120) % (W+120) - 60; ctx.moveTo(x, y); ctx.lineTo(x - d*40, y); ctx.moveTo(x-d*32, y-5); ctx.lineTo(x-d*40, y); ctx.lineTo(x-d*32, y+5); } ctx.stroke(); }
 function dibujar(){
   if(!G || !ctx) return;
   ctx.setTransform(esc,0,0,esc,0,0); ctx.save();
@@ -480,6 +526,7 @@ function dibujar(){
   // superficie que se mueve
   ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 2; ctx.beginPath(); for(let x=0;x<=W;x+=10) ctx.lineTo(x, SUP + Math.sin(x*.06 + G.reloj*2)*3); ctx.stroke();
   dibLuz(); algas();
+  if(G.N.corriente) dibCorriente();
   dibPeces(); dibBurbujas(); dibAchi(); dibTinta(); particulas();
   oscuridad();
   if(G.N.oscuro || G.N.brilla){ dibBurbujas(); } // que las burbujas se vean sobre la oscuridad
@@ -572,7 +619,7 @@ function terminar(){
   try{ guardar(); }catch(err){}
   const sig = n+1 < NIVELES.length && gano;
   const f = document.getElementById("buFin");
-  f.innerHTML = `<div class="pl-fin-in"><div class="pl-fin-t">${gano ? (n===NIVELES.length-1 ? "¡Has llegado al fondo del abismo! 🌟" : "¡Nivel superado! 🫧") : "¡Achi necesita aire! 🫁"}</div>
+  f.innerHTML = `<div class="pl-fin-in"><div class="pl-fin-t">${gano ? (n===NIVELES.length-1 ? "¡Encontrasteis el tesoro del jardín de corazones! 💗" : "¡Nivel superado! 🫧") : "¡Achi necesita aire! 🫁"}</div>
     <div class="bu-fin-e">${gano ? "🫧".repeat(e) + "<u>" + "○".repeat(3-e) + "</u>" : "🤿"}</div>
     <div class="pl-fin-s">${G.cuenta} de ${G.N.meta} burbujas · aire ${Math.ceil(G.aire)}%${gano?"":"<br>Truco: las burbujas grandes dan más aire y el delfín te regala aire."}</div>${premio}
     <div class="pl-fin-b">${sig ? `<button class="pl-go" onclick="BUjugar(${n+1})">Siguiente: ${NIVELES[n+1].emo} ${NIVELES[n+1].nom}</button>` : `<button class="pl-go" onclick="BUjugar(${n})">Otra vez 🔁</button>`}
@@ -600,7 +647,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     const rp = (S.portera||[]).reduce((m,r)=>Math.max(m,r.paradas),0), nb = NIVELES.filter((_,i)=>estrellasDe(i)>0).length;
     const fila = `<div class="jn-fila">
       ${typeof POabrir==="function" ? `<button class="jn-tile jn-po" onclick="POabrir()"><svg viewBox="-80 -96 160 136">${modeloSVG("Vale","celebra")}</svg><b>¡Parada, Vale!</b><small>portera de hockey · récord ${rp}</small><i>🥅</i></button>` : ""}
-      <button class="jn-tile jn-bu" onclick="BUabrir()"><svg viewBox="-80 -96 160 136">${modeloSVG("Achi","feliz")}</svg><b>Achi bucea</b><small>burbujas y peces · ${nb}/5 niveles</small><i>🫧</i></button></div>`;
+      <button class="jn-tile jn-bu" onclick="BUabrir()"><svg viewBox="-80 -96 160 136">${modeloSVG("Achi","feliz")}</svg><b>Achi bucea</b><small>burbujas y peces · ${nb}/${NIVELES.length} niveles</small><i>🫧</i></button></div>`;
     const k = h.indexOf('class="pl-tile"');
     if(k>=0){ const fin = h.indexOf("</button>", k) + 9; return h.slice(0,fin) + fila + h.slice(fin); }
     return fila + h;
