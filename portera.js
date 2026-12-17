@@ -370,7 +370,7 @@ function dibujar(){
 function bucle(ts){
   raf = requestAnimationFrame(bucle);
   if(!G || G.pausa){ ultimo = ts; return; }
-  const dt = Math.min(.05, (ts-(ultimo||ts))/1000); ultimo = ts;
+  const dt = Math.min(.1, (ts-(ultimo||ts))/1000); ultimo = ts;
   if(G.fase==="menu"){ G.reloj += dt; G.v.t += dt; G.a.t += dt; }
   else { const n = Math.ceil(dt/(1/120)); for(let i=0;i<n;i++) paso(dt/n); }
   dibujar();
@@ -381,7 +381,7 @@ function ajustar(){
   const pant = document.querySelector("#po .pl-pant"); if(!pant || !cvs) return;
   const r = pant.getBoundingClientRect(), k = Math.min(r.width/W, r.height/H);
   cvs.style.width = Math.floor(W*k)+"px"; cvs.style.height = Math.floor(H*k)+"px";
-  esc = k*Math.min(2, devicePixelRatio||1); cvs.width = Math.round(W*esc); cvs.height = Math.round(H*esc);
+  esc = k*Math.min(1.5, devicePixelRatio||1); cvs.width = Math.round(W*esc); cvs.height = Math.round(H*esc);
   fondo = pintarFondo(esc);
 }
 function registros(){ return (S.portera||[]); }
@@ -405,7 +405,7 @@ function abrir(){
   if(document.getElementById("po")) return;
   document.body.insertAdjacentHTML("beforeend", `<div class="pl" id="po">
     <div class="pl-top"><button class="pl-b" onclick="POsalir()" aria-label="Salir">✕</button><span>🥅 ¡Parada, Vale!</span><button class="pl-b" id="poPausa" onclick="POpausa()" aria-label="Pausa">⏸</button></div>
-    <div class="pl-pant"><canvas id="poCv" class="po-cv"></canvas><div class="pl-menu" id="poMenu"></div><div class="pl-fin" id="poFin" hidden></div></div>
+    <div class="pl-pant"><canvas id="poCv" class="po-cv" style="touch-action:none"></canvas><div class="pl-menu" id="poMenu"></div><div class="pl-fin" id="poFin" hidden></div></div>
     <div class="pl-ctrl" id="poCtrl">
       <div class="pl-pad po-pad"><button data-k="l">◀</button><button data-k="r">▶</button></div>
       <div class="po-acc"><button data-k="estiraI" class="po-est">🧤◀</button><button data-k="salta" class="po-sal">⤒</button><button data-k="estiraD" class="po-est">▶🧤</button></div>
