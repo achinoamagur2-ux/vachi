@@ -33,7 +33,7 @@ const VETOS = [["miedo","👻","Nada de miedo"],["llorar","🥲","Nada triste"],
 /* ---------- catálogo propio (títulos reales; dónde verlos cambia por país, por eso se busca al momento) ----------
    [título, p=peli|s=serie, año, minutos o temporadas, etiquetas, emoji] */
 const CAT = [
- ["Amélie","p",2001,122,"romance comfort risa magia","🥐"],["La La Land","p",2016,128,"romance llorar musica","🎹"],["Sobre la tierra… Cuestión de tiempo","p",2013,123,"romance llorar comfort magia","⏳"],
+ ["Amélie","p",2001,122,"romance comfort risa magia","🥐"],["La La Land","p",2016,128,"romance llorar musica","🎹"],
  ["Antes del amanecer","p",1995,101,"romance viaje comfort","🚆"],["Orgullo y prejuicio","p",2005,129,"romance comfort","🌾"],["Crazy, Stupid, Love","p",2011,118,"romance risa","🍸"],
  ["Retrato de una mujer en llamas","p",2019,122,"romance llorar","🔥"],["Carol","p",2015,118,"romance","🧤"],["Nimona","p",2023,101,"anim magia accion risa","🦄"],
  ["Rojo, blanco y sangre azul","p",2023,121,"romance risa ligero","👑"],["Notting Hill","p",1999,124,"romance risa comfort","📚"],["Una mujer fantástica","p",2017,104,"llorar real chile","🌬️"],
@@ -60,7 +60,7 @@ const CAT = [
  ["Indiana Jones: En busca del arca perdida","p",1981,115,"accion comfort","🎩"],["Piratas del Caribe","p",2003,143,"accion risa magia larga","🏴‍☠️"],["Dune","p",2021,155,"accion mente larga","🏜️"],
  ["El señor de los anillos","p",2001,178,"magia accion larga","💍"],["Harry Potter y la piedra filosofal","p",2001,152,"magia comfort larga","⚡"],["La princesa prometida","p",1987,98,"magia romance risa comfort","🗡️"],
  ["Stardust","p",2007,127,"magia romance risa","✨"],["Big Fish","p",2003,125,"magia llorar comfort","🐟"],["Paddington 2","p",2017,103,"risa comfort ligero","🐻"],
- ["Mamma Mia!","p",2008,108,"risa musica comfort ligero","🎶"],["La boda de mi mejor amiga","p",2011,125,"risa","👰"],["Lo que de verdad importa","p",2017,100,"risa romance ligero","🎈"],
+ ["Mamma Mia!","p",2008,108,"risa musica comfort ligero","🎶"],["La boda de mi mejor amiga","p",2011,125,"risa","👰"],["La gran enfermedad del amor","p",2017,120,"risa romance real","🎈"],
  ["Supersalidos","p",2007,113,"risa","🍺"],["Barbie","p",2023,114,"risa magia","💖"],["Booksmart","p",2019,102,"risa ligero","🎓"],
  ["Brooklyn Nine-Nine","s",2013,8,"risa comfort ligero","🚓"],["The Office","s",2005,9,"risa comfort ligero","📎"],["Friends","s",1994,10,"risa comfort ligero romance","☕"],
  ["Modern Family","s",2009,11,"risa comfort ligero","🏡"],["Schitt's Creek","s",2015,6,"risa comfort romance ligero","🌹"],["Ted Lasso","s",2020,3,"risa comfort llorar","⚽"],
@@ -79,6 +79,7 @@ const CAT = [
  ["El diablo viste de Prada","p",2006,109,"risa comfort","👠"],["Mujercitas","p",2019,135,"llorar romance comfort","📝"],["Cuestión de tiempo","p",2013,123,"romance llorar magia comfort","🕰️"]
 ].map(([tit,tipo,anio,dur,tags,emo]) => ({ k:slug(tit), tit, tipo, anio, dur, tags:new Set(tags.split(" ")), emo,
   larga: tipo==="p" && dur>130, corta: tipo==="p" && dur<=105 }));
+const EN = {"Antes del amanecer": "Before Sunrise", "Orgullo y prejuicio": "Pride & Prejudice (film)", "Retrato de una mujer en llamas": "Portrait of a Lady on Fire", "Rojo, blanco y sangre azul": "Red, White & Royal Blue (film)", "Una mujer fantástica": "A Fantastic Woman", "No": "No (2012 film)", "Gloria": "Gloria (2013 film)", "Fauda": "Fauda", "Shtisel": "Shtisel", "Unorthodox": "Unorthodox (miniseries)", "La casa de papel": "Money Heist", "Valeria": "Valeria (TV series)", "Élite": "Elite (TV series)", "Paquita Salas": "Paquita Salas", "Las chicas del cable": "Cable Girls", "Ocho apellidos vascos": "Spanish Affair", "Campeones": "Champions (2018 film)", "El hoyo": "The Platform (2019 film)", "Mar adentro": "The Sea Inside", "Volver": "Volver", "Coco": "Coco (2017 film)", "Up": "Up (2009 film)", "Del revés (Inside Out)": "Inside Out (2015 film)", "El viaje de Chihiro": "Spirited Away", "Mi vecino Totoro": "My Neighbor Totoro", "Spider-Man: Cruzando el multiverso": "Spider-Man: Across the Spider-Verse", "Klaus": "Klaus (film)", "Los Mitchell contra las máquinas": "The Mitchells vs. the Machines", "Encanto": "Encanto (film)", "Ratatouille": "Ratatouille (film)", "Chef": "Chef (2014 film)", "Julie y Julia": "Julie & Julia", "El sabor de las cosas": "The Taste of Things", "Ugly Delicious": "Ugly Delicious", "Chef's Table": "Chef's Table", "Street Food": "Street Food (TV series)", "Somebody Feed Phil": "Somebody Feed Phil", "Nuestro planeta": "Our Planet", "Mi maestro el pulpo": "My Octopus Teacher", "Free Solo": "Free Solo", "El reino del Tiger King": "Tiger King", "Fyre: La fiesta que nunca existió": "Fyre (2019 film)", "El timador de Tinder": "The Tinder Swindler", "Interestelar": "Interstellar (film)", "Origen": "Inception", "Todo a la vez en todas partes": "Everything Everywhere All at Once", "Arrival (La llegada)": "Arrival (film)", "Coherence": "Coherence (film)", "El show de Truman": "The Truman Show", "Black Mirror": "Black Mirror", "Dark": "Dark (TV series)", "Separación": "Severance (TV series)", "Puñales por la espalda": "Knives Out", "Glass Onion": "Glass Onion: A Knives Out Mystery", "Parásitos": "Parasite (2019 film)", "Déjame salir": "Get Out", "Un lugar tranquilo": "A Quiet Place", "Los otros": "The Others (2001 film)", "Stranger Things": "Stranger Things", "La maldición de Hill House": "The Haunting of Hill House (TV series)", "El juego del calamar": "Squid Game", "Mad Max: Furia en la carretera": "Mad Max: Fury Road", "Top Gun: Maverick": "Top Gun: Maverick", "Misión Imposible: Fallout": "Mission: Impossible – Fallout", "Indiana Jones: En busca del arca perdida": "Raiders of the Lost Ark", "Piratas del Caribe": "Pirates of the Caribbean: The Curse of the Black Pearl", "Dune": "Dune (2021 film)", "El señor de los anillos": "The Lord of the Rings: The Fellowship of the Ring", "Harry Potter y la piedra filosofal": "Harry Potter and the Philosopher's Stone (film)", "La princesa prometida": "The Princess Bride (film)", "Stardust": "Stardust (2007 film)", "Big Fish": "Big Fish", "Paddington 2": "Paddington 2", "Mamma Mia!": "Mamma Mia! (film)", "La boda de mi mejor amiga": "Bridesmaids (2011 film)", "La gran enfermedad del amor": "The Big Sick", "Supersalidos": "Superbad (film)", "Barbie": "Barbie (film)", "Booksmart": "Booksmart", "Brooklyn Nine-Nine": "Brooklyn Nine-Nine", "The Office": "The Office (American TV series)", "Friends": "Friends", "Modern Family": "Modern Family", "Schitt's Creek": "Schitt's Creek", "Ted Lasso": "Ted Lasso", "Sólo asesinatos en el edificio": "Only Murders in the Building", "Sex Education": "Sex Education (TV series)", "Heartstopper": "Heartstopper (TV series)", "Gilmore Girls": "Gilmore Girls", "Normal People": "Normal People (TV series)", "Emily en París": "Emily in Paris", "The Crown": "The Crown (TV series)", "Gambito de dama": "The Queen's Gambit (miniseries)", "Chernobyl": "Chernobyl (miniseries)", "The Bear": "The Bear (TV series)", "Fleabag": "Fleabag", "Abbott Elementary": "Abbott Elementary", "Wednesday (Miércoles)": "Wednesday (TV series)", "The Good Place": "The Good Place", "Bridgerton": "Bridgerton", "Los Bridgerton: La reina Charlotte": "Queen Charlotte: A Bridgerton Story", "Outlander": "Outlander (TV series)", "Ginny y Georgia": "Ginny & Georgia", "Señora Maisel": "The Marvelous Mrs. Maisel", "Good Omens": "Good Omens (TV series)", "Fallout": "Fallout (American TV series)", "The Boys": "The Boys (TV series)", "Jack Ryan": "Jack Ryan (TV series)", "Reacher": "Reacher (TV series)", "Todos los días de mi vida": "The Vow (2012 film)", "Bajo la misma estrella": "The Fault in Our Stars (film)", "Yo antes de ti": "Me Before You (film)", "Pequeña Miss Sunshine": "Little Miss Sunshine", "Intocable": "The Intouchables", "Green Book": "Green Book (film)", "Hidden Figures (Figuras ocultas)": "Hidden Figures", "La sociedad de la nieve": "Society of the Snow", "Wonder": "Wonder (film)", "Mamma Mia! Una y otra vez": "Mamma Mia! Here We Go Again", "Vacaciones": "The Holiday", "Love Actually": "Love Actually", "El diablo viste de Prada": "The Devil Wears Prada (film)", "Mujercitas": "Little Women (2019 film)", "Cuestión de tiempo": "About Time (2013 film)", "Amélie": "Amélie", "La La Land": "La La Land", "Crazy, Stupid, Love": "Crazy, Stupid, Love", "Carol": "Carol (film)", "Nimona": "Nimona (film)", "Notting Hill": "Notting Hill (film)", "Machuca": "Machuca"};
 const porK = k => CAT.find(c=>c.k===k) || (fixPropias(), (C().propias||[]).find(c=>c.k===k));
 
 const COLORES = { risa:["#ffd23f","#ff7a8a"], romance:["#ff8fb8","#b06cff"], llorar:["#7ab8ff","#5a4ad1"], tension:["#3a2a5a","#e0444e"], miedo:["#1b1b2f","#6b2bd9"],
@@ -191,11 +192,47 @@ window.CNlaVemos = () => { const n = C().noche; if(!n) return; const c = C(); if
   try{ darPuntos(yoQ()||"Achi", 2, "Noche de cine 🍿", "cita"); }catch(e){}
   try{ confeti(); }catch(e){} sonar("exito"); cerrarTele(); pintar(); };
 
+
+/* ---------- carteles reales (Achi, 17 dic): portada de la página de Wikipedia de cada peli/serie.
+   Gratis y sin clave; se cachean 30 días en el móvil. Si no hay internet o no aparece, sale el cartel dibujado. ---------- */
+const PK = "vachi-carteles";
+let PC = (()=>{ try{ return JSON.parse(localStorage.getItem(PK)||"{}"); }catch(e){ return {}; } })();
+const guardaPC = () => { try{ localStorage.setItem(PK, JSON.stringify(PC)); }catch(e){} };
+const posterDe = c => { const x = c && PC[c.k]; return x && x.u ? x.u : ""; };
+const pendientes = {};
+async function wiki(params){
+  const u = "https://en.wikipedia.org/w/api.php?" + new URLSearchParams({ action:"query", format:"json", origin:"*", prop:"pageimages", piprop:"thumbnail", pithumbsize:"500", pilicense:"any", ...params });
+  const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 6000);
+  try{ const r = await fetch(u, { signal:ctl.signal }); const j = await r.json(); const ps = Object.values((j.query||{}).pages||{}); const p = ps.sort((a,b)=>(a.index||0)-(b.index||0)).find(p=>p.thumbnail);
+    return p ? p.thumbnail.source : ""; } finally { clearTimeout(t); }
+}
+function buscarPoster(c){
+  if(!c || c.tipo===undefined) return Promise.resolve("");
+  const x = PC[c.k]; if(x && (x.u || Date.now()-x.t < 7*864e5) && Date.now()-x.t < 30*864e5) return Promise.resolve(x.u||"");
+  if(pendientes[c.k]) return pendientes[c.k];
+  return pendientes[c.k] = (async()=>{
+    let url = "";
+    try{
+      const pag = EN[c.tit];
+      if(pag) url = await wiki({ titles:pag, redirects:"1" });
+      if(!url) url = await wiki({ generator:"search", gsrlimit:"1", gsrsearch:`${pag||c.tit} ${c.anio||""} ${c.tipo==="s"?"TV series":"film"}` });
+    }catch(e){ delete pendientes[c.k]; return ""; }   // sin internet: se reintenta otro día
+    PC[c.k] = { u:url, t:Date.now() }; guardaPC(); delete pendientes[c.k];
+    if(url){ const im = new Image(); im.src = url; }
+    return url;
+  })();
+}
+// precarga varios a la vez, con un tope de espera
+function precargar(lista, ms){ const ps = lista.filter(Boolean).map(c=>buscarPoster(c).then(u=>u?new Promise(res=>{ const im = new Image(); im.onload = im.onerror = res; im.src = u; }):null)); return Promise.race([Promise.all(ps), new Promise(r=>setTimeout(r, ms||2500))]); }
+// pinta los carteles que llegan después (vista, pila de deslizar…)
+function rellenarCarteles(raiz){ (raiz||document).querySelectorAll(".cn-cartel[data-k]:not(.cn-confoto)").forEach(el=>{ const c = porK(el.dataset.k); if(!c) return; buscarPoster(c).then(u=>{ if(u && el.isConnected){ ponerFoto(el, u); } }); }); }
+function ponerFoto(el, u){ if(el.classList.contains("cn-confoto")) return; el.classList.add("cn-confoto"); el.insertAdjacentHTML("afterbegin", `<img class="cn-foto" src="${u}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('cn-confoto');this.remove()">`); }
+
 /* ---------- la tele ---------- */
 function cartel(c, grande){
   if(!c) return "";
-  const [a,b] = colorDe(c);
-  return `<div class="cn-cartel${grande?" grande":""}" style="--a:${a};--b:${b}"><span class="cn-emo">${c.emo}</span><b>${esc(c.tit)}</b><small>${c.tipo==="p"?"Peli":"Serie"} · ${c.anio}${c.tipo==="p"?` · ${c.dur} min`:` · ${c.dur} temp.`}</small></div>`;
+  const [a,b] = colorDe(c), u = c.k ? posterDe(c) : "";
+  return `<div class="cn-cartel${grande?" grande":""}${u?" cn-confoto":""}" data-k="${c.k||""}" style="--a:${a};--b:${b}">${u?`<img class="cn-foto" src="${u}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('cn-confoto');this.remove()">`:""}<span class="cn-emo">${c.emo}</span><b>${esc(c.tit)}</b><small>${c.tipo==="p"?"Peli":"Serie"} · ${c.anio}${c.tipo==="p"?` · ${c.dur} min`:` · ${c.dur} temp.`}</small></div>`;
 }
 const cabeza = q => { try{ return `<svg viewBox="-80 -96 160 136">${modeloSVG(q, "feliz")}</svg>`; }catch(e){ return ""; } };
 function teleHTML(contenido, clase, id){
@@ -218,6 +255,7 @@ function tele(n){
     <div class="cn-sofa"><div class="cn-cab v">${cabeza("Vale")}</div><div class="cn-palomitas">🍿</div><div class="cn-cab a">${cabeza("Achi")}</div></div>
     <div class="cn-pie" id="cnPie"><span class="cn-girando">Buscando algo para las dos…</span></div></div>`;
   document.body.appendChild(ov); sonar("toque");
+  const listos = precargar([...new Set(pasos)], 2600);
   const pant = () => document.getElementById("cnPant"), tv = ov.querySelector(".cn-tv");
   let i = 0, espera = 70;
   const paso = () => {
@@ -227,7 +265,7 @@ function tele(n){
     if(i < pasos.length-1){ sonar(i%2 ? "toque" : "puntos"); i++; espera = 70 + Math.pow(i/(pasos.length-1), 2.6)*620; teleViva = setTimeout(paso, espera); }
     else { teleViva = null; tv.classList.add("elegida"); sonar("exito"); final(n, fin); }
   };
-  teleViva = setTimeout(paso, 900);
+  listos.then(()=>{ if(document.getElementById("cnOv")===ov) teleViva = setTimeout(paso, 300); });
 }
 function final(n, c){
   const pie = document.getElementById("cnPie"); if(!pie) return;
@@ -274,6 +312,7 @@ function pintarMatch(){
   if(!k){ pila.innerHTML = `<div class="cn-mt-fin"><b>¡Ya has votado todas!</b><p>${vo<m.lista.length?`${esc(o)} lleva ${vo} de ${m.lista.length}. En cuanto coincidáis, salta la tele 📺`:"No habéis coincidido en ninguna 🙈"}</p>${vo>=m.lista.length?`<button class="cn-si" onclick="CNmatchOtra()">Otra tanda</button>`:""}<button class="ghost" onclick="CNmatchCerrar()">Cerrar</button></div>`; return; }
   const c = porK(k), detras = m.lista.filter(x=>!(x in v)).slice(1, 3).map(porK);
   pila.innerHTML = detras.reverse().map((d,i)=>`<div class="cn-mt-carta atras" style="--n:${detras.length-i}">${cartel(d, true)}</div>`).join("") + `<div class="cn-mt-carta" id="cnMtCarta">${cartel(c, true)}<i class="cn-sello si">¡SÍ!</i><i class="cn-sello no">NOP</i></div>`;
+  rellenarCarteles(pila); m.lista.filter(x=>!(x in v)).slice(0, 6).forEach(k=>buscarPoster(porK(k)));
   const carta = document.getElementById("cnMtCarta"); let x0 = null, dx = 0;
   carta.addEventListener("pointerdown", e=>{ x0 = e.clientX; dx = 0; carta.setPointerCapture(e.pointerId); carta.style.transition = "none"; });
   carta.addEventListener("pointermove", e=>{ if(x0===null) return; dx = e.clientX - x0; carta.style.transform = `translateX(${dx}px) rotate(${dx/18}deg)`; carta.style.setProperty("--si", Math.max(0, Math.min(1, dx/90))); carta.style.setProperty("--no", Math.max(0, Math.min(1, -dx/90))); });
@@ -331,7 +370,7 @@ V.cine = () => {
       <div class="row" style="margin-top:8px"><input id="cnPlatIn" placeholder="Añadir otra plataforma…" class="grow"><button class="small" onclick="CNplatNueva()">＋</button></div>
       <p class="muted" style="font-size:.78rem;margin-top:6px">Al elegir, salen botones para buscarla en las vuestras. El catálogo cambia según el país, así que se busca en el momento.</p>
       <div class="row" style="margin-top:8px"><input id="cnPropIn" placeholder="Meter una peli o serie vuestra en el bombo…" class="grow"><button class="small" onclick="CNpropia()">⭐</button></div></div>
-    <div class="card"><h2>Lo que hemos visto</h2>${vistas.length?vistas.slice(0,12).map(v=>{ const cc = porK(v.id); return `<div class="item"><span style="font-size:1.4rem">${cc?.emo||"🎬"}</span><span class="grow"><b>${esc(v.tit)}</b><small class="muted" style="display:block">${esc(v.f)} · ${v.por==="match"?"💘 coincidencia":v.por==="ia"?"✨ la eligió la IA":v.por==="ya"?"👀 ya la habíamos visto":"🎲 la tele"}</small></span></div>`; }).join(""):`<div class="empty">Aún nada. ¡Esta noche se estrena la tele! 🍿</div>`}</div>`;
+    <div class="card"><h2>Lo que hemos visto</h2>${vistas.length?vistas.slice(0,12).map(v=>{ const cc = porK(v.id); const u = cc && posterDe(cc); return `<div class="item">${u?`<img class="cn-mini" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span style=&quot;font-size:1.4rem&quot;>${cc.emo}</span>'">`:`<span style="font-size:1.4rem">${cc?.emo||"🎬"}</span>`}<span class="grow"><b>${esc(v.tit)}</b><small class="muted" style="display:block">${esc(v.f)} · ${v.por==="match"?"💘 coincidencia":v.por==="ia"?"✨ la eligió la IA":v.por==="ya"?"👀 ya la habíamos visto":"🎲 la tele"}</small></span></div>`; }).join(""):`<div class="empty">Aún nada. ¡Esta noche se estrena la tele! 🍿</div>`}</div>`;
 };
 
 /* ---------- vigilar lo que hace la otra (en los dos móviles a la vez) ---------- */
@@ -341,6 +380,7 @@ setInterval(()=>{ try{
   if(n && n.fecha===hoyF() && localStorage.getItem("vachi-cine-visto")!==n.id && !document.getElementById("cnOv") && !document.querySelector(".pl, #tt")){ try{ cerrar(); }catch(e){} tele(n); }
   if(document.getElementById("cnMt")){ if(!revisarMatch()) { const k = siguiente(yoQ()); const pila = document.getElementById("cnMtPila"); if(!k && pila) pintarMatch(); } }
   else if(matchHoy()) revisarMatch();
+  if(document.querySelector(".cn-cartel[data-k]:not(.cn-confoto):not([data-k=''])")) rellenarCarteles();
 }catch(e){} }, 1500);
 document.addEventListener("DOMContentLoaded", ()=>{
   const bm = V.mas;
@@ -371,7 +411,18 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .cn-cartel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8%;text-align:center;color:#fff;background:linear-gradient(160deg,var(--a),var(--b))}
 .cn-cartel::after{content:"";position:absolute;inset:6%;border:2px solid rgba(255,255,255,.35);border-radius:10px;pointer-events:none}
 .cn-cartel .cn-emo{font-size:2.1em;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}.cn-cartel b{font:700 .78em/1.1 Fredoka,system-ui;text-shadow:0 2px 6px rgba(0,0,0,.35);overflow-wrap:anywhere}.cn-cartel small{font-size:.5em;opacity:.85}
+.cn-cartel .cn-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;animation:cn-aparece .35s ease}
+.cn-cartel.cn-confoto{justify-content:flex-end;padding:0}.cn-cartel.cn-confoto::after{display:none}
+.cn-cartel.cn-confoto .cn-emo{display:none}
+.cn-cartel.cn-confoto b,.cn-cartel.cn-confoto small{position:relative;z-index:1;width:100%;padding:0 8%}
+.cn-cartel.cn-confoto b{padding-top:8px;background:rgba(10,6,20,.88);font-size:.5em;box-shadow:0 -14px 18px rgba(10,6,20,.55)}
+.cn-cartel.cn-confoto small{background:rgba(10,6,20,.88);font-size:.4em;padding-bottom:7%;padding-top:2px}
+.cn-pant-in .cn-cartel.cn-confoto b,.cn-pant-in .cn-cartel.cn-confoto small{display:none}
+.cn-pant-in .cn-cartel.cn-confoto .cn-foto{object-fit:contain;filter:drop-shadow(0 0 12px rgba(0,0,0,.5))}
+.cn-mini{width:38px;height:56px;object-fit:cover;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.2);flex:none}
+@keyframes cn-aparece{from{opacity:0}to{opacity:1}}
 .cn-cartel.grande .cn-emo{font-size:2.6em}.cn-cartel.grande b{font-size:.95em}
+.cn-cartel.grande.cn-confoto b{font-size:.62em}.cn-cartel.grande.cn-confoto small{font-size:.45em}
 .cn-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.cn-quien{display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:var(--vacio,#f6f2f9);border:2px dashed #e6dcef}
 .cn-quien.listo{border:2px solid #7ed6a5;background:#f2fff7}.cn-quien-c{width:40px;height:34px;flex:none}.cn-quien-c svg{width:100%;height:100%}.cn-quien b{display:block;font-size:.9rem}.cn-quien small{display:block;font-size:.74rem;color:var(--muted)}
 .cn-encender{width:100%;padding:14px;border-radius:18px;font:700 1.05rem Fredoka,system-ui;background:linear-gradient(90deg,#7C5CFF,#F0508C);color:#fff;border:0}.cn-encender:disabled{opacity:.45}.cn-encender.listo{animation:cn-pulso 1.6s ease-in-out infinite}
