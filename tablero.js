@@ -274,7 +274,7 @@ function animarFichas(){
     const xy = colocar(prog, salto, sq); if(xy) seguir(xy[1]-20);
     const casilla = Math.floor(prog/pps + 1e-6);
     if(casilla!==ult){ ult = casilla; const [cx,cy] = pos(casilla); polvo(cx, cy); if(navigator.vibrate) navigator.vibrate(8);
-      const z = zonaDe(casilla, n); if(z!==zonaAnt){ zonaAnt = z; cartelZona(ZONAS[z], cx, cy); } }
+      const z = zonaDe(casilla, n); if(z!==zonaAnt){ zonaAnt = z; if(ZONAS[z]) cartelZona(ZONAS[z], cx, cy); } }
     if(u<pasos){ anim = requestAnimationFrame(paso); return; }
     localStorage.setItem("vachi-tablero", disp); const fin = colocar(disp);
     if(fin) fx(`<text x="${fin[0]}" y="${fin[1]-100}" text-anchor="middle" class="tb-mas">+${Math.round(disp-prev)}⭐</text>`, 1900, true);
