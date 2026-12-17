@@ -146,16 +146,25 @@ window.emojiProducto=i=>(i&&i.emoji)||emojiDe(i&&i.nombre);
 
 /* ---------- Selector manual ---------- */
 const GRUPOS=[
- ["Frutas","🍎🍏🍐🍊🍋🍌🍉🍇🍓🫐🍈🍒🍑🥭🍍🥥🥝🍅🫒🥑"],
- ["Verduras","🥦🥬🥒🌶️🫑🌽🥕🧄🧅🥔🍠🍆🍄🫛🫘🥜🌰🫚🌿☘️🌱🪴"],
- ["Carnes y pescado","🥩🍗🍖🥓🌭🍔🍤🍣🍙🦪🍢🥘🍱🥙🌮🥟"],
- ["Lácteos y huevos","🥛🧀🧈🥚🍳🍶🍼🍦"],
- ["Pan y masas","🍞🥖🥐🥯🫓🥨🥞🧇🌾🍕🥪🌮🌯🥙🫔🥟🥠🥧"],
- ["Platos","🍝🍜🍲🥘🍛🍚🍙🍘🥗🍱🥡🍢🍡🥫🧆🫕🍿🥣🍟"],
- ["Dulces","🍰🎂🧁🍩🍪🍫🍬🍭🍮🍯🍨🍧🥮🍡"],
- ["Bebidas","💧🥤🧃🧋☕🍵🧉🍺🍻🍷🥂🍾🥃🍸🍹🧊🫖🍶"],
- ["Despensa y otros","🧂🫙🫗🥄🍴🍽️🥢🛒🧺🎁❄️🔥⭐💛"]
+ ["Frutas","🍎🍏🍐🍊🍋🍋‍🟩🍌🍉🍇🍓🫐🍈🍒🍑🥭🍍🥥🥝🍅🫒🥑"],
+ ["Verduras","🥦🥬🥒🌶️🫑🌽🥕🧄🧅🥔🍠🍆🍄🍄‍🟫🫛🫘🫚🌿☘️🍀🌱🪴🍃🌾💐🌻🌸"],
+ ["Carnes y pescado","🥩🍗🍖🥓🌭🍔🍤🍣🍙🍥🦪🍢🥘🍱🥙🌮🥟🍳🦴"],
+ ["Lácteos y huevos","🥛🧀🧈🥚🍳🍶🍼🍦🍨🧁"],
+ ["Pan y masas","🍞🥖🥐🥯🫓🥨🥞🧇🌾🍕🥪🌮🌯🥙🫔🥟🥠🥧🍘🍪"],
+ ["Platos","🍝🍜🍲🥘🍛🍚🍙🍘🥗🍱🥡🍢🍡🥫🧆🫕🍿🥣🍟🍔🌭🥪🍳🥞"],
+ ["Dulces","🍰🎂🧁🍩🍪🍫🍬🍭🍮🍯🍨🍧🥮🍡🍦🥧🍓🍒"],
+ ["Bebidas","💧🥤🧃🧋☕🍵🧉🍺🍻🍷🥂🍾🥃🍸🍹🧊🫖🍶🥛🫗🥥"],
+ ["Frutos secos y despensa","🥜🌰🫘🌾🍚🧂🫙🫗🍯🥫🧈🫒🍝🥣🧄🫚"],
+ ["Cocina","🍳🥄🍴🍽️🥢🔪🫕🥘🫖☕🧑‍🍳👩‍🍳🧺🛒🧊❄️🔥♨️⏲️🌡️"],
+ ["Hogar y limpieza","🧻🧼🧽🧴🪥🪒🧹🧺🪣🧷🕯️💡🔋🪫🧯🗑️🛁🚿🧦👕🪟🛏️🧸🪴"],
+ ["Salud y bebé","💊🩹🌡️🧴🍼🧷🧸🩺💉🫧🪥"],
+ ["Mascotas","🦴🐾🥫🧶🎾🪶"],
+ ["Cocinas del mundo","🇨🇱🇮🇱🇪🇸🇮🇹🇫🇷🇬🇷🇲🇽🇺🇸🇯🇵🇰🇷🇨🇳🇹🇭🇮🇳🇻🇳🇱🇧🇹🇷🇲🇦🇵🇪🇦🇷🇧🇷🇩🇪🇬🇧🇵🇹"],
+ ["Etiquetas","❤️🩷🧡💛💚🩵💙💜🤎🖤🤍⭐🌟✨🏷️📌📦🎁🆕✅⚠️🚫♻️⏰🔥❄️🧊💯🥇🔝💸🛍️"],
+ ["Fiestas","🎂🎉🥳🎄🕎🎃💘🪔🕯️🎁🍾🥂🎊🎈💝🍫🌹"]
 ];
+const RECIENTES_K="vachi-emo-recientes";
+const recientes=()=>{try{return JSON.parse(localStorage.getItem(RECIENTES_K)||"[]")}catch(e){return[]}};
 const TODOS=[...new Set(GRUPOS.flatMap(([,s])=>[...new Intl.Segmenter("es",{granularity:"grapheme"}).segment(s)].map(x=>x.segment)))];
 window.EMOJIS_COMIDA=TODOS;
 
@@ -165,17 +174,22 @@ window.campoEmojiHTML=function(i){
     <div class="grow"><b id="pEmoTxt">${i.emoji?"Elegido a mano":"Automático"}</b><small class="muted">Toca para elegir entre ${TODOS.length} emojis</small></div>
     <input type="hidden" id="pEmo" value="${i.emoji||""}"></div>
     <div class="emo-panel" id="emoPanel" hidden>
-      <div class="emo-tabs">${GRUPOS.map(([g],k)=>`<button type="button" class="chip${k?"":" on"}" onclick="tabEmoji(${k},this)">${g}</button>`).join("")}</div>
+      <input type="search" class="emo-busca" placeholder="🔎 Buscar: queso, limpieza…" oninput="buscarEmoji(this.value)">
+      <div class="emo-tabs">${recientes().length?`<button type="button" class="chip on" onclick="tabEmoji(-1,this)">🕘 Recientes</button>`:""}${GRUPOS.map(([g],k)=>`<button type="button" class="chip${k||recientes().length?"":" on"}" onclick="tabEmoji(${k},this)">${g}</button>`).join("")}</div>
       <div class="emo-grid" id="emoGrid"></div>
       <button type="button" class="ghost" style="width:100%" onclick="emojiAuto()">✨ Volver a automático</button>
     </div>`;
 };
 const grafemas=s=>[...new Intl.Segmenter("es",{granularity:"grapheme"}).segment(s)].map(x=>x.segment);
+const botonesEmo=l=>l.map(e=>`<button type="button" onclick="ponerEmoji('${e}')">${e}</button>`).join("");
 window.tabEmoji=function(k,b){const g=document.getElementById("emoGrid");if(!g)return;
-  g.innerHTML=grafemas(GRUPOS[k][1]).map(e=>`<button type="button" onclick="ponerEmoji('${e}')">${e}</button>`).join("");
+  g.innerHTML=botonesEmo(k<0?recientes():[...new Set(grafemas(GRUPOS[k][1]))]);
   if(b){b.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on")}};
-window.abrirEmojis=function(){const p=document.getElementById("emoPanel");if(!p)return;p.hidden=!p.hidden;if(!p.hidden){tabEmoji(0);p.scrollIntoView({block:"nearest",behavior:"smooth"})}};
-window.ponerEmoji=function(e){document.getElementById("pEmo").value=e;document.getElementById("pEmoBtn").textContent=e;document.getElementById("pEmoTxt").textContent="Elegido a mano";document.getElementById("emoPanel").hidden=true};
+window.buscarEmoji=function(q){const g=document.getElementById("emoGrid");if(!g)return;const n=norm(q||"").trim();if(!n){tabEmoji(recientes().length?-1:0);return}
+  const r=new Set();PALABRAS.forEach(([p,e])=>{if(p.includes(n))r.add(e)});GRUPOS.forEach(([gn,es])=>{if(norm(gn).includes(n))grafemas(es).forEach(e=>r.add(e))});
+  g.innerHTML=r.size?botonesEmo([...r].slice(0,80)):`<div class="muted" style="grid-column:1/-1;padding:8px">Nada con «${esc(q)}» 🤔</div>`};
+window.abrirEmojis=function(){const p=document.getElementById("emoPanel");if(!p)return;p.hidden=!p.hidden;if(!p.hidden){tabEmoji(recientes().length?-1:0);p.scrollIntoView({block:"nearest",behavior:"smooth"})}};
+window.ponerEmoji=function(e){try{localStorage.setItem(RECIENTES_K,JSON.stringify([e,...recientes().filter(x=>x!==e)].slice(0,24)))}catch(_){}document.getElementById("pEmo").value=e;document.getElementById("pEmoBtn").textContent=e;document.getElementById("pEmoTxt").textContent="Elegido a mano";document.getElementById("emoPanel").hidden=true};
 window.emojiAuto=function(){const n=document.getElementById("pNombre");document.getElementById("pEmo").value="";document.getElementById("pEmoBtn").textContent=emojiDe(n?n.value:"");document.getElementById("pEmoTxt").textContent="Automático";document.getElementById("emoPanel").hidden=true};
 /* mientras escribe el nombre, el emoji automático se actualiza */
 document.addEventListener("input",e=>{if(e.target.id!=="pNombre")return;const h=document.getElementById("pEmo"),b=document.getElementById("pEmoBtn");if(h&&b&&!h.value)b.textContent=emojiDe(e.target.value)});
@@ -188,6 +202,7 @@ const st=document.createElement("style");st.textContent=`
 .emo-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.emo-tabs::-webkit-scrollbar{display:none}
 .emo-tabs .chip{flex:0 0 auto;background:#fff;color:var(--ink);border:1.5px solid #f1ecf5;box-shadow:none;padding:6px 11px;font-size:.78rem;border-radius:999px}
 .emo-tabs .chip.on{background:#1e1528;color:#fff;border-color:#1e1528}
+.emo-busca{width:100%;margin-bottom:8px}
 .emo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:210px;overflow-y:auto}
 .emo-grid button{font-size:1.6rem;padding:6px 0;background:#fff;box-shadow:none;border-radius:12px;color:inherit;min-height:44px}
 `;document.head.appendChild(st);
