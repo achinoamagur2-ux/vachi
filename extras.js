@@ -130,14 +130,14 @@ window.votarRonda=function(id,p){
   const r=S.rondas.find(x=>x.id===id); r.votos=r.votos||{}; r.votos[yo]=p;
   if(r.votos.Vale&&r.votos.Achi){
     r.estado="cerrada";
-    if(r.votos.Vale===r.votos.Achi){darPuntos("Vale",5,"Coincidieron en ¿Quién es más probable?","juego");S.puntos.Achi+=5;}
+    if(r.votos.Vale===r.votos.Achi){darPuntos("Vale",5,"Coincidieron en ¿Quién es más probable?","juego");darPuntos("Achi",5,"Coincidieron en ¿Quién es más probable?","juego");}
   }
   guardar();
 };
 window.cartaVerdadReto=function(){
   const [tipo,txt]=CARTAS[Math.floor(Math.random()*CARTAS.length)];
   abrir(`<div class="focus"><div class="carta ${tipo}"><small>${tipo==="verdad"?"VERDAD":"RETO"}</small><div>${esc(txt)}</div></div>
-    <div class="row" style="justify-content:center"><button class="sec" onclick="cartaVerdadReto()">Otra carta</button><button onclick="cerrar();darPuntos(yo,3,'Verdad o reto','juego');guardar()">¡Hecho! +3⭐</button></div></div>`);
+    <div class="row" style="justify-content:center"><button class="sec" onclick="cartaVerdadReto()">Otra carta</button><button onclick="cerrar();darPuntos(yo,3,'Verdad o reto','juego');guardar()">¡Hecho! +3🪙</button></div></div>`);
 };
 
 /* ============ ¿QUÉ CENAMOS? ============ */
