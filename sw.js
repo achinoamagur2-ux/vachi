@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para que abra rápido y sin internet.
-const CACHE = "vachi-v35";
+const CACHE = "vachi-v37";
 const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "emojis.js", "extras.js", "avatares.js", "cita.js", "horario2.js", "recetas.js", "ticket.js", "donde.js", "tablero.js","badge-96.png","juegos2.js","pelea.js","portera.js","buceo.js","sintonia.js","teletrabajo.js","turnos.js","capsula.js","sonidos.js","voz.js","copias.js","jefes.js","tareas.js", "estamos.js", "menu.js", "hucha.js", "viajes.js", "pregunta.js", "musica.js", "fechas.js", "limpieza.js", "recompensas.js","fichas.js","logros.js", "recordatorios.js", "oscuro.js", "mundo.js", "amor.js", "hogar.js", "push.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
