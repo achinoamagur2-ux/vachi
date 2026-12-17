@@ -114,6 +114,124 @@ const leopardo=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path
 const solGafas=`<g><circle cx="-20" cy="4" r="16" fill="#2a1d18" stroke="#7a4524" stroke-width="4"/><circle cx="20" cy="4" r="16" fill="#2a1d18" stroke="#7a4524" stroke-width="4"/><path d="M-4 2 q4 -4 8 0 M-36 0 l-14 -4 M36 0 l14 -4" stroke="#7a4524" stroke-width="3.5" fill="none"/><path d="M-29 -3 l8 -5 M11 -3 l8 -5" stroke="#ffffff70" stroke-width="3" stroke-linecap="round"/></g>`;
 const notas=`<g class="notas" font-family="Fredoka" font-weight="700">${[[-100,-60,"♪","#F0508C",22],[86,-40,"♫","#7C5CFF",26],[-92,40,"♫","#ff9f2e",20],[92,60,"♪","#5ad1a0",22]].map(([x,y,t,c,f])=>`<text x="${x}" y="${y}" fill="${c}" font-size="${f}">${t}</text>`).join("")}</g>`;
 /* ---------- actividades: [fondo, delante del cuerpo, texto] ---------- */
+/* ---------- huasa (Achi, 17 dic, con fotos de Vale en Fiestas Patrias) ---------- */
+const banderines=`<path d="M-124 -96 Q0 -66 124 -96" stroke="#7a6a5a" stroke-width="1.5" fill="none"/>${[-108,-84,-60,-36,-12,12,36,60,84,108].map((x,i)=>{const y=-96+30*(1-Math.pow(x/124,2));return `<path d="M${x-10} ${y-1} L${x+10} ${y-1} L${x} ${y+17}Z" fill="${["#d52b1e","#fff","#0039a6"][i%3]}" stroke="#0001"/>`}).join("")}`;
+const chupalla=(c,banda,brillo)=>`<g><ellipse cx="0" cy="-57" rx="90" ry="13" fill="${c}"/><path d="M-84 -60 Q0 -72 84 -60" stroke="${brillo}" stroke-width="2" fill="none" opacity=".6"/><path d="M-37 -60 L-33 -101 Q0 -106 33 -101 L37 -60 Q0 -55 -37 -60Z" fill="${c}"/><ellipse cx="0" cy="-101" rx="33" ry="5.5" fill="${brillo}" opacity=".35"/><path d="M-37 -62 Q0 -57 37 -62 L36.4 -70 Q0 -65 -36.4 -70Z" fill="${banda}"/></g>`;
+const volante=(x,y)=>`<g fill="#fff" stroke="#d9d6e3" stroke-width="1.2"><path d="M${x-13} ${y-6} q4 -9 9 -3 q4 -8 9 -1 q5 -6 8 2 q-2 10 -13 11 q-11 0 -13 -9z"/></g>`;
+function huasaFront(q,blanca){
+  const ch=blanca?"#f7f5f0":"#2346b8", bor=blanca?"#1e1528":"#1a3590";
+  const panel=l=>`<path d="M${l*24} 110 C${l*46} 113 ${l*68} 120 ${l*77} 136 C${l*84} 150 ${l*78} 180 ${l*72} 198 L${l*30} 198 C${l*26} 168 ${l*20} 140 ${l*16} 116Z" fill="${ch}" stroke="${bor}" stroke-width="${blanca?3:2}"/><path d="M${l*16} 116 L${l*36} 140 L${l*22} 150" fill="none" stroke="${bor}" stroke-width="2.5"/>${[150,164,178].map(y=>`<circle cx="${l*32}" cy="${y}" r="2.6" fill="${blanca?"#1e1528":"#d9dbe6"}"/>`).join("")}`;
+  const cuello=blanca?`<path d="M-6 116 l6 4 6 -4 -4 72 h-4z" fill="#15131a"/><path d="M-10 112 q10 10 20 0 l-6 8 h-8z" fill="#15131a"/>`
+    :`<path d="M0 118 q-20 -14 -22 -2 q2 10 22 2 q20 8 22 -2 q-2 -12 -22 2z" fill="#2a62d6"/><circle cx="0" cy="118" r="4.5" fill="#1a49b0"/><path d="M-2 120 l-8 58" stroke="#d52b1e" stroke-width="6" stroke-linecap="round"/><path d="M2 120 l6 52" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M2 120 l6 52" stroke="#e4e1ec" stroke-width="1" fill="none"/>`;
+  const tela=`<path d="${TORSO}" fill="#fbfaf7"/>${[124,138,152,166,180].map(y=>`<path d="M-14 ${y} q7 6 14 0 q7 6 14 0" stroke="#dedbe6" stroke-width="2.2" fill="none"/>`).join("")}
+    ${panel(-1)}${panel(1)}<path d="M-72 198 H72 V212 H-72Z" fill="#17151a"/><rect x="-9" y="199" width="18" height="12" rx="2" fill="none" stroke="#c8ccd6" stroke-width="2.5"/>
+    <path d="M-72 212 H72 L92 262 H-92Z" fill="${blanca?"#17151a":"#2346b8"}"/><path d="M-40 214 l-10 48 M0 214 v48 M40 214 l10 48" stroke="#0003" stroke-width="3"/>${cuello}`;
+  return `<g transform="translate(0 -6) scale(.84)">${tela}</g>
+  <g>${brazoC(ch,-40,160,-1,q)}${volante(-40,168)}</g>
+  <g class="av-mano">${brazoC(ch,72,36,1,q)}${volante(70,48)}<g class="av-pan"><path d="M72 32 L98 6 Q106 14 116 10 Q114 22 120 30 L94 50 Q88 42 80 44 Q80 36 72 32Z" fill="#fff" stroke="#c9c4d6" stroke-width="1.5"/><path d="M80 38 L104 16 M88 44 L112 22" stroke="#ece9f2" stroke-width="1.5"/></g></g>
+  ${chupalla("#17151a","#3a3640","#6b6672")}`;
+}
+/* ---------- días especiales (Achi, 17 dic): las mascotas se disfrazan ese día ---------- */
+const JANUCA=[["2026-12-04","2026-12-12"],["2027-12-24","2028-01-01"],["2028-12-12","2028-12-20"]];
+function fiestaHoy(){
+  let forz=window.VACHI_FIESTA;try{forz=forz||new URLSearchParams(location.search).get("fiesta")}catch(e){}
+  const h=typeof hoy==="function"?hoy():new Date().toISOString().slice(0,10), y=+h.slice(0,4), md=h.slice(5);
+  const anio=md==="12-31"?y+1:y;
+  if(forz){const [id,quien]=forz.split("-");return {id,quien:quien||"Vale",anio:md>"06"?y+1:y,noche:5}}
+  const fs=(typeof S!=="undefined"&&S&&S.fechas)||[];
+  for(const f of fs){if(!f.fecha||f.fecha.slice(5)!==md)continue;
+    if(/cumple/i.test(f.titulo||"")){const quien=/vale/i.test(f.titulo)?"Vale":/achi/i.test(f.titulo)?"Achi":null;if(quien)return {id:"cumple",quien}}
+    if(f.tipo==="desde"&&f.fecha<h)return {id:"aniversario"}}
+  if(md>="12-24"&&md<="12-26")return {id:"navidad"};
+  if(md==="12-31"||md==="01-01")return {id:"anio",anio};
+  if(md==="01-06")return {id:"reyes"};
+  if(md==="02-14")return {id:"sanvalentin"};
+  if(md>="09-17"&&md<="09-19")return {id:"patrias"};
+  if(md==="10-31")return {id:"halloween"};
+  for(const [a,b] of JANUCA)if(h>=a&&h<=b)return {id:"januca",noche:Math.min(8,Math.round((new Date(h)-new Date(a))/864e5)+1)};
+  return null;
+}
+window.fiestaHoy=fiestaHoy;
+/* accesorios de cabeza: van encima de la mascota (también en el tablero y los juegos) */
+const gorroNavidad=`<g><path d="M-54 -58 C-50 -104 14 -118 50 -100 C66 -92 76 -78 80 -60 C70 -74 56 -84 38 -82 C46 -74 52 -66 54 -58Z" fill="#d7263d"/><path d="M-20 -96 C0 -108 24 -106 40 -98" stroke="#ff5a6e" stroke-width="5" fill="none" opacity=".6" stroke-linecap="round"/><rect x="-62" y="-70" width="124" height="22" rx="11" fill="#fff"/><g fill="#e9eef5">${[-46,-26,-6,14,34,52].map(x=>`<circle cx="${x}" cy="${-59+(x%3)}" r="4"/>`).join("")}</g><circle cx="80" cy="-58" r="11" fill="#fff"/><circle cx="77" cy="-61" r="4" fill="#e9eef5"/></g>`;
+const gorroFiesta=(a,b)=>`<g transform="rotate(14 0 -60)"><path d="M-28 -58 L6 -108 L34 -56Z" fill="${a}"/><path d="M-18 -73 L22 -75 M-8 -88 L14 -90" stroke="${b}" stroke-width="6" stroke-linecap="round"/><path d="M-28 -58 Q4 -50 34 -56" stroke="${b}" stroke-width="4" fill="none"/><g class="av-pompon"><circle cx="6" cy="-108" r="7" fill="${b}"/><path d="M6 -108 l-8 -6 M6 -108 l8 -7 M6 -108 l0 -10" stroke="${b}" stroke-width="2.5" stroke-linecap="round"/></g></g>`;
+const gafasAnio=n=>`<g><g fill="#ffffff26" stroke="#e8b53a" stroke-width="4.5"><circle cx="-20" cy="4" r="16"/><circle cx="20" cy="4" r="16"/></g><path d="M-4 2 q4 -4 8 0 M-36 0 l-14 -4 M36 0 l14 -4" stroke="#e8b53a" stroke-width="4" fill="none"/>
+  <text x="0" y="-17" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="31" letter-spacing="1" fill="#ffd54a" stroke="#8a5a00" stroke-width="3" paint-order="stroke">${n}</text><g class="av-brilla" fill="#fff"><path d="M-44 -40 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/><path d="M42 -44 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5 -4.5 -4.5 -1.5 4.5 -1.5z"/></g></g>`;
+const corazonP=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 12 C-22 -2 -18 -20 -8 -20 C-3 -20 0 -16 0 -12 C0 -16 3 -20 8 -20 C18 -20 22 -2 0 12Z" fill="${c}"/>`;
+const gafasCorazon=`<g>${corazonP(-20,6,1.15,"#ff4f86")}${corazonP(20,6,1.15,"#ff4f86")}<g opacity=".35">${corazonP(-22,2,.5,"#fff")}${corazonP(18,2,.5,"#fff")}</g><path d="M-4 0 q4 -4 8 0 M-40 -2 l-12 -4 M40 -2 l12 -4" stroke="#d6336c" stroke-width="3.5" fill="none"/></g>`;
+const corona=`<g><path d="M-44 -56 L-48 -96 L-26 -76 L0 -106 L26 -76 L48 -96 L44 -56Z" fill="#f3c33b" stroke="#c9961e" stroke-width="3" stroke-linejoin="round"/><rect x="-46" y="-66" width="92" height="12" rx="4" fill="#e0aa25"/>${[["-24","#d52b1e"],["0","#2f6fd8"],["24","#2bb673"]].map(([x,c])=>`<circle cx="${x}" cy="-60" r="4.5" fill="${c}"/>`).join("")}<circle cx="0" cy="-106" r="5" fill="#fff6c8"/><circle cx="-48" cy="-96" r="4" fill="#fff6c8"/><circle cx="48" cy="-96" r="4" fill="#fff6c8"/></g>`;
+const bruja=c=>`<g><ellipse cx="0" cy="-56" rx="80" ry="13" fill="#231a2e"/><path d="M-40 -60 C-30 -86 -16 -100 4 -108 C14 -112 30 -104 46 -94 C30 -96 22 -94 18 -84 C26 -74 34 -66 40 -60Z" fill="#231a2e"/><path d="M-39 -62 Q0 -56 40 -62 L36 -72 Q0 -66 -35 -72Z" fill="${c}"/><rect x="-6" y="-72" width="12" height="11" rx="2" fill="none" stroke="#f3c33b" stroke-width="2.5"/></g>`;
+const coronaFlores=`<g><path d="M-56 -50 Q0 -78 56 -50" stroke="#5bb46a" stroke-width="4" fill="none"/>${[[-52,-50,"#ff7a8a"],[-34,-62,"#ffd36b"],[-14,-68,"#f0508c"],[6,-70,"#fff"],[26,-66,"#7C5CFF"],[44,-58,"#ff7a8a"],[56,-48,"#ffd36b"]].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(r=>`<ellipse cx="0" cy="-5" rx="4" ry="6" fill="${c}" transform="rotate(${r})"/>`).join("")}<circle r="3" fill="#ffb02e"/></g>`).join("")}</g>`;
+function accesorio(F,q){if(!F)return "";
+  switch(F.id){
+    case "navidad":return gorroNavidad;
+    case "anio":return gafasAnio(F.anio)+gorroFiesta(q==="Vale"?"#7C5CFF":"#F0508C","#ffd54a");
+    case "reyes":return corona;
+    case "sanvalentin":return gafasCorazon;
+    case "patrias":return q==="Vale"?chupalla("#17151a","#3a3640","#6b6672"):chupalla("#e9dfc6","#17151a","#fffaf0");
+    case "halloween":return bruja(q==="Vale"?"#7C5CFF":"#f28c28");
+    case "cumple":return gorroFiesta(q===F.quien?"#F0508C":"#5ad1a0","#fff3a8");
+    case "aniversario":return coronaFlores;
+  }return "";}
+/* escenas de fiesta: fondo + ropa + lo que llevan en las manos */
+const estrellasFondo=(c="#fff")=>`<g fill="${c}" class="av-brilla">${[[-100,-70],[-70,-100],[96,-80],[70,-100],[-104,20],[104,10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2"/>`).join("")}</g>`;
+const copa=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-9 -34 h18 l-3 22 q-6 6 -12 0z" fill="#fff8d6" stroke="#e8b53a" stroke-width="2"/><path d="M-8 -26 h16 l-2 14 q-6 5 -12 0z" fill="#ffd54a"/><path d="M0 -10 v14 M-7 4 h14" stroke="#e8b53a" stroke-width="2.5"/><g class="av-burbuja" fill="#fff"><circle cx="-2" cy="-22" r="1.6"/><circle cx="3" cy="-17" r="1.3"/></g></g>`;
+const regalo=(x,y,c,l)=>`<g transform="translate(${x} ${y})"><rect x="-22" y="-16" width="44" height="34" rx="3" fill="${c}"/><rect x="-25" y="-22" width="50" height="10" rx="3" fill="${c}" stroke="#0002"/><rect x="-4" y="-22" width="8" height="40" fill="${l}"/><path d="M0 -22 q-14 -14 -16 -4 q2 6 16 4 q14 2 16 -4 q-2 -10 -16 4z" fill="${l}"/></g>`;
+const tarta=n=>`<g transform="translate(0 158)"><rect x="-34" y="-10" width="68" height="30" rx="6" fill="#ffd1dc"/><path d="M-34 -2 q8 8 17 0 t17 0 t17 0 t17 0" fill="#fff" stroke="#fff" stroke-width="5"/><ellipse cx="0" cy="22" rx="42" ry="6" fill="#e8e3f2"/>${Array.from({length:n},(_,i)=>{const x=-20+i*40/Math.max(1,n-1);return `<rect x="${x-2}" y="-26" width="4" height="16" fill="${["#7C5CFF","#5ad1a0","#ffd36b"][i%3]}"/><path class="av-llama" d="M${x} -36 q5 6 0 10 q-5 -4 0 -10z" fill="#ffb02e"/>`}).join("")}</g>`;
+function actFiesta(F,q){
+  const V=q==="Vale", n=V?"Vale":"Achi";
+  switch(F.id){
+  case "navidad":return {bg:"#1f3557",txt:V?"¡Feliz Navidad! 🎄":"¡Jo, jo, jo! 🎅",
+    back:`<path d="M-124 -84 Q0 -50 124 -84" stroke="#2c5a3a" stroke-width="3" fill="none"/>${[-104,-74,-44,-14,16,46,76,106].map((x,i)=>`<circle class="av-luz" style="animation-delay:${i*.25}s" cx="${x}" cy="${-84+34*(1-Math.pow(x/124,2))+6}" r="5" fill="${["#ff4f5e","#ffd54a","#5ad1a0","#6fb8ff"][i%4]}"/>`).join("")}<g class="nieve" fill="#fff">${[[-96,-30],[-60,10],[90,-40],[70,30],[-100,80],[100,90],[-30,-60],[30,-70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g><path d="M-120 186 Q0 170 120 186 V220 H-120Z" fill="#eef4fb"/>`,
+    front:q=>`${camiseta("#c8243a",`<path d="M-72 176 ${Array.from({length:14},(_,i)=>`l5.5 ${i%2?-9:9}`).join(" ")} L72 176" stroke="#fff" stroke-width="4" fill="none"/>${[-40,0,40].map(x=>`<path d="M${x} 200 l-10 16 h20z M${x} 190 l-8 13 h16z" fill="#2c8a4a"/><circle cx="${x}" cy="188" r="2.5" fill="#ffd54a"/>`).join("")}${[-50,-20,20,50].map(x=>`<circle cx="${x}" cy="150" r="3" fill="#fff"/>`).join("")}`)}
+      ${V?`${brazoC("#c8243a",-26,166,-1,q)}${brazoC("#c8243a",26,166,1,q)}${regalo(0,156,"#2f8f5b","#ffd54a")}`:`${brazoC("#c8243a",-48,160,-1,q)}${brazoC("#c8243a",46,120,1,q)}<g transform="translate(46 108)"><rect x="-12" y="-4" width="24" height="26" rx="4" fill="#fff" stroke="#e1dbe9" stroke-width="2"/><path d="M12 2 q10 0 10 8 q0 8 -10 8" stroke="#e1dbe9" stroke-width="3" fill="none"/><ellipse cx="0" cy="-2" rx="11" ry="3" fill="#7a4a2e"/><g class="vapor"><path d="M-4 -8 q-4 -6 0 -12 M4 -8 q-4 -6 0 -12" stroke="#fff" stroke-width="2.5" fill="none"/></g></g>`}${gorroNavidad}`};
+  case "anio":return {bg:"#251a44",txt:`¡Feliz ${F.anio}! 🥂`,
+    back:`${estrellasFondo()}${[[-74,-64,"#ffd54a"],[78,-50,"#ff6fa3"],[-86,40,"#7fd6ff"]].map(([x,y,c],i)=>`<g class="av-fuego" style="animation-delay:${i*.6}s" transform="translate(${x} ${y})">${[0,30,60,90,120,150,180,210,240,270,300,330].map(r=>`<path d="M0 -8 V-24" transform="rotate(${r})" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join("")}</g>`).join("")}<g fill="#ffd54a" class="confeti">${[[-60,-100],[40,-90],[90,-104],[-100,-20]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="5" height="9" fill="${["#ffd54a","#ff6fa3","#7fd6ff","#5ad1a0"][i]}"/>`).join("")}</g>`,
+    front:q=>`${camiseta(V?"#1f1a2e":"#3b2f63",[...Array(18)].map((_,i)=>`<circle cx="${-60+(i*37)%120}" cy="${120+(i*23)%110}" r="2.6" fill="#ffd54a" opacity=".85"/>`).join(""))}${brazoC(V?"#1f1a2e":"#3b2f63",-48,162,-1,q)}<g class="av-brindis">${brazoC(V?"#1f1a2e":"#3b2f63",62,78,1,q)}${copa(62,72)}</g>${gafasAnio(F.anio)}${gorroFiesta(V?"#7C5CFF":"#F0508C","#ffd54a")}`};
+  case "reyes":return {bg:"#fff4e0",txt:V?"Reina Vale 👑":"Día de Reyes 👑",back:estrellasFondo("#f3c33b"),
+    front:q=>`${camiseta(V?"#6b3fa0":"#2f5fb3",`<path d="M-24 112 L-10 236 M24 112 L10 236" stroke="#f3c33b" stroke-width="4"/>`)}${brazoC(V?"#6b3fa0":"#2f5fb3",-30,164,-1,q)}${brazoC(V?"#6b3fa0":"#2f5fb3",30,164,1,q)}<g transform="translate(0 160)"><ellipse rx="44" ry="15" fill="#e0a25a"/><ellipse rx="22" ry="6" fill="#fff4e0"/>${[[-30,-4,"#d52b1e"],[-10,-11,"#2bb673"],[14,-10,"#ffb02e"],[32,-2,"#d52b1e"]].map(([x,y,c])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="${c}"/>`).join("")}</g>${corona}`};
+  case "sanvalentin":return {bg:"#ffe3ea",txt:V?"Vale enamorada 💘":"Achi enamorada 💘",
+    back:[[-90,60,"#ff7a8a"],[80,40,"#f0508c"],[-60,-60,"#ffb3c4"],[96,-70,"#ff7a8a"]].map(([x,y,c],i)=>`<g class="av-sube" style="animation-delay:${i*.7}s">${corazonP(x,y,.9,c)}</g>`).join(""),
+    front:q=>`${camiseta("#f0508c",corazonP(0,170,1.4,"#fff"))}${brazoC("#f0508c",-46,160,-1,q)}${V?`${brazoC("#f0508c",44,130,1,q)}<g transform="translate(44 126)"><path d="M0 0 V-46" stroke="#2b8a4a" stroke-width="4"/><path d="M0 -28 q10 -6 14 2 q-8 4 -14 -2z" fill="#2b8a4a"/><path d="M-10 -52 q10 -16 20 0 q2 12 -10 14 q-12 -2 -10 -14z" fill="#d6233c"/><path d="M-4 -52 q4 -6 8 0" stroke="#a5122a" stroke-width="2" fill="none"/></g>`:`${brazoC("#f0508c",50,140,1,q)}<path d="M50 140 Q60 60 70 0" stroke="#999" stroke-width="1.5" fill="none"/><g class="av-sube2">${corazonP(70,-6,2.2,"#ff4f86")}</g>`}${gafasCorazon}`};
+  case "patrias":return V?{bg:"#e9f1ff",txt:"¡Viva Chile! Vale de huasa 🇨🇱",back:banderines,anim:"av-cueca",front:q=>huasaFront(q,false)}
+    :{bg:"#e9f1ff",txt:"Achi de huasa 🇨🇱 ¡a la cueca!",back:banderines,anim:"av-cueca",
+    front:q=>`<g transform="translate(0 -6) scale(.84)"><path d="${TORSO}" fill="#fbfaf7"/></g>${brazoC("#ece6d6",-40,160,-1,q)}<g transform="translate(0 -6) scale(.84)"><path d="M-30 108 L30 108 L104 150 L96 236 L-96 236 L-104 150Z" fill="#1f2647"/>${[[132,"#efe7d6"],[148,"#d52b1e"],[170,"#efe7d6"],[188,"#d52b1e"],[212,"#efe7d6"]].map(([y,c])=>`<path d="M-104 ${y} L104 ${y}" stroke="${c}" stroke-width="${c==="#d52b1e"?10:7}" clip-path="url(#chamanto)"/>`).join("")}<clipPath id="chamanto"><path d="M-30 108 L30 108 L104 150 L96 236 L-96 236 L-104 150Z"/></clipPath><path d="M-30 108 L30 108 L104 150 L96 236 L-96 236 L-104 150Z" fill="none" stroke="#efe7d6" stroke-width="7"/><path d="M-14 106 l14 10 14 -10" stroke="#efe7d6" stroke-width="4" fill="none"/></g>
+      <g class="av-mano">${brazoC("#ece6d6",72,36,1,q)}<g class="av-pan"><path d="M72 32 L98 6 Q106 14 116 10 Q114 22 120 30 L94 50 Q88 42 80 44 Q80 36 72 32Z" fill="#fff" stroke="#c9c4d6" stroke-width="1.5"/><path d="M80 38 L104 16 M88 44 L112 22" stroke="#ece9f2" stroke-width="1.5"/></g></g>${chupalla("#e9dfc6","#17151a","#fffaf0")}`};
+  case "halloween":return {bg:"#2b1838",txt:V?"Vale brujita 🎃":"Achi brujita 🦇",
+    back:`<circle cx="76" cy="-70" r="26" fill="#fff3c4"/><circle cx="66" cy="-76" r="5" fill="#f1e2a8"/>${[[-80,-60],[-40,-90],[30,-30]].map(([x,y],i)=>`<g class="av-murci" style="animation-delay:${i*.4}s" transform="translate(${x} ${y})"><path d="M0 0 q-8 -8 -18 -4 q4 2 4 6 q-6 0 -8 4 q10 -2 22 2 q12 -4 22 -2 q-2 -4 -8 -4 q0 -4 4 -6 q-10 -4 -18 4z" fill="#140c1c"/></g>`).join("")}<path d="M-120 190 Q0 176 120 190 V220 H-120Z" fill="#1a0f22"/>`,
+    front:q=>`${camiseta(V?"#3b2a55":"#1f1a24",V?"":`<path d="M-70 150 L70 150" stroke="#f28c28" stroke-width="6"/>`)}${brazoC(V?"#3b2a55":"#1f1a24",-46,162,-1,q)}${brazoC(V?"#3b2a55":"#1f1a24",34,160,1,q)}<g transform="translate(30 168)"><ellipse rx="26" ry="21" fill="#f28c28"/><path d="M-10 -20 q10 -3 20 0 M0 -21 v-7" stroke="#2b7a3a" stroke-width="4" fill="none"/><path d="M-12 -6 l5 -6 5 6z M2 -6 l5 -6 5 6z" fill="#3b1a05"/><path class="av-llama2" d="M-12 6 q12 10 24 0 q-6 4 -12 2 q-6 2 -12 -2z" fill="#ffe27a"/></g>${bruja(V?"#7C5CFF":"#f28c28")}`};
+  case "januca":return {bg:"#e8f0ff",txt:`¡Jag Janucá Sameaj! 🕎${F.noche?` noche ${F.noche}`:""}`,
+    back:`<g transform="translate(${V?-70:70} -40)"><path d="M0 30 v30 M-16 64 h32" stroke="#c9961e" stroke-width="5" stroke-linecap="round"/>${[-4,-3,-2,-1,0,1,2,3,4].map(i=>{const x=i*10,alto=i===0?-34:-24;const enc=i===0||[4,3,2,1,-1,-2,-3,-4].indexOf(i)<(F.noche||8);return `<path d="M${x} 30 V${alto+10}" stroke="#c9961e" stroke-width="3"/><rect x="${x-2}" y="${alto}" width="4" height="10" fill="#6fa8ff"/>${enc?`<path class="av-llama" d="M${x} ${alto-9} q4 5 0 8 q-4 -3 0 -8z" fill="#ffb02e"/>`:""}`}).join("")}<path d="M-40 30 q40 22 80 0" stroke="#c9961e" stroke-width="4" fill="none"/></g>`,
+    front:q=>`${camiseta("#2f5fb3",`<path d="M-56 120 Q0 160 56 120" stroke="#fff" stroke-width="10" fill="none"/><path d="M-56 120 Q0 160 56 120" stroke="#9cc2ff" stroke-width="3" fill="none"/>`)}${brazoC("#2f5fb3",-46,162,-1,q)}${brazoC("#2f5fb3",V?36:40,V?148:150,1,q)}${V?`<g transform="translate(36 134)"><ellipse rx="16" ry="12" fill="#d99a4e"/><ellipse cy="-4" rx="14" ry="7" fill="#fff"/><circle cx="2" cy="-4" r="3.5" fill="#d6233c"/></g>`:`<g transform="translate(40 128) rotate(12)" class="av-perinola"><path d="M-12 -14 h24 v18 l-12 14 -12 -14z" fill="#6fa8ff" stroke="#2f5fb3" stroke-width="2"/><path d="M0 -14 v-8" stroke="#2f5fb3" stroke-width="4"/><text y="0" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">נ</text></g>`}`};
+  case "cumple":{const yo=q===F.quien;return {bg:"#fff0f6",txt:yo?`¡Feliz cumple, ${n}! 🎂`:`¡Es el cumple de ${F.quien}! 🎁`,
+    back:`${[[-88,-50,"#ff7a8a"],[-60,-80,"#7C5CFF"],[84,-60,"#ffd36b"]].map(([x,y,c],i)=>`<g class="av-sube2" style="animation-delay:${i*.5}s"><ellipse cx="${x}" cy="${y}" rx="15" ry="19" fill="${c}"/><path d="M${x} ${y+19} q-4 20 2 40" stroke="#999" stroke-width="1.2" fill="none"/></g>`).join("")}<g class="confeti">${[[-30,-100,"#ff7a8a"],[30,-96,"#5ad1a0"],[100,0,"#7C5CFF"],[-104,10,"#ffd36b"]].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="5" height="9" fill="${c}"/>`).join("")}</g>`,
+    front:q=>`${camiseta(V?"#F0508C":"#7C5CFF")}${brazoC(V?"#F0508C":"#7C5CFF",-30,162,-1,q)}${brazoC(V?"#F0508C":"#7C5CFF",30,162,1,q)}${yo?tarta(3):regalo(0,156,"#5ad1a0","#fff")}${gorroFiesta(yo?"#F0508C":"#5ad1a0","#fff3a8")}`}}
+  case "aniversario":return {bg:"#ffeef2",txt:"¡Feliz aniversario! 💞",
+    back:[[-90,-40,"#ff7a8a"],[86,-30,"#f0508c"],[-70,60,"#ffb3c4"],[90,70,"#ff7a8a"]].map(([x,y,c],i)=>`<g class="av-sube" style="animation-delay:${i*.6}s">${corazonP(x,y,.8,c)}</g>`).join(""),
+    front:q=>`${camiseta(V?"#fff":"#ffd1dc",corazonP(0,170,1.2,"#F0508C"))}${brazoC(V?"#fff":"#ffd1dc",-46,162,-1,q)}<g class="av-brindis">${brazoC(V?"#fff":"#ffd1dc",62,78,1,q)}${copa(62,72)}</g>${coronaFlores}`};
+  }
+  return null;
+}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.av-cueca{transform-box:fill-box;transform-origin:50% 100%;animation:av-cueca 1.1s ease-in-out infinite}@keyframes av-cueca{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+.av-pan{transform-box:fill-box;transform-origin:0% 100%;animation:av-pan .55s ease-in-out infinite alternate}@keyframes av-pan{to{transform:rotate(-16deg) scaleX(1.1)}}
+.av-mano{animation:av-mano 1.1s ease-in-out infinite}@keyframes av-mano{50%{transform:translate(-3px,4px)}}
+.av-luz{animation:av-luz 1s steps(1) infinite}@keyframes av-luz{50%{opacity:.35}}
+.av-fuego{transform-box:fill-box;transform-origin:50% 50%;animation:av-fuego 1.8s ease-out infinite}@keyframes av-fuego{0%{transform:scale(.2);opacity:0}20%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+.av-brilla{animation:av-luz 1.4s steps(1) infinite}
+.av-brindis{animation:av-brindis 1.6s ease-in-out infinite}@keyframes av-brindis{50%{transform:translate(-3px,-5px) rotate(-2deg)}}
+.av-burbuja{animation:sudor 1.2s ease-in infinite}
+.av-pompon{transform-box:fill-box;transform-origin:50% 100%;animation:av-pan .7s ease-in-out infinite alternate}
+.av-sube{animation:av-sube 3.2s ease-in-out infinite}@keyframes av-sube{0%{transform:translateY(10px);opacity:0}30%,70%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.av-sube2{animation:flota 2.6s ease-in-out infinite}
+.av-llama{transform-box:fill-box;transform-origin:50% 100%;animation:av-llama .5s ease-in-out infinite alternate}@keyframes av-llama{to{transform:scale(.8,1.15)}}
+.av-llama2{animation:av-luz 1.2s steps(1) infinite}
+.av-murci{animation:av-murci 3s ease-in-out infinite}@keyframes av-murci{50%{transform:translate(14px,-10px)}}
+.av-burb circle{animation:sudor 1.6s ease-in infinite}.av-burb circle:nth-child(2){animation-delay:.5s}.av-burb circle:nth-child(3){animation-delay:1s}
+.av-matraz{animation:av-brindis 2.4s ease-in-out infinite}.av-molec{transform-box:fill-box;transform-origin:50% 50%;animation:av-molec 8s linear infinite}@keyframes av-molec{to{transform:rotate(360deg)}}
+.av-perinola{transform-box:fill-box;transform-origin:50% 100%;animation:av-pan .4s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){[class^="av-"]{animation:none!important}}
+</style>`);
 const ACT={
  leer:{q:"Vale",txt:"Vale está leyendo 📖",bg:"#fff3e6",
    front:q=>`${brazo(q,-60,140,-34,150)}${brazo(q,60,140,34,150)}
@@ -240,11 +358,22 @@ const ACT={
    <path d="M0 -90 V-50" stroke="#2a2a2e" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M-58 -52 C-30 -70 30 -70 58 -52" stroke="#2a2a2e" stroke-width="1.6" stroke-dasharray="3 2" fill="none"/>
    <circle cx="-22" cy="84" r="4.5" fill="none" stroke="#d6b35c" stroke-width="2.5"/><circle cx="24" cy="84" r="4.5" fill="none" stroke="#d6b35c" stroke-width="2.5"/>
    <g class="lazo" stroke="#1b1b1f" stroke-width="4" fill="none" stroke-linecap="round"><path d="M-22 84 Q-6 94 2 92 Q12 94 24 84"/><path d="M2 92 q-18 -6 -14 8 q4 8 14 -8 q16 -10 18 4 q-2 10 -18 -4"/><path d="M2 92 q-6 30 -12 44 M2 92 q8 30 6 50"/></g>
-   ${brazoC("url(#jaspe)",-62,170,-1,q)}${brazoC("url(#jaspe)",62,170,1,q)}`}
+   ${brazoC("url(#jaspe)",-62,170,-1,q)}${brazoC("url(#jaspe)",62,170,1,q)}`},
+ huasa:{q:"Vale",txt:"Vale de huasa 🇨🇱 ¡a bailar cueca!",bg:"#e9f1ff",anim:"av-cueca",
+   back:banderines,
+   front:q=>huasaFront(q,Math.random()<.5)},
+ cientifica:{q:"Achi",txt:"Achi científica 🧪",bg:"#e6f6f3",
+   back:`<g><rect x="-120" y="-40" width="240" height="6" fill="#b9d6cf"/>${[[-100,"#7C5CFF",18],[-74,"#5ad1a0",24],[70,"#F0508C",20],[96,"#ffd36b",16]].map(([x,c,h])=>`<rect x="${x-6}" y="${-40-h}" width="12" height="${h}" rx="5" fill="#ffffffb0" stroke="#9fbfb8" stroke-width="1.5"/><rect x="${x-5}" y="${-40-h*.55}" width="10" height="${h*.55-1}" rx="4" fill="${c}"/>`).join("")}</g>
+   <g class="av-molec" stroke="#7aa9a0" stroke-width="2.5" fill="none"><path d="M-96 30 l14 -8 14 8 v16 l-14 8 -14 -8z"/><path d="M-68 30 l12 -10"/><circle cx="-54" cy="18" r="5" fill="#F0508C" stroke="none"/></g>
+   <g transform="translate(92 40)" stroke="#7aa9a0" stroke-width="2.5" fill="none"><path d="M0 -20 q14 10 0 20 q-14 10 0 20 M14 -20 q-14 10 0 20 q14 10 0 20"/><path d="M2 -12 h10 M2 12 h10" stroke="#7C5CFF"/></g>`,
+   front:q=>`${camiseta("#fdfdfb",`<path d="M-26 112 L-6 236 M26 112 L6 236" stroke="#dfe6e4" stroke-width="3"/><path d="M-26 112 L-8 150 L-30 150 Z M26 112 L8 150 L30 150 Z" fill="#eef2f1"/><path d="M-20 116 L0 150 L20 116" fill="#7C5CFF"/><rect x="30" y="160" width="26" height="22" rx="3" fill="#eef2f1" stroke="#dfe6e4" stroke-width="2"/><path d="M36 156 v14 M44 154 v16" stroke="#F0508C" stroke-width="3" stroke-linecap="round"/><rect x="12" y="194" width="52" height="16" rx="3" fill="#fff" stroke="#c9d6d3"/><text x="38" y="206" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e1528" font-family="sans-serif">Dra. Achi</text>`)}${cadena}
+   ${brazoC("#fdfdfb",-44,150,-1,q)}<g transform="translate(-44 150) rotate(-20)"><rect x="-4" y="-42" width="10" height="44" rx="5" fill="#ffffffc0" stroke="#9fbfb8" stroke-width="1.5"/><rect x="-3" y="-20" width="8" height="21" rx="4" fill="#5ad1a0"/></g>
+   <g class="av-matraz">${brazoC("#fdfdfb",50,128,1,q)}<g transform="translate(50 110)"><path d="M-6 -30 h12 v18 l18 30 q3 8 -6 8 h-36 q-9 0 -6 -8 l18 -30z" fill="#ffffffb8" stroke="#9fbfb8" stroke-width="2"/><path d="M-13 4 h26 l7 12 q2 6 -5 6 h-30 q-7 0 -5 -6z" fill="#7C5CFF"/><g class="av-burb" fill="#c9b8ff"><circle cx="-2" cy="-14" r="3"/><circle cx="4" cy="-26" r="2.4"/><circle cx="-1" cy="-38" r="3.4"/></g></g></g>
+   <g fill="#ffffff40" stroke="#4ab3a0" stroke-width="3.5"><rect x="-42" y="-12" width="38" height="28" rx="11"/><rect x="4" y="-12" width="38" height="28" rx="11"/></g><path d="M-4 0 h8 M-42 0 l-12 -4 M42 0 l12 -4" stroke="#4ab3a0" stroke-width="3.5" fill="none"/>`}
 };
-const DE={Vale:["leer","pesas","portera","campeona","padel","master","ordenador","entrevista","chile","pijama","sudadera","barco","capucha","capucha"],Achi:["bucear","estudiar","musica","piscina","excursion","portatil","viajar","remo","chef"]};
+const DE={Vale:["leer","pesas","portera","campeona","padel","master","ordenador","entrevista","chile","pijama","sudadera","barco","capucha","capucha","huasa"],Achi:["bucear","estudiar","musica","piscina","excursion","portatil","viajar","remo","chef","cientifica","cientifica"]};
 let actual={Vale:null,Achi:null}, gafas=false;
-function elegir(q){const l=DE[q];let n;do{n=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&n===actual[q]);actual[q]=n;if(q==="Vale")gafas=n==="sudadera"?true:(n==="barco"||n==="capucha")?false:["leer","ordenador"].includes(n)?Math.random()<.8:Math.random()<.4;return n}
+function elegir(q,auto){const F=fiestaHoy();if(F&&(actual[q]!=="fiesta"||(auto&&Math.random()<.7))){actual[q]="fiesta";if(q==="Vale")gafas=false;return "fiesta"}const l=DE[q];let n;do{n=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&n===actual[q]);actual[q]=n;if(q==="Vale")gafas=n==="sudadera"?true:(n==="barco"||n==="capucha"||n==="huasa")?false:["leer","ordenador"].includes(n)?Math.random()<.8:Math.random()<.4;return n}
 elegir("Vale");elegir("Achi");
 
 const css=`
@@ -316,7 +445,7 @@ const css=`
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 
 function escena(q){
-  const a=ACT[actual[q]], animo=((S.animo||{})[hoy()]||{})[q], exp=animo&&animo.v<=1?"triste":(animo&&animo.v===2?"normal":"feliz");
+  const F=actual[q]==="fiesta"?fiestaHoy():null, a=(F&&actFiesta(F,q))||ACT[actual[q]==="fiesta"?DE[q][0]:actual[q]], animo=((S.animo||{})[hoy()]||{})[q], exp=animo&&animo.v<=1?"triste":(animo&&animo.v===2?"normal":"feliz");
   const modelo=q==="Vale"?vale(exp,gafas,actual[q]==="capucha"):achi(exp);
   const flota=actual[q]==="bucear"?' class="flota"':"";
   return `<div class="esc" onclick="cambiarActividad('${q}')"><svg viewBox="-120 -110 240 320">
@@ -324,13 +453,13 @@ function escena(q){
     <rect x="-120" y="-110" width="240" height="330" fill="${a.bg}"/>${a.back||""}
     <g${flota}><g class="${a.anim||""}"><g class="cuerpo">${modelo}${a.front(q)}</g></g></g></svg><div class="lbl">${a.txt}</div></div>`;
 }
-window.modeloSVG=(q,exp="feliz")=>q==="Vale"?vale(exp,false):achi(exp);
+window.modeloSVG=(q,exp="feliz")=>(q==="Vale"?vale(exp,false):achi(exp))+accesorio(fiestaHoy(),q);
 window.parejaSVG=function(){return `<div class="vivo" id="pareja">${escena("Vale")}${escena("Achi")}</div>`};
 window.ponerActividad=(q,a,g)=>{actual[q]=a;if(g!==undefined)gafas=g};
 window.cambiarActividad=function(q){elegir(q);if(typeof pintar==="function")pintar()};
 /* con la app abierta, cada minuto cambian de escena (solo se repinta la pareja, sin tocar lo demás) */
 setInterval(()=>{const p=document.getElementById("pareja");if(!p||document.hidden||document.querySelector("dialog[open]"))return;
-  elegir("Vale");elegir("Achi");const t=document.createElement("div");t.innerHTML=window.parejaSVG();
+  elegir("Vale",1);elegir("Achi",1);const t=document.createElement("div");t.innerHTML=window.parejaSVG();
   p.classList.add("cambia");setTimeout(()=>{const q=document.getElementById("pareja");if(q){q.innerHTML=t.firstElementChild.innerHTML;q.classList.remove("cambia")}},380)},window.VACHI_CAMBIO_MS||60000);
 window.celebrarPareja=function(){const p=document.getElementById("pareja");if(!p)return;p.classList.remove("fiesta");void p.offsetWidth;p.classList.add("fiesta");setTimeout(()=>p.classList.remove("fiesta"),2000)};
 })();
