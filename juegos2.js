@@ -71,7 +71,7 @@ function revelarSen(r){
   abrir(`<div class="j2-revela"><div class="j2-frase p">${esc(r.frase)}</div>
     <div class="j2-dos grande"><div class="j2-av ${r.votos.Vale==="Vale"||r.votos.Achi==="Vale"?"señalada":""}">${cara("Vale",ok?"feliz":"feliz")}<b>Vale</b></div><div class="j2-av ${r.votos.Vale==="Achi"||r.votos.Achi==="Achi"?"señalada":""}">${cara("Achi","feliz")}<b>Achi</b></div></div>
     <div class="j2-manos"><div class="j2-mano izq">${r.votos.Vale==="Vale"?"👈":"👉"}<small>Vale</small></div><div class="j2-mano der">${r.votos.Achi==="Achi"?"👉":"👈"}<small>Achi</small></div></div>
-    <h3>${ok?`💞 ¡Pensáis igual! Las dos decís ${esc(r.votos.Vale)}`:"🙈 ¡No coincidís!"}</h3>${ok?`<div class="muted">+3⭐ para cada una</div>`:`<div class="muted">A debatirlo en el sofá 😂</div>`}
+    <h3>${ok?`💞 ¡Pensáis igual! Las dos decís ${esc(r.votos.Vale)}`:"🙈 ¡No coincidís!"}</h3>${ok?`<div class="muted">+3🪙 para cada una</div>`:`<div class="muted">A debatirlo en el sofá 😂</div>`}
     <button style="width:100%;margin-top:12px" onclick="cerrar();SENotra()">Siguiente pregunta</button></div>`);
   if(ok) setTimeout(()=>{ try{confeti()}catch(e){} }, 900);
 }
@@ -140,7 +140,7 @@ window.DIBlienzo = palabra => {
 window.DIBadivinar = id => { const d = vDib().find(x=>x.id===id), i = $("#dibRes"); if(!d || !i || !i.value.trim()) return; const r = norm(i.value), p = norm(d.palabra);
   if(r===p || r===p+"s" || r+"s"===p || (p.length>4 && (r.includes(p) || p.includes(r) && r.length>=p.length-1))){
     d.estado = "acertado"; d.acerto = yoA(); darPuntos(yoA(),8,"Adivinó un dibujo","juego"); darPuntos(d.de,5,"Su dibujo fue adivinado","juego"); guardar(); sonar("exito");
-    setTimeout(()=>{ try{confeti()}catch(e){} },50); abrir(`<div style="text-align:center"><div style="font-size:3rem">🎉</div><h3>¡Era ${esc(d.palabra)}!</h3><div class="muted">+8⭐ para ti y +5⭐ para ${esc(d.de)}</div><button style="width:100%;margin-top:12px" onclick="cerrar();DIBnuevo()">Ahora dibujo yo ✏️</button><button class="ghost" style="width:100%" onclick="cerrar()">Cerrar</button></div>`);
+    setTimeout(()=>{ try{confeti()}catch(e){} },50); abrir(`<div style="text-align:center"><div style="font-size:3rem">🎉</div><h3>¡Era ${esc(d.palabra)}!</h3><div class="muted">+8🪙 para ti y +5🪙 para ${esc(d.de)}</div><button style="width:100%;margin-top:12px" onclick="cerrar();DIBnuevo()">Ahora dibujo yo ✏️</button><button class="ghost" style="width:100%" onclick="cerrar()">Cerrar</button></div>`);
     av(d.de, "🎉 ¡Lo ha adivinado!", `${yoA()} adivinó tu dibujo: ${d.palabra}`, "dibujo");
   } else { d.intentos = [...(d.intentos||[]), i.value.trim()].slice(-6); guardar(); sonar("error"); toast("Nop 🙈 ¡Prueba otra vez!"); const c = document.querySelector(".j2-adiv"); c && c.classList.add("j2-tiembla"); }
 };
@@ -177,7 +177,7 @@ window.COCcambiar = () => { const r = vCoc().find(x=>x.estado==="cocinando"); if
 window.COClisto = () => { const r = vCoc().find(x=>x.estado==="cocinando"); if(!r) return; r.plato = ($("#cocPlato")||{}).value?.trim() || "Plato sorpresa"; r.estado = "probando"; guardar(); sonar("exito"); av(otraA(), "🍽️ ¡A la mesa!", `${yoA()} ha cocinado "${r.plato}". ¡Puntúalo!`, "cocina"); };
 window.COCcancelar = () => { S.cocinaRetos = vCoc().filter(x=>x.estado!=="cocinando"); guardar(); };
 window.COCpuntuar = n => { const r = vCoc().find(x=>x.estado==="probando"); if(!r) return; r.nota = n; r.estado = "valorado"; darPuntos(r.chef, n*3, `Cocina a ciegas: ${n}⭐`, "juego"); guardar(); sonar("exito");
-  if(n>=4) setTimeout(()=>{ try{confeti()}catch(e){} },50); toast(`${"⭐".repeat(n)} · +${n*3}⭐ para ${r.chef}`); av(r.chef, `${"⭐".repeat(n)} ¡Tu plato!`, `${yoA()} le ha dado ${n} estrellas a "${r.plato}"`, "cocina"); };
+  if(n>=4) setTimeout(()=>{ try{confeti()}catch(e){} },50); toast(`${"⭐".repeat(n)} · +${n*3}🪙 para ${r.chef}`); av(r.chef, `${"⭐".repeat(n)} ¡Tu plato!`, `${yoA()} le ha dado ${n} estrellas a "${r.plato}"`, "cocina"); };
 setInterval(()=>{ const t = document.getElementById("cocT"), w = document.querySelector(".j2-reloj"); if(!t||!w||!w.dataset.inicio) return; const rest = Math.max(0, MIN_COC*60 - Math.floor((Date.now()-new Date(w.dataset.inicio))/1000));
   t.textContent = rest ? `${Math.floor(rest/60)}:${String(rest%60).padStart(2,"0")}` : "¡Tiempo!"; const a = w.querySelector(".j2-arco"); a && a.setAttribute("stroke-dashoffset", (327*(1-rest/(MIN_COC*60))).toFixed(1)); }, 1000);
 
@@ -258,30 +258,84 @@ window.TRIVguardar = () => { const p = $("#tvP").value.trim(), ops = [0,1,2,3].m
   (S.triviaPropias = S.triviaPropias||[]).push({ id:uid(), pais:document.querySelector(".tv-p.on").dataset.p, p, ops, de:yoA() }); cerrar(); guardar(); toast("¡Pregunta añadida! 🧠"); };
 
 /* ======================= 5. RULETA DE BESOS Y RETOS ======================= */
-const RETOS = {
- tierna: ["Un beso en la frente 💋","Abrazo de 20 segundos sin soltar 🤗","Dile 3 cosas que te encantan de ella","Beso de esquimal 👃","Bailad lento una canción 💃","Mírala a los ojos 30 segundos sin reír",
-  "Escríbele una notita de amor en Vachi 💌","Masaje de manos de 2 minutos","Cuéntale cuándo te enamoraste","Besito en la mejilla con sonido 😚","Elige vuestra canción y cantadla juntas 🎤","Haz un plan sorpresa para este finde"],
- divertida: ["Imita a la otra cuando tiene hambre 😂","Habla con acento chileno 2 minutos 🇨🇱","Habla con acento israelí 2 minutos 🇮🇱","Baila cueca con una servilleta 💃","Haz de mascota de Vachi: pon su cara 😄",
-  "Cuenta el chiste más malo que sepas","Declárate como en una telenovela 🌹","Canta el estribillo de una canción con la boca llena de aire","Haz 10 sentadillas diciendo piropos","Recrea vuestra primera foto juntas 📸",
-  "Di 'la wea wea y el weaon weaon' muy seria","Inventa un apodo nuevo para la otra"],
- atrevida: ["Beso de película 🎬","Un beso donde ella elija 😏","Masaje de espalda de 5 minutos 💆","Un beso lento de 10 segundos","Susúrrale algo bonito al oído",
-  "Dale un beso en el cuello","Elige una canción para bailar muy pegadas","Dile qué es lo que más te gusta de su cuerpo","Desayuno en la cama mañana ☕","Una ducha juntas 🚿","Beso sorpresa en cualquier momento de hoy","Ella elige el próximo beso 💋"]
+const CATS_R = {
+ romantica: { nom:"Romántica", emo:"💞", cols:["#ff7a8a","#ff9fb4","#f0508c","#ffc2d1"], r:[
+  "Un beso en la frente y dile 'te quiero' muy bajito","Abrazo de 20 segundos sin soltar","Dile 3 cosas que te enamoran de ella","Mírala a los ojos 30 segundos sin reír","Bailad lento una canción en el salón","Cuéntale el momento exacto en que supiste que la querías",
+  "Escríbele una notita de amor en Vachi","Besito en cada dedo de la mano","Recordad juntas vuestra primera cita, con detalles","Dile cómo te imaginas vuestra casa dentro de 10 años","Elegid 'vuestra canción' de esta semana","Prepárale un té o un café con corazón",
+  "Beso de esquimal y luego uno de verdad","Dile una cosa que admiras de cómo es","Leedle en voz alta algo bonito (un poema, una nota, un mensaje viejo)","Haced una foto juntas ahora mismo para el álbum","Cena con vela, aunque sea un martes","Planea una sorpresa pequeña para mañana",
+  "Agarradas de la mano 5 minutos sin móvil","Dile 'gracias por…' y termina la frase de corazón","Escribid juntas una promesa para este año","Beso lento de 10 segundos contados","Susúrrale lo que más te gusta de despertarte a su lado","Mirad las estrellas (o la ventana) abrazadas 3 minutos"] },
+ graciosa: { nom:"Graciosa", emo:"😂", cols:["#ffd36b","#ffb84a","#ffe58a","#ff9f43"], r:[
+  "Imita a la otra cuando tiene hambre","Habla con acento chileno 2 minutos","Habla con acento israelí 2 minutos","Baila cueca con una servilleta","Haz de mascota de Vachi: pon su cara exacta","Cuenta el chiste más malo que sepas",
+  "Declárate como en una telenovela","Canta el estribillo de una canción con la boca llena de aire","Haz 10 sentadillas diciendo piropos","Recrea vuestra primera foto juntas","Inventa un apodo nuevo para la otra","Haz un desfile de modelo hasta la cocina",
+  "Narra lo que hace la otra como un documental de animales","Habla 1 minuto solo con preguntas","Imita a la otra cuando se despierta","Haz un anuncio de teletienda vendiendo la nevera","Canta 'cumpleaños feliz' como ópera","Di el abecedario eructando… o intentándolo",
+  "Pon la cara más fea que puedas y foto","Cuenta tu día como si fuera una película de acción","Baila la canción que ella elija durante 30 segundos","Haz de traductora: lo que dice ella, tú en 'cuico'","Dibuja a la otra con los ojos cerrados","Inventa un baile para cuando sacáis la basura"] },
+ tierna: { nom:"Cuidados", emo:"🤗", cols:["#5ad1a0","#8fe3c0","#3fb58a","#c4f2dd"], r:[
+  "Masaje de manos de 2 minutos","Masaje de cabeza mientras ve algo","Tápala con una manta y tráele algo rico","Peina o acaricia su pelo 3 minutos","Pregúntale '¿qué necesitas hoy?' y hazlo","Haz tú la tarea que menos le gusta hoy",
+  "Prepárale la ropa de mañana","Cucharita 5 minutos sin hablar","Pon su serie favorita y no te quejes","Masaje de pies con crema","Llénale la botella de agua y dásela con un beso","Dile algo bonito de su cuerpo que nunca le dices",
+  "Hazle la cena hoy","Siesta abrazadas de 15 minutos","Ponle crema en la espalda","Dale el mejor sitio del sofá toda la noche","Escúchala 5 minutos sin interrumpir","Déjale una nota en el espejo para mañana"] },
+ atrevida: { nom:"Atrevida", emo:"🔥", cols:["#ff5a5a","#ff7a3d","#e2483d","#ff9f80"], r:[
+  "Beso de película","Un beso donde ella elija","Masaje de espalda de 5 minutos","Dale un beso en el cuello","Bailad muy pegadas una canción lenta","Dile qué es lo que más te gusta de su cuerpo",
+  "Una ducha juntas","Beso sorpresa en cualquier momento de hoy","Susúrrale lo que le harías esta noche","Mírala y quítale una prenda (la que tú elijas)","Besos por la espalda de arriba abajo","Ella elige el próximo beso y dónde",
+  "Siéntate en sus piernas 2 minutos","Muérdele el labio con cariño","Beso con los ojos vendados","Desnúdale solo con la mirada… y luego díselo","Mensaje picante para que lo lea esta tarde","Hoy dormís sin pijama"] },
+ picante: { nom:"Muy picante", emo:"🌶️", cols:["#b0174a","#d6245f","#8a0f3a","#f0508c"], r:[
+  "Masaje con aceite donde ella diga, 10 minutos","Quítale dos prendas sin usar las manos","Ella manda durante 10 minutos: tú obedeces","Ojos vendados y adivina dónde es el beso","Hielo y besos: tú decides el recorrido","Striptease de una canción (¡con ganas!)",
+  "Cuéntale tu fantasía más secreta","Elige una postura nueva para esta noche","Prohibido tocar con las manos durante 5 minutos","Juego del 'más abajo': besos guiados por ella","Ducha larga, sin prisa y con jabón","Déjale una marca donde nadie la vea",
+  "Hazle lo que más le gusta… sin que te lo pida","Juego de roles: inventad dos personajes","Ella elige el ritmo, tú no puedes acelerar","Plan de esta noche: tú lo organizas todo"] },
+ citas: { nom:"Plan de cita", emo:"🍷", cols:["#7c5cff","#a996ff","#5f43d6","#c9bcff"], r:[
+  "Picnic en el salón con mantel en el suelo","Cocinad juntas una receta que nunca hayáis hecho","Noche de spa: mascarillas y velas","Paseo sin rumbo de 30 minutos cogidas de la mano","Cine en casa con palomitas y manta","Cena con temática chilena (empanadas o completos)",
+  "Cena con temática israelí (shakshuka o falafel)","Desayuno especial el domingo en la cama","Buscad un mirador para ver el atardecer","Noche de juegos de mesa con apuesta de besos","Karaoke en casa con 5 canciones cada una","Clase de baile por YouTube juntas",
+  "Recorrido de 3 bares/cafeterías nuevas","Noche de fotos: sesión de fotos la una a la otra","Planead juntas el próximo viaje en el mapa de Vachi","Haced una carta para la cápsula del tiempo"] },
+ confesion: { nom:"Confesión", emo:"🗝️", cols:["#4fa3ff","#7fc8ff","#2f86c9","#b3dcff"], r:[
+  "¿Qué fue lo primero que pensaste de mí?","¿Cuál es tu recuerdo favorito conmigo?","¿Qué cosa mía te hace reír aunque no quieras?","¿Qué te gustaría que hiciéramos más?","¿Cuándo te sientes más querida por mí?","¿Qué sueño no le has contado a nadie?",
+  "¿Qué es lo más loco que harías por mí?","¿Qué canción te recuerda a nosotras?","¿Qué te da miedo del futuro y cómo te ayudo?","¿Qué manía mía secretamente te encanta?","¿Qué beso nuestro no olvidas?","¿Qué te gustaría aprender juntas?",
+  "¿Qué te atrajo de mí físicamente al principio?","¿Cuál es tu mayor orgullo de nuestra relación?","¿Qué deberíamos celebrar más?","¿Qué te gustaría que te dijera más a menudo?"] },
+ retos: { nom:"Mini reto", emo:"🎯", cols:["#ff9f43","#ffd36b","#5ad1a0","#4fa3ff"], r:[
+  "Piedra, papel o tijera: quien pierda friega hoy","Quien aguante más sin reír mirándose elige la peli","Pulso chino: la ganadora pide un masaje","Adivina 3 canciones tarareadas: premio un beso por acierto","Plancha 30 segundos juntas","Equilibrio a la pata coja: quien caiga, hace el té",
+  "Trivial rápido de Chile e Israel: 3 preguntas cada una","Haced la cama en menos de 1 minuto","Dibuja la casa ideal en 60 segundos y compara","Quien encuentre antes algo rojo en casa gana un beso","Recita de memoria su número de teléfono","Di 10 cosas que le gustan a ella en 20 segundos"] }
 };
-const COL_R = ["#ff7a8a","#ffd36b","#7c5cff","#5ad1a0","#4fa3ff","#f0508c","#ff9f43","#b49cff"];
-let modoR = "tierna", giro = 0, girando = false;
-const sectores = () => RETOS[modoR].slice(0,8);
-V.ruletab = () => { const s = sectores(), N = s.length, a = 360/N;
-  return `<div class="j2-hero j2-rul"><b>Ruleta de besos y retos</b><div class="row" style="gap:6px;justify-content:center;margin:8px 0">${[["tierna","💞 Tierna"],["divertida","😂 Divertida"],["atrevida","🔥 Atrevida"]].map(([k,n])=>`<button class="chip${modoR===k?" on":""}" onclick="RULmodo('${k}')">${n}</button>`).join("")}</div>
-    <div class="j2-rueda-w"><div class="j2-flecha">▼</div><svg class="j2-rueda" id="rulSvg" viewBox="-110 -110 220 220" style="transform:rotate(${giro}deg)">${s.map((t,i)=>{ const a0=(i*a-90)*Math.PI/180, a1=((i+1)*a-90)*Math.PI/180;
-      return `<path d="M0 0 L${(100*Math.cos(a0)).toFixed(2)} ${(100*Math.sin(a0)).toFixed(2)} A100 100 0 0 1 ${(100*Math.cos(a1)).toFixed(2)} ${(100*Math.sin(a1)).toFixed(2)}Z" fill="${COL_R[i%8]}" stroke="#fff" stroke-width="2"/><text transform="rotate(${i*a+a/2-90}) translate(60 4)" text-anchor="middle" font-size="16">${["💋","🤗","💃","😚","💌","🎤","💆","🌹"][i]}</text>`; }).join("")}<circle r="16" fill="#fff" stroke="#1e1528" stroke-width="3"/><text y="6" text-anchor="middle" font-size="16">❤️</text></svg></div>
-    <button style="margin-top:12px" onclick="RULgirar()">🎡 ¡Girar!</button></div>`; };
-window.RULmodo = m => { modoR = m; RETOS[m] = mezcla(RETOS[m]); pintar(); };
+const ORDEN_R = ["romantica","graciosa","tierna","atrevida","picante","citas","confesion","retos","mezcla"];
+let modoR = "romantica", giro = 0, girando = false, ruedaR = null;
+const listaR = m => { const prop = (S.retosPropios||[]).filter(x=>m==="mezcla"||x.cat===m).map(x=>({ t:x.txt, cat:x.cat, propio:1 }));
+  const base = m==="mezcla" ? Object.entries(CATS_R).flatMap(([k,c])=>c.r.map(t=>({ t, cat:k }))) : CATS_R[m].r.map(t=>({ t, cat:m }));
+  return base.concat(prop); };
+const sectores = () => { if(!ruedaR || ruedaR.m!==modoR){ const l = mezcla(listaR(modoR)); let s = l.slice(0,8);
+    if(modoR==="mezcla"){ const vistos = new Set(), out = []; for(const x of l){ if(!vistos.has(x.cat)){ vistos.add(x.cat); out.push(x); } if(out.length===8) break; } s = out; }
+    ruedaR = { m:modoR, s }; } return ruedaR.s; };
+const catR = k => CATS_R[k] || { nom:"Mezcla", emo:"🎲", cols:["#ff7a8a","#ffd36b","#7c5cff","#5ad1a0"] };
+V.ruletab = () => { const s = sectores(), N = s.length, a = 360/N, cm = catR(modoR);
+  return `<div class="j2-hero j2-rul" style="--rc:${cm.cols[0]}"><b>Ruleta de besos y retos</b>
+    <div class="rr-cats">${ORDEN_R.map(k=>{ const c = catR(k); return `<button class="rr-cat${modoR===k?" on":""}" style="--c:${c.cols[0]}" onclick="RULmodo('${k}')"><i>${c.emo}</i><span>${c.nom}</span><small>${listaR(k).length}</small></button>`; }).join("")}</div>
+    <div class="j2-rueda-w"><div class="j2-flecha">▼</div><svg class="j2-rueda" id="rulSvg" viewBox="-110 -110 220 220" style="transform:rotate(${giro}deg)">${s.map((x,i)=>{ const a0=(i*a-90)*Math.PI/180, a1=((i+1)*a-90)*Math.PI/180, c = catR(x.cat);
+      return `<path d="M0 0 L${(100*Math.cos(a0)).toFixed(2)} ${(100*Math.sin(a0)).toFixed(2)} A100 100 0 0 1 ${(100*Math.cos(a1)).toFixed(2)} ${(100*Math.sin(a1)).toFixed(2)}Z" fill="${modoR==="mezcla"?c.cols[0]:c.cols[i%4]}" stroke="#fff" stroke-width="2"/><text transform="rotate(${i*a+a/2-90}) translate(64 6)" text-anchor="middle" font-size="19">${c.emo}</text>`; }).join("")}
+      <circle r="100" fill="none" stroke="#fff" stroke-width="5"/>${Array.from({length:N},(_,i)=>{ const an=(i*a-90)*Math.PI/180; return `<circle cx="${(100*Math.cos(an)).toFixed(1)}" cy="${(100*Math.sin(an)).toFixed(1)}" r="3.2" fill="#ffd36b"/>`; }).join("")}
+      <circle r="18" fill="#fff" stroke="#1e1528" stroke-width="3"/><text y="7" text-anchor="middle" font-size="18">${cm.emo}</text></svg></div>
+    <p class="rr-sub">${modoR==="mezcla"?"Un poco de todo: cada color es una categoría":`${cm.emo} ${cm.nom}: ${listaR(modoR).length} opciones, salen 8 distintas cada vez`}</p>
+    <div class="row" style="gap:8px;justify-content:center"><button onclick="RULgirar()">🎡 ¡Girar!</button><button class="ghost" onclick="RULotras()">🔀 Otras 8</button><button class="ghost" onclick="RULnuevo()">＋ El vuestro</button></div></div>`; };
+window.RULmodo = m => { if(girando) return; modoR = m; ruedaR = null; pintar(); };
+window.RULotras = () => { if(girando) return; ruedaR = null; pintar(); };
+window.RULnuevo = () => abrir(`<h2>Añadir a la ruleta</h2><p class="muted">Lo veréis las dos. Elige en qué categoría va.</p>
+  <div class="rr-cats" id="rrNC">${ORDEN_R.filter(k=>k!=="mezcla").map((k,i)=>{ const c = catR(k); return `<button class="rr-cat${i===0?" on":""}" data-k="${k}" style="--c:${c.cols[0]}" onclick="this.parentNode.querySelectorAll('.rr-cat').forEach(b=>b.classList.toggle('on',b===this))"><i>${c.emo}</i><span>${c.nom}</span></button>`; }).join("")}</div>
+  <textarea id="rrTxt" rows="2" maxlength="120" placeholder="Ej.: Beso con sabor a chocolate 🍫" style="width:100%;margin-top:10px"></textarea>
+  <div class="row" style="gap:8px;margin-top:10px"><button class="ghost grow" onclick="cerrar()">Cancelar</button><button class="grow" onclick="RULguardar()">Añadir</button></div>`);
+window.RULguardar = () => { const t = (document.getElementById("rrTxt").value||"").trim(); if(!t) return; const k = document.querySelector("#rrNC .on").dataset.k;
+  (S.retosPropios = S.retosPropios||[]).push({ id:uid(), cat:k, txt:t, de:yo }); cerrar(); guardar(); ruedaR = null; modoR = k; pintar(); toast(`${catR(k).emo} ¡Añadido a ${catR(k).nom}!`); };
 window.RULgirar = () => { if(girando) return; const s = sectores(), N = s.length, k = Math.floor(Math.random()*N), a = 360/N;
   const objetivo = 360 - (k*a + a/2); giro = giro - (giro%360) + 360*5 + objetivo; girando = true; sonar("ruleta");
   const sv = document.getElementById("rulSvg"); if(sv){ sv.style.transition = "transform 4.2s cubic-bezier(.17,.67,.12,1)"; sv.style.transform = `rotate(${giro}deg)`; }
   try{ navigator.vibrate && navigator.vibrate([10,60,10,60,10]); }catch(e){}
-  setTimeout(()=>{ girando = false; sonar("exito"); abrir(`<div class="j2-carta-reto"><div class="j2-carta"><small>${modoR==="tierna"?"💞 Tierna":modoR==="divertida"?"😂 Divertida":"🔥 Atrevida"}</small><b>${esc(s[k])}</b></div>
-    <div class="row" style="gap:8px;margin-top:14px"><button class="ghost grow" onclick="cerrar()">Pasar</button><button class="grow" onclick="cerrar();darPuntos(yo,2,'Cumplió un reto de la ruleta','juego');guardar();toast('💋 +2⭐')">¡Hecho! 💋</button></div></div>`); }, 4300); };
+  const x = s[k], c = catR(x.cat);
+  setTimeout(()=>{ girando = false; sonar("exito"); abrir(`<div class="j2-carta-reto"><div class="j2-carta rr-carta" style="--c:${c.cols[0]};--c2:${c.cols[2]}"><span class="rr-emo">${c.emo}</span><small>${c.nom}${x.propio?" · vuestro":""}</small><b>${esc(x.t)}</b></div>
+    <div class="row" style="gap:8px;margin-top:14px"><button class="ghost grow" onclick="cerrar();ruedaR=null;pintar()">Pasar</button><button class="grow" onclick="cerrar();darPuntos(yo,2,'Cumplió un reto de la ruleta','juego');guardar();toast('${c.emo} +2🪙');ruedaR=null;pintar()">¡Hecho! ${c.emo}</button></div></div>`); }, 4300); };
+document.head.insertAdjacentHTML("beforeend", `<style>
+.rr-cats{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 10px;margin:4px -4px 0;scrollbar-width:none;flex-wrap:wrap;justify-content:center}
+.rr-cat{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:68px;padding:7px 6px 5px;border-radius:16px;border:2px solid transparent;background:#fff;color:#1E1528;box-shadow:0 2px 8px rgba(30,21,40,.08);font-size:11px}
+.rr-cat i{font-style:normal;font-size:22px}.rr-cat span{font-weight:700}.rr-cat small{font-size:10px;opacity:.6}
+.rr-cat.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#fff);transform:translateY(-2px);box-shadow:0 6px 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.rr-sub{font-size:12px;opacity:.7;margin:8px 0}
+.rr-carta{background:linear-gradient(160deg,var(--c),var(--c2))!important;color:#fff!important;position:relative}
+.rr-carta small{color:#fff!important;opacity:.9}.rr-carta b{color:#fff!important}
+.rr-emo{display:block;font-size:44px;animation:pl-late 1.2s ease-in-out infinite}
+</style>`);
 
 /* ======================= Conexión con la app ======================= */
 document.addEventListener("DOMContentLoaded", ()=>{
@@ -290,7 +344,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     <button class="tile j2-tile" style="--t:#e8e0ff" onclick="ir('dibujo')"><span>🎨</span><b>Dibuja y adivina</b><small>${(S.dibujos||[]).some(d=>d.estado==="adivinar"&&d.de!==yoA())?"¡Tienes un dibujo esperando!":"Le llega a la otra"}</small></button>
     <button class="tile j2-tile" style="--t:#fff1c9" onclick="ir('cocinaciegas')"><span>👩‍🍳</span><b>Cocina a ciegas</b><small>3 ingredientes sorpresa</small></button>
     <button class="tile j2-tile" style="--t:#dff0ff" onclick="ir('trivia')"><span>🇨🇱🇮🇱</span><b>Trivia de Chile e Israel</b><small>¿Quién sabe más?</small></button>
-    <button class="tile j2-tile" style="--t:#ffe3dc" onclick="ir('ruletab')"><span>🎡</span><b>Ruleta de besos y retos</b><small>Tierna, divertida o atrevida</small></button>
+    <button class="tile j2-tile" style="--t:#ffe3dc" onclick="ir('ruletab')"><span>🎡</span><b>Ruleta de besos y retos</b><small>9 categorías: romántica, graciosa, picante…</small></button>
     <button class="tile j2-tile" style="--t:#f3e6cf" onclick="ir('capsula')"><span>⏳</span><b>Cápsula del tiempo</b><small>Cartas para el futuro</small></button>
   </div></div><h2 class="j2-tit">Clásicos</h2><div class="grid2">`).replace(`<button class="tile" onclick="nuevaRonda('probable')"><span>🤔</span><b>¿Quién es más probable?</b><small>Votan sin ver y comparan</small></button>`, "");
   new MutationObserver(()=>{ if(vista==="dibujo") montarDib(); if(vista==="senala") revisarSen(); }).observe(document.body, {childList:true, subtree:true});
