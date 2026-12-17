@@ -242,7 +242,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     return migPendiente() ? `<div class="card mg-aviso" onclick="MIGver()"><span>⭐→💗🪙</span><div><b>Ordenar los puntos viejos</b><small>Los juegos y el amor ya no dan ⭐ de metas. Toca para ver cómo quedaría.</small></div><i>›</i></div>` + h : h; };
   setTimeout(()=>{ try{
     if(new URLSearchParams(location.search).has("migrar")){ MIGver(); return; }
-    if(document.querySelector("#dlg[open], #pl, #tt")) return;
+    if(document.querySelector("#dlg[open], .pl, #tt")) return;
     if(S.migracionRec){ if(!localStorage.getItem("vachi-mig-visto")) MIGresumen(); return; }
     if(migPendiente() && localStorage.getItem("vachi-mig-luego")!==hoy()) MIGver();
   }catch(e){} }, 6000);
