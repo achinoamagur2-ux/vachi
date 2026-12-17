@@ -110,9 +110,10 @@ window.HUguardar = (id, sacar) => {
   guardar();
   const despues = total(h)/h.objetivo;
   if(!sacar){ const mo = $("#huMoneda"); if(mo){ mo.classList.remove("cae"); void mo.offsetWidth; mo.classList.add("cae"); } }
+  if(!sacar) cerdito(m, total(h)-m, total(h), h, q);
   const hito = [1,.75,.5,.25].find(x=>antes<x&&despues>=x);
-  if(hito===1){ setTimeout(()=>{ toast(`🎉 ¡Objetivo conseguido!<br><small>${esc(h.nombre)} — lo habéis logrado juntas</small>`,4000); typeof confeti==="function"&&confeti(); setTimeout(()=>typeof confeti==="function"&&confeti(),600); },700); }
-  else if(hito) setTimeout(()=>{ toast(`✨ ¡Ya vais por el ${hito*100}%!`); typeof confeti==="function"&&confeti(); },700);
+  if(hito===1){ setTimeout(()=>{ toast(`🎉 ¡Objetivo conseguido!<br><small>${esc(h.nombre)} — lo habéis logrado juntas</small>`,4000); typeof confeti==="function"&&confeti(); setTimeout(()=>typeof confeti==="function"&&confeti(),600); },sacar?700:3900); }
+  else if(hito) setTimeout(()=>{ toast(`✨ ¡Ya vais por el ${hito*100}%!`); typeof confeti==="function"&&confeti(); },sacar?700:3900);
   else toast(sacar ? `💸 ${eur(m)} fuera` : `🪙 +${eur(m)} a ${esc(h.nombre)}`);
 };
 
@@ -122,7 +123,116 @@ document.addEventListener("DOMContentLoaded", ()=>{
   try{ if(vista==="hucha") pintar(); }catch(e){}
 });
 
+
+/* ===== Animación al meter dinero: cerdito-hucha con el dinero dentro ===== */
+function cerdito(m, antesT, despuesT, h, q){
+  document.getElementById("huCer")?.remove();
+  const obj = h.objetivo>0 ? h.objetivo : Math.max(despuesT,1);
+  const p0 = Math.min(1, Math.max(0, antesT/obj)), p1 = Math.min(1, Math.max(0, despuesT/obj));
+  // montón de monedas dentro de la barriga (se ve por la ventanita)
+  let pila = ""; for(let f=0; f<9; f++){ const y = 204 - f*10; for(let c=0; c<7; c++){ const x = 86 + c*18 + (f%2)*9; pila += `<ellipse cx="${x}" cy="${y}" rx="10" ry="5" fill="${(f+c)%3?"#ffcf4a":"#ffdd73"}" stroke="#d9971c" stroke-width="1.4"/>`; } }
+  const billetes = Math.min(4, Math.floor(m/20)), monedas = Math.min(10, 3 + Math.ceil(Math.min(m,40)/6));
+  const ALTO = 92, ty = p => (1-p)*ALTO;
+  const el = document.createElement("div"); el.id = "huCer"; el.className = "hc"; el.onclick = ()=>fuera();
+  el.innerHTML = `<div class="hc-caja">
+    <div class="hc-escena" id="hcEsc">
+      <svg class="hc-cerdo" id="hcCerdo" viewBox="0 0 300 260" width="300" height="260">
+        <defs><linearGradient id="hcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9dc"/><stop offset="1" stop-color="#ff8db3"/></linearGradient>
+          <clipPath id="hcVen"><ellipse cx="140" cy="168" rx="62" ry="40"/></clipPath>
+          <radialGradient id="hcBr" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+        <ellipse cx="150" cy="246" rx="100" ry="10" fill="rgba(30,21,40,.18)"/>
+        <path d="M44 140c-20-6-24-26-10-30 12-3 14 14 2 16-9 1-10-8-4-9" fill="none" stroke="#ff8db3" stroke-width="7" stroke-linecap="round"/>
+        <g fill="#ff8db3"><rect x="78" y="196" width="30" height="44" rx="12"/><rect x="118" y="204" width="30" height="38" rx="12"/><rect x="168" y="204" width="30" height="38" rx="12"/><rect x="204" y="196" width="30" height="44" rx="12"/></g>
+        <ellipse cx="150" cy="148" rx="112" ry="82" fill="url(#hcG)"/>
+        <path d="M196 74l14-34 24 30z" fill="#ff8db3"/><path d="M204 70l8-20 13 17z" fill="#ffc9dc"/>
+        <path d="M150 70l4-30 24 22z" fill="#ff9fc0"/>
+        <ellipse cx="258" cy="150" rx="26" ry="22" fill="#ff7aa6"/><ellipse cx="250" cy="150" rx="4" ry="7" fill="#b8406c"/><ellipse cx="266" cy="150" rx="4" ry="7" fill="#b8406c"/>
+        <g class="hc-ojo"><ellipse cx="218" cy="118" rx="7" ry="9" fill="#1e1528"/><circle cx="220" cy="114" r="2.6" fill="#fff"/></g>
+        <ellipse cx="226" cy="146" rx="12" ry="7" fill="#ff6b98" opacity=".45"/>
+        <path d="M222 176q12 10 24 0" fill="none" stroke="#b8406c" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="118" y="66" width="56" height="11" rx="5.5" fill="#7a2a4c"/>
+        <ellipse cx="140" cy="168" rx="62" ry="40" fill="#fff6fa"/>
+        <g clip-path="url(#hcVen)"><g id="hcPila" style="transform:translateY(${ty(p0)}px)">${pila}</g></g>
+        <ellipse cx="140" cy="168" rx="62" ry="40" fill="url(#hcBr)" stroke="#fff" stroke-width="5"/>
+        <path d="M70 112q30-40 90-44" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="hc-mas">+${eur(m)}</div>
+    <div class="hc-txt">${esc(q)} ha metido dinero en <b>${esc(h.emoji||"🐷")} ${esc(h.nombre)}</b></div>
+    <div class="hc-tot"><b id="hcTot">${eur(antesT)}</b>${h.objetivo>0?` <span>de ${eur(h.objetivo)}</span>`:""}</div>
+    ${h.objetivo>0?`<div class="hc-barra"><i id="hcBar" style="width:${p0*100}%"></i></div>`:""}
+    <small class="hc-cerrar">toca para cerrar</small></div>`;
+  document.body.appendChild(el);
+  const esc_ = el.querySelector("#hcEsc"), cerdo = el.querySelector("#hcCerdo");
+  const SLOT_X = 146, SLOT_Y = 70;
+  let llegadas = 0, total_ = monedas + billetes;
+  const aterriza = ()=>{
+    cerdo.classList.remove("hc-bota"); void cerdo.getBoundingClientRect(); cerdo.classList.add("hc-bota");
+    for(let i=0;i<5;i++){ const b = document.createElement("i"); b.className = "hc-brillo"; b.textContent = ["✨","⭐","✨","💛","✨"][i]; b.style.left = (SLOT_X-8)+"px"; b.style.top = (SLOT_Y-14)+"px"; esc_.appendChild(b);
+      const a = Math.random()*Math.PI - Math.PI, d = 30+Math.random()*40; b.animate([{transform:"translate(0,0) scale(.4)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(1)`,opacity:0}],{duration:600,easing:"ease-out"}).onfinish = ()=>b.remove(); }
+    llegadas++;
+    const k = llegadas/total_, p = p0 + (p1-p0)*k;
+    const pl = el.querySelector("#hcPila"); if(pl) pl.style.transform = `translateY(${ty(p)}px)`;
+  };
+  // billetes primero (flotan), luego las monedas (giran)
+  for(let i=0;i<billetes;i++){
+    const b = document.createElement("div"); b.className = "hc-billete"; b.innerHTML = "<span>€</span>"; b.style.left = (SLOT_X-36)+"px"; b.style.top = (SLOT_Y-17)+"px"; esc_.appendChild(b);
+    const lado = i%2 ? 1 : -1;
+    b.animate([
+      {transform:`translate(${lado*60}px,-230px) rotate(${lado*20}deg)`, opacity:0},
+      {transform:`translate(${-lado*30}px,-150px) rotate(${-lado*14}deg)`, opacity:1, offset:.35},
+      {transform:`translate(${lado*16}px,-70px) rotate(${lado*8}deg)`, opacity:1, offset:.7},
+      {transform:"translate(0,-14px) rotate(0deg) scaleY(1)", opacity:1, offset:.88},
+      {transform:"translate(0,6px) rotate(0deg) scaleY(.1)", opacity:0}
+    ], {duration:1100, delay:250+i*260, easing:"ease-in-out", fill:"both"}).onfinish = ()=>{ b.remove(); aterriza(); };
+  }
+  const base = 250 + billetes*260;
+  for(let i=0;i<monedas;i++){
+    const c = document.createElement("div"); c.className = "hc-moneda"; c.textContent = "€"; c.style.left = (SLOT_X-17)+"px"; c.style.top = (SLOT_Y-17)+"px"; esc_.appendChild(c);
+    const dx = (Math.random()-.5)*120;
+    c.animate([
+      {transform:`translate(${dx}px,-250px) rotateY(0deg)`, opacity:0},
+      {transform:`translate(${dx*.5}px,-160px) rotateY(360deg)`, opacity:1, offset:.3},
+      {transform:"translate(0,-12px) rotateY(900deg)", opacity:1, offset:.85},
+      {transform:"translate(0,10px) rotateY(990deg) scale(.7,.15)", opacity:0}
+    ], {duration:820, delay:base+i*150, easing:"cubic-bezier(.45,0,.75,.6)", fill:"both"}).onfinish = ()=>{ c.remove(); aterriza(); if(i%3===0) try{ VSonido("monedas"); }catch(e){} };
+  }
+  // contador y barra
+  const durT = base + monedas*150 + 700, t0 = performance.now() + 500;
+  const cuenta = now=>{ if(!document.getElementById("huCer")) return; const k = Math.min(1, Math.max(0,(now-t0)/durT)), e = 1-Math.pow(1-k,3);
+    const v = antesT + (despuesT-antesT)*e; const tt = el.querySelector("#hcTot"); if(tt) tt.textContent = eur(v);
+    const br = el.querySelector("#hcBar"); if(br) br.style.width = ((p0+(p1-p0)*e)*100)+"%"; if(k<1) requestAnimationFrame(cuenta); else el.querySelector(".hc-tot")?.classList.add("hc-ok"); };
+  requestAnimationFrame(cuenta);
+  try{ VSonido("monedas"); }catch(e){}
+  let cerrado = false;
+  function fuera(){ if(cerrado) return; cerrado = true; el.classList.add("hc-fuera"); setTimeout(()=>el.remove(), 380); }
+  setTimeout(fuera, Math.max(3600, base + monedas*150 + 2000));
+}
+window.HUcerdito = cerdito;
+
 const st = document.createElement("style"); st.textContent = `
+.hc{position:fixed;inset:0;z-index:8500;display:grid;place-items:center;background:rgba(30,21,40,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(5px);animation:hc-in .3s ease}
+.hc.hc-fuera{animation:hc-out .38s ease forwards}
+@keyframes hc-in{from{opacity:0}}@keyframes hc-out{to{opacity:0;transform:scale(1.04)}}
+.hc-caja{text-align:center;color:#fff;width:min(340px,92vw)}
+.hc-escena{position:relative;width:300px;height:262px;margin:0 auto;animation:hc-pop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hc-pop{from{transform:scale(.4) translateY(40px);opacity:0}}
+.hc-cerdo{display:block;transform-origin:50% 92%;filter:drop-shadow(0 12px 24px rgba(240,80,140,.35))}
+.hc-cerdo.hc-bota{animation:hc-bota .32s ease}
+@keyframes hc-bota{30%{transform:scale(1.06,.93)}60%{transform:scale(.97,1.04)}}
+.hc-ojo{animation:hc-parpa 3s infinite;transform-origin:218px 118px}@keyframes hc-parpa{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+#hcPila{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.hc-moneda{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffcf4a 45%,#e8a41f);border:3px solid #d9971c;color:#a86a0c;font:700 17px Fredoka,system-ui;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);pointer-events:none;z-index:2}
+.hc-billete{position:absolute;width:72px;height:34px;border-radius:6px;background:linear-gradient(135deg,#9be3b8,#4fbf86);border:2px solid #2f9a63;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35);display:grid;place-items:center;pointer-events:none;z-index:2}
+.hc-billete span{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.55);color:#2f7a50;font:700 14px Fredoka;display:grid;place-items:center}
+.hc-brillo{position:absolute;font-style:normal;font-size:16px;pointer-events:none;z-index:3}
+.hc-mas{font:700 44px Fredoka,system-ui;line-height:1;margin-top:6px;background:linear-gradient(180deg,#fff6c8,#ffd36b 55%,#ffb84a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #F0508C);animation:hc-num .6s .2s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes hc-num{from{transform:scale(.3);opacity:0}}
+.hc-txt{margin-top:8px;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.hc-tot{margin-top:6px;font-size:14px;opacity:.95}.hc-tot b{font:700 26px Fredoka,system-ui;display:inline-block}.hc-tot.hc-ok b{animation:hc-num .4s ease}
+.hc-barra{height:12px;border-radius:99px;background:rgba(255,255,255,.25);margin:8px 20px 0;overflow:hidden}.hc-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffcf4a,#ff9f43,#f0508c)}
+.hc-cerrar{display:block;margin-top:12px;opacity:.6;font-size:12px}
+
 .hu-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}.hu-tabs button{flex:0 0 auto;white-space:nowrap;background:#fff;color:var(--ink);box-shadow:none;border:1.5px solid #ece4f2;border-radius:999px;padding:6px 12px;font-size:.82rem}.hu-tabs button.on{background:#1e1528;color:#fff;border-color:#1e1528}
 .hu-main{text-align:center}
 .hu-escena{position:relative;width:220px;margin:6px auto 0}
