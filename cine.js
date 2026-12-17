@@ -167,7 +167,7 @@ window.CNencender = async (soloYo) => {
   const mods = PERS.map(q=>modoDe(q));
   if(!mods.some(Boolean)){ toast("Primero pon tu modo de hoy 🍿"); return; }
   const n0 = C().noche, mismaNoche = n0 && n0.fecha===hoyF(), ronda = mismaNoche ? (n0.ronda||1) : 0;
-  if(mismaNoche && ronda>=3 && !soloYo){ toast("Ya habéis usado los 2 comodines de hoy. ¡A verla! 🍿"); return; }
+  if(mismaNoche && ronda>=MAXR && !soloYo){ toast(`Ya habéis usado los ${MAXR-1} comodines de hoy. ¡A verla! 🍿`); return; }
   eligiendo = true; const btn = document.getElementById("cnEncender"); if(btn) btn.disabled = true;
   try{
     const lista = puntuar(mods), cands = lista.slice(0, 14);
@@ -184,15 +184,16 @@ window.CNencender = async (soloYo) => {
     try{ avisarA(otraQ(y), "📺 ¡La tele ha elegido!", `Esta noche: ${el.c.emo} ${el.c.tit}. Para no pelear por esto 🍿`, "./?v=cine", "cine-noche"); }catch(e){}
   } finally { eligiendo = false; const b2 = document.getElementById("cnEncender"); if(b2) b2.disabled = false; }
 };
-window.CNotra = () => { const n = C().noche; if(!n || n.fecha!==hoyF()) return CNencender(); if((n.ronda||1)>=3){ toast("Sin comodines: ¡esta es la buena! 🍿"); return; } cerrarTele(); CNencender(); };
+window.CNotra = () => { const n = C().noche; if(!n || n.fecha!==hoyF()) return CNencender(); if((n.ronda||1)>=MAXR){ toast("Sin comodines: ¡esta es la buena! 🍿"); return; } cerrarTele(); CNencender(); };
 window.CNyaVista = () => { const n = C().noche; if(!n) return; const c = C(); c.vistas = [...(c.vistas||[]), { id:n.k, tit:n.tit, f:hoyF(), por:"ya", de:yoQ() }]; guardar(); toast("Apuntada como ya vista 👀 Busco otra…"); cerrarTele();
-  if((n.ronda||1)<3) setTimeout(()=>CNencender(), 300); else pintar(); };
+  if((n.ronda||1)<MAXR) setTimeout(()=>CNencender(), 300); else pintar(); };
 window.CNlaVemos = () => { const n = C().noche; if(!n) return; const c = C(); if((c.vistas||[]).some(v=>v.id===n.k && v.f===hoyF())){ cerrarTele(); return; }
   c.vistas = [...(c.vistas||[]), { id:n.k, tit:n.tit, f:hoyF(), por:n.por, de:yoQ() }]; guardar();
   try{ darPuntos(yoQ()||"Achi", 2, "Noche de cine 🍿", "cita"); }catch(e){}
   try{ confeti(); }catch(e){} sonar("exito"); cerrarTele(); pintar(); };
 
 
+const MAXR = 6;   // 1 elección + 5 comodines al día (Achi pidió más que 2)
 /* ---------- carteles reales (Achi, 17 dic): portada de la página de Wikipedia de cada peli/serie.
    Gratis y sin clave; se cachean 30 días en el móvil. Si no hay internet o no aparece, sale el cartel dibujado. ---------- */
 const PK = "vachi-carteles";
@@ -269,7 +270,7 @@ function tele(n){
 }
 function final(n, c){
   const pie = document.getElementById("cnPie"); if(!pie) return;
-  const quedan = Math.max(0, 3-(n.ronda||1));
+  const quedan = Math.max(0, MAXR-(n.ronda||1));
   pie.innerHTML = `<div class="cn-lema">🍿 Para no pelear por esto</div>
     <div class="cn-res"><b>${esc(c.tit)}</b><p>${esc(n.porque||"")}</p><small>${n.por==="ia"?"✨ Elegida con IA según vuestros modos":n.por==="match"?"💘 ¡Las dos dijisteis que sí!":"🎲 Elegida por la tele según vuestros modos"} · ${esc(n.de||"")} encendió la tele</small></div>
     <div class="cn-donde">${C().plataformas.map(p=>`<a href="${dondeURL(p, c.tit)}" target="_blank" rel="noopener">${esc(p)}</a>`).join("")}<a href="https://www.google.com/search?q=${encodeURIComponent("dónde ver "+c.tit)}" target="_blank" rel="noopener">🔎 ¿Dónde está?</a></div>
@@ -360,7 +361,7 @@ V.cine = () => {
   const pant = n ? cartel(porK(n.k) || { tit:n.tit, tipo:"p", anio:"", dur:"", tags:new Set(), emo:"🎬" }, true) : `<div class="cn-espera"><span>🍿</span><b>Esta noche…</b><small>${yoL&&ellaL?"¡Las dos listas!":"Poned vuestro modo"}</small></div>`;
   const vistas = (c.vistas||[]).slice().reverse();
   return `<div class="cn-hero">${teleHTML(pant, n?"on":"")}<div class="cn-hero-t"><small>Para no pelear por esto</small><b>${n?esc(n.tit):"¿Qué vemos hoy?"}</b>
-      ${n?`<p>${esc(n.porque||"")}</p><div class="row"><button class="small" onclick="CNverNoche()">📺 Ver la tele</button><button class="small ghost" onclick="CNotra()" ${(n.ronda||1)>=3?"disabled":""}>🔁 Otra</button></div>`:`<p>Cada una pone su modo y la tele elige una peli o serie para las dos.</p>`}</div></div>
+      ${n?`<p>${esc(n.porque||"")}</p><div class="row"><button class="small" onclick="CNverNoche()">📺 Ver la tele</button><button class="small ghost" onclick="CNotra()" ${(n.ronda||1)>=MAXR?"disabled":""}>🔁 Otra</button></div>`:`<p>Cada una pone su modo y la tele elige una peli o serie para las dos.</p>`}</div></div>
     <div class="card"><div class="cn-dos">${estadoDe(y)}${estadoDe(o)}</div>
       <button id="cnEncender" class="cn-encender${yoL&&ellaL?" listo":""}" onclick="CNencender()" ${yoL?"":"disabled"}>${yoL&&ellaL?"📺 ¡Las dos listas! Encender la tele":yoL?`📺 Encender solo con mi modo`:"📺 Encender la tele"}</button>
       ${yoL&&!ellaL?`<button class="ghost cn-avisa" onclick="avisarA('${o}','🍿 Noche de cine','${y} te espera para elegir peli. Pon tu modo 💞','./?v=cine','cine-modo');toast('🔔 Aviso enviado a ${o}')">🔔 Avisar a ${o}</button>`:""}</div>
@@ -373,11 +374,20 @@ V.cine = () => {
     <div class="card"><h2>Lo que hemos visto</h2>${vistas.length?vistas.slice(0,12).map(v=>{ const cc = porK(v.id); const u = cc && posterDe(cc); return `<div class="item">${u?`<img class="cn-mini" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span style=&quot;font-size:1.4rem&quot;>${cc.emo}</span>'">`:`<span style="font-size:1.4rem">${cc?.emo||"🎬"}</span>`}<span class="grow"><b>${esc(v.tit)}</b><small class="muted" style="display:block">${esc(v.f)} · ${v.por==="match"?"💘 coincidencia":v.por==="ia"?"✨ la eligió la IA":v.por==="ya"?"👀 ya la habíamos visto":"🎲 la tele"}</small></span></div>`; }).join(""):`<div class="empty">Aún nada. ¡Esta noche se estrena la tele! 🍿</div>`}</div>`;
 };
 
+function avisoTele(n){
+  const b = document.createElement("button"); b.id = "cnAviso"; b.className = "cn-aviso";
+  b.innerHTML = `📺 <span><b>${esc(n.de==="Las dos"?"¡Coincidencia!":n.de+" encendió la tele")}</b><small>Toca para ver qué peli sale</small></span><i>✕</i>`;
+  const quitar = () => { b.classList.add("fuera"); setTimeout(()=>b.remove(), 300); };
+  b.onclick = e => { localStorage.setItem("vachi-cine-visto", n.id); quitar(); if(!e.target.closest("i")){ try{ cerrar(); }catch(er){} tele(n); } };
+  document.body.appendChild(b); setTimeout(()=>{ if(b.isConnected){ localStorage.setItem("vachi-cine-visto", n.id); quitar(); } }, 15000);
+}
 /* ---------- vigilar lo que hace la otra (en los dos móviles a la vez) ---------- */
 setInterval(()=>{ try{
   if(typeof S==="undefined" || !S || !S.cine) return;
   const n = S.cine.noche;
-  if(n && n.fecha===hoyF() && localStorage.getItem("vachi-cine-visto")!==n.id && !document.getElementById("cnOv") && !document.querySelector(".pl, #tt")){ try{ cerrar(); }catch(e){} tele(n); }
+  if(n && n.fecha===hoyF() && n.de!==yoQ() && Date.now()-Date.parse(n.en||0)<120000 && localStorage.getItem("vachi-cine-visto")!==n.id && !document.getElementById("cnOv") && !document.getElementById("cnAviso") && !document.querySelector(".pl, #tt")){
+    // Solo salta sola si estás en Noche de cine; si estás en otra cosa, un aviso pequeño que tú decides abrir
+    if(typeof vista!=="undefined" && vista==="cine" && !document.querySelector("dialog[open]")) tele(n); else avisoTele(n); }
   if(document.getElementById("cnMt")){ if(!revisarMatch()) { const k = siguiente(yoQ()); const pila = document.getElementById("cnMtPila"); if(!k && pila) pintarMatch(); } }
   else if(matchHoy()) revisarMatch();
   if(document.querySelector(".cn-cartel[data-k]:not(.cn-confoto):not([data-k=''])")) rellenarCarteles();
@@ -420,6 +430,8 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .cn-pant-in .cn-cartel.cn-confoto b,.cn-pant-in .cn-cartel.cn-confoto small{display:none}
 .cn-pant-in .cn-cartel.cn-confoto .cn-foto{object-fit:contain;filter:drop-shadow(0 0 12px rgba(0,0,0,.5))}
 .cn-mini{width:38px;height:56px;object-fit:cover;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.2);flex:none}
+.cn-aviso{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 14px;border:0;border-radius:18px;background:#2a1840;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:1.4rem;text-align:left;max-width:92vw;animation:cn-aparece .3s ease}
+.cn-aviso span{display:flex;flex-direction:column;font-size:.9rem}.cn-aviso small{opacity:.75;font-size:.75rem}.cn-aviso i{font-style:normal;font-size:.9rem;opacity:.6;padding:4px}.cn-aviso.fuera{opacity:0;transition:opacity .3s}
 @keyframes cn-aparece{from{opacity:0}to{opacity:1}}
 .cn-cartel.grande .cn-emo{font-size:2.6em}.cn-cartel.grande b{font-size:.95em}
 .cn-cartel.grande.cn-confoto b{font-size:.62em}.cn-cartel.grande.cn-confoto small{font-size:.45em}
