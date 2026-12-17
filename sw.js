@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra rápido y sin internet.
-const CACHE = "vachi-v26";
-const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "emojis.js", "extras.js", "avatares.js", "cita.js", "recetas.js", "ticket.js", "donde.js", "tablero.js","juegos2.js","capsula.js","sonidos.js","tareas.js", "estamos.js", "menu.js", "hucha.js", "viajes.js", "pregunta.js", "musica.js", "fechas.js", "limpieza.js", "logros.js", "recordatorios.js", "oscuro.js", "mundo.js", "amor.js", "hogar.js", "push.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
+const CACHE = "vachi-v30";
+const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "emojis.js", "extras.js", "avatares.js", "cita.js", "recetas.js", "ticket.js", "donde.js", "tablero.js","badge-96.png","juegos2.js","capsula.js","sonidos.js","voz.js","copias.js","jefes.js","tareas.js", "estamos.js", "menu.js", "hucha.js", "viajes.js", "pregunta.js", "musica.js", "fechas.js", "limpieza.js", "logros.js", "recordatorios.js", "oscuro.js", "mundo.js", "amor.js", "hogar.js", "push.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
   // Cada archivo por separado: si uno falla, la app igual se instala.
@@ -31,7 +31,7 @@ self.addEventListener("periodicsync", e => {
     const marca = "./__aviso-" + d.toISOString().slice(0, 10), c = await caches.open(CACHE);
     if (await c.match(marca)) return;
     await c.put(marca, new Response("1"));
-    await self.registration.showNotification("💘 Hoy es noche de cita", { body: "¿En qué modo estás? Entra a Vachi y elige", icon: "icon-192.png", badge: "icon-192.png", data: "./?v=cita" });
+    await self.registration.showNotification("💘 Hoy es noche de cita", { body: "¿En qué modo estás? Entra a Vachi y elige", icon: "icon-192.png", badge: "badge-96.png", data: "./?v=cita" });
   })());
 });
 self.addEventListener("notificationclick", e => {
@@ -48,7 +48,7 @@ self.addEventListener("notificationclick", e => {
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { cuerpo: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.titulo || "Vachi 💕", {
-    body: d.cuerpo || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "vachi", renotify: true,
+    body: d.cuerpo || "", icon: "icon-192.png", badge: "badge-96.png", tag: d.tag || "vachi", renotify: true,
     vibrate: [60, 40, 60], data: d.url || "./"
   }));
 });
