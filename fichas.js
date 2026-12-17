@@ -62,6 +62,7 @@ const ITEMS = [
   { id:"armadura",    estante:"combate", slot:"traje", nom:"Armadura dorada",        coste:60 },
   { id:"corazon",     estante:"combate", slot:"golpe", nom:"Golpe: Corazonazo 💘",   coste:35, txt:"Tu ataque especial lanza un corazón gigante" },
   { id:"estrella",    estante:"combate", slot:"golpe", nom:"Golpe: Estrella fugaz",  coste:45, txt:"Tu ataque especial lanza una estrella con cola" },
+  ...Object.entries(window.PL_GOLPES||{}).map(([k,g])=>({ id:"g-"+k, estante:"combate", slot:"golpe", nom:`Golpe: ${g.nom} ${g.emo}`, coste:g.coste, txt:g.txt })),
   // 🎟️ cartas canjeables
   { id:"v-peli",      estante:"cartas", slot:"vale", nom:"Yo elijo la peli",         coste:20, emo:"🎬", txt:"Y la otra no puede quejarse" },
   { id:"v-friego",    estante:"cartas", slot:"vale", nom:"Hoy no friego",            coste:30, emo:"🧽", txt:"Los platos de hoy, para la otra" },
@@ -152,6 +153,7 @@ function stickerSVG(id, s){
 function previa(it, q){
   if(it.slot==="cabeza"||it.slot==="ropa") return `<svg viewBox="-110 -125 220 240" class="fi-prev">${mascota(q, {[it.slot]:it.id})}</svg>`;
   if(it.slot==="traje") return `<div class="fi-traje fi-traje-${it.id}"><svg viewBox="-110 -125 220 240">${mascota(q)}</svg></div>`;
+  if(it.slot==="golpe" && /^g-/.test(it.id)){ const g = (window.PL_GOLPES||{})[it.id.slice(2)]||{}; return `<div class="fi-golpe fi-g-${g.mov||"recto"}" style="--gc:${g.col||"#ffd36b"}"><i></i><span>${g.emo||"💥"}</span><b>${esc(g.grito||"")}</b></div>`; }
   if(it.slot==="golpe") return `<div class="fi-golpe">${it.id==="corazon" ? `<svg viewBox="-40 -30 80 60"><path transform="scale(2.6)" d="${CORAZON}" fill="#F0508C"/><path d="M-36 0 h-0" /></svg>` : `<svg viewBox="-50 -30 100 60"><path d="M-46 4 Q-20 0 0 -2 Q-20 -6 -46 -12" fill="#ffd36b" opacity=".5"/><path d="M10 -16 l4 9 10 1 -7.5 6.5 2.5 10 -9 -5.5 -9 5.5 2.5 -10 -7.5 -6.5 10 -1z" fill="#ffd36b" stroke="#e0a400"/></svg>`}</div>`;
   if(it.slot==="escenario"){ const src = window.PLescenaMini ? PLescenaMini(it.esc) : ""; return src ? `<img class="fi-esc" src="${src}" alt="">` : `<div class="fi-esc"></div>`; }
   if(it.slot==="vale") return `<div class="fi-vale"><span>${it.emo}</span><b>VALE POR</b><small>${esc(it.nom)}</small></div>`;
@@ -416,6 +418,15 @@ body.marco-neon .vivo .esc,.fi-marco-prev.marco-neon .esc{border:2px solid #7ff0
 .fi-prev{width:100%;height:104px}
 .fi-traje{width:100%;height:104px;border-radius:14px;display:grid;place-items:center;overflow:hidden}.fi-traje svg{height:104px}
 .fi-traje-kimono{background:repeating-linear-gradient(45deg,#f7f7f7 0 10px,#eee 10px 20px)}.fi-traje-espacial{background:radial-gradient(circle at 70% 30%,#3a3f8a,#0b1035)}.fi-traje-armadura{background:linear-gradient(135deg,#fff3c4,#e0a400)}
+.fi-golpe{position:relative;overflow:hidden}.fi-golpe>i{position:absolute;left:8%;right:30%;top:50%;height:6px;margin-top:-3px;border-radius:9px;background:linear-gradient(90deg,transparent,var(--gc));opacity:.7;animation:fi-gestela 1.4s ease-in-out infinite}
+.fi-golpe>span{position:absolute;left:50%;top:50%;width:3rem;height:3rem;margin:-1.5rem 0 0 -1.5rem;display:grid;place-items:center;font-size:2.6rem;line-height:1;animation:fi-gvuela 1.4s ease-in-out infinite;filter:drop-shadow(0 0 10px var(--gc))}
+.fi-golpe>b{position:absolute;right:8px;top:8px;font:700 .8rem Fredoka,system-ui;color:#fff;-webkit-text-stroke:3px #1E1528;paint-order:stroke;transform:rotate(-8deg);animation:fi-ggrito 1.4s ease-in-out infinite}
+@keyframes fi-gvuela{0%{left:20%}60%{left:72%}100%{left:20%}}@keyframes fi-gestela{50%{opacity:.25}}@keyframes fi-ggrito{0%,55%{opacity:0;transform:scale(.6) rotate(-8deg)}65%,85%{opacity:1;transform:scale(1.1) rotate(-8deg)}}
+.fi-g-gira>span{animation:fi-gvuela 1.4s ease-in-out infinite,fi-ggira .5s linear infinite}@keyframes fi-ggira{to{rotate:360deg}}
+.fi-g-bota>span{animation:fi-gvuela 1.4s ease-in-out infinite,fi-gbota .35s ease-in-out infinite alternate}@keyframes fi-gbota{to{translate:0 -18px}}
+.fi-g-ondula>span,.fi-g-zig>span{animation:fi-gvuela 1.4s ease-in-out infinite,fi-gbota .22s ease-in-out infinite alternate}
+.fi-g-crece>span{animation:fi-gvuela 1.4s ease-in-out infinite,fi-gcrece 1.4s ease-in infinite}@keyframes fi-gcrece{0%{scale:.6}70%{scale:1.5}}
+.fi-g-arco>span{animation:fi-gvuela 1.4s ease-in-out infinite,fi-garco 1.4s ease-in-out infinite}@keyframes fi-garco{0%,100%{translate:0 0}30%{translate:0 -26px}}
 .fi-golpe{width:100%;height:104px;border-radius:14px;background:radial-gradient(circle,#3a2470,#140d24);display:grid;place-items:center}.fi-golpe svg{width:70%;animation:fi-golpe 1.4s ease-in-out infinite}@keyframes fi-golpe{50%{transform:translateX(10px) scale(1.08)}}
 .fi-esc{width:100%;height:96px;object-fit:cover;border-radius:12px;display:block;background:#eee}
 .fi-vale{width:100%;height:96px;border-radius:12px;background:linear-gradient(135deg,#fff3c4,#ffd36b);border:2px dashed #e0a400;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
