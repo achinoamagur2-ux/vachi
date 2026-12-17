@@ -26,11 +26,15 @@ function rachaTareas(){ const dias = new Set((S.historial||[]).filter(h=>h.tipo=
 function reparto(){ const l = lunesDe ? lunesDe(hoy()) : hoy(), r = {Vale:0, Achi:0};
   (S.historial||[]).forEach(h=>{ if(h.tipo==="tarea" && fechaLocal(new Date(h.fecha))>=l && r[h.quien]!=null) r[h.quien] += h.n; }); return r; }
 const hechasHoy = () => (S.tareas||[]).filter(t=>t.hechoEn===hoy());
-const golpesMax = t => Math.max(2, Math.ceil(t.puntos/5 * (window.jefeMult ? jefeMult() : 1)));   /* a más nivel de casa, jefes más duros */
-const golpesDe = t => t.golpes||0;   /* Achi: la vida NO se recupera; el jefe solo cambia al derrotarlo */
+/* Achi (17 dic): al jefe solo le quitan vida las misiones de verdad. Cada misión hecha le quita sus ⭐;
+   hacer la propia misión del jefe lo derrota del tirón. La vida no se recupera y el jefe solo cambia al derrotarlo.
+   A más nivel de casa (logros), más vida. */
+const golpesMax = t => Math.max(10, Math.round(t.puntos * 3 * (window.jefeMult ? jefeMult() : 1)));
+const golpesDe = t => (S.jefeDano && S.jefeDano.id===t.id) ? Math.min(golpesMax(t), S.jefeDano.n||0) : 0;
 const vidaDe = t => Math.max(0, 1 - golpesDe(t)/golpesMax(t));
 const elJefe = pend => { const fijo = S.jefeId && pend.find(t=>t.id===S.jefeId); if(fijo) return fijo;
-  const j = pend.filter(t=>t.puntos>=10).sort((a,b)=>b.puntos-a.puntos || String(a.id).localeCompare(String(b.id)))[0];
+  const cand = pend.filter(t=>t.puntos>=10), sin = cand.filter(t=>t.id!==S.jefeUltimo);
+  const j = (sin.length ? sin : cand).sort((a,b)=>b.puntos-a.puntos || String(a.id).localeCompare(String(b.id)))[0];
   S.jefeId = j ? j.id : null; return j || null; };
 
 function bichoSVG(hp, t){ if(t && window.jefeSVG) return jefeSVG(hp, t, bichoBase); return bichoBase(hp); }
@@ -71,8 +75,8 @@ function vista(){
         <div class="tm-chips"><span class="tm-racha${racha?" on":""}">🔥 ${racha} ${racha===1?"día":"días"} de racha</span>${combo().n>1?`<span class="tm-combo">⚡ Combo x${combo().n}</span>`:""}</div></div></div>
     <div class="tm-acciones"><button onclick="editarTarea()">➕ Nueva misión</button><button class="sec" onclick="rueda()">🎡 Ruleta</button><button class="sec" onclick="modoEnfoque()">⚡ Enfoque</button></div>
     ${jefe ? `<div class="tm-jefe" onclick="TMverJefe('${jefe.id}')"><div class="tm-jefe-izq">${bichoSVG(vidaDe(jefe), jefe)}</div><div class="grow"><small>${nombreJefe(jefe)}</small><b>${esc(jefe.titulo)}</b>
-      <div class="tm-vida"><i style="width:${(vidaDe(jefe)*100).toFixed(0)}%"></i></div><small>❤️ ${golpesMax(jefe)-golpesDe(jefe)}/${golpesMax(jefe)} de vida · ${jefe.puntos}⭐ + 5⭐ de bonus</small></div>
-      <button class="tm-ataque" onclick="event.stopPropagation();TMgolpe('${jefe.id}',this)">⚔️</button></div>` : ""}
+      <div class="tm-vida"><i style="width:${(vidaDe(jefe)*100).toFixed(0)}%"></i></div><small>❤️ ${golpesMax(jefe)-golpesDe(jefe)}/${golpesMax(jefe)} de vida · ⚡ carga ${cargaDe(jefe)}/${costeGolpe(jefe)}⭐</small></div>
+      <button class="tm-ataque${cargaDe(jefe)>=costeGolpe(jefe)?" listo":""}" onclick="event.stopPropagation();TMgolpe('${jefe.id}',this)">⚔️</button></div>` : ""}
     <div class="tm-filtros">${[["todas","Todas"],["mias","Las mías"],["peques","🪫 Pequeñitas"]].map(([k,n])=>`<button class="chip${filtro===k?" on":""}" onclick="TMfiltro('${k}')">${n}</button>`).join("")}<small class="muted">Toca una carta para darle la vuelta</small></div>
     ${visibles.length ? `<div class="tm-mazo">${visibles.filter(t=>!jefe||t.id!==jefe.id||filtro!=="todas").map(cartaHTML).join("")}</div>` : `<div class="tm-vacio">${pend.length?"Nada en este filtro 🙂":`<div class="tm-trofeo">🏆</div><b>¡No queda ninguna misión!</b><small>Disfrutad de la casa ✨</small>`}</div>`}
     ${window.albumJefesHTML ? albumJefesHTML(bichoBase) : ""}
@@ -95,31 +99,58 @@ window.TMhecho = (id, btn) => { if(!yoA()){ try{ elegirPersona(); }catch(e){} re
 window.TMenfoque = id => { const t = S.tareas.find(x=>x.id===id); if(!t) return; const i = S.tareas.indexOf(t); S.tareas.splice(i,1); S.tareas.unshift(t); modoEnfoque(); };
 window.TMverJefe = id => { const t = S.tareas.find(x=>x.id===id); if(!t) return; const v = vidaDe(t), n = golpesMax(t);
   abrir(`<div class="tm-jefe-dlg" id="tmJefeDlg"><div class="tm-bicho-w">${bichoSVG(v, t)}</div><small>${nombreJefe(t)}</small><h3>${esc(t.titulo)}</h3>
-    <div class="tm-vida grande"><i id="tmVida" style="width:${(v*100).toFixed(0)}%"></i></div><div class="tm-corazones" id="tmCor">${Array.from({length:n},(_,i)=>`<span class="${i<n-golpesDe(t)?"":"roto"}">${i<n-golpesDe(t)?"❤️":"🖤"}</span>`).join("")}</div>
-    <div class="muted" style="font-size:.86rem">Divididlo en <b>${n} trocitos</b>. Cada vez que hagáis uno (cualquiera de las dos), dadle un golpe ⚔️. Al último golpe: ${t.puntos}⭐ + <b>5⭐ de bonus</b>.</div>
-    <button class="tm-golpe-btn" onclick="TMgolpe('${id}',this)">⚔️ ¡Un trocito hecho!</button>
+    <div class="tm-vida grande"><i id="tmVida" style="width:${(v*100).toFixed(0)}%"></i></div><div class="tm-vida-n" id="tmVidaN">❤️ <b>${n-golpesDe(t)}</b> / ${n} de vida · ⚡ carga ${cargaDe(t)}⭐</div>
+    <div class="muted" style="font-size:.86rem">Cada misión que hacéis carga ⚡ con sus ⭐ (vuestros puntos no se gastan). Cada golpe cuesta <b>${costeGolpe(t)}⭐ de carga</b>: si no llega, no le hace nada. Si hacéis <b>esta</b> misión, cae del tirón. Al derrotarlo: <b>+5⭐ para cada una</b>.</div>
+    <button class="tm-golpe-btn" onclick="TMgolpe('${id}',this)">⚔️ ¡Golpe! (${costeGolpe(t)}⭐)</button>
+    ${(S.jefeDano&&S.jefeDano.id===t.id&&(S.jefeDano.log||[]).length)?`<div class="tm-golpes">${S.jefeDano.log.map(g=>`<div><span>${esc(g.q)}</span><span class="grow">${esc(g.t)}</span><b class="${String(g.n).startsWith("+")?"mas":""}">${esc(String(g.n))}</b></div>`).join("")}</div>`:`<div class="tm-golpes vacio">Aún no hay carga. ¡Haced una misión! 💪</div>`}
     <div class="row" style="gap:8px;margin-top:8px"><button class="sec grow" onclick="cerrar();TMenfoque('${id}')">⚡ 15 min a por él</button><button class="ghost" onclick="TMderrotar('${id}')">Ya está entero ✅</button></div>
     <details class="tm-info"><summary>¿Cuántos jefes hay?</summary>Solo uno a la vez: la misión más gorda (de 10⭐ o más) se convierte en el jefe y se queda ahí, con la vida que le hayáis quitado, hasta que lo derrotéis. Entonces aparece el siguiente, y cada tipo de misión trae su propio monstruo: platos, ropa, baño, polvo, basura, papeleo, nevera, compra y plantas. ¡Coleccionadlos todos en el álbum! 📖</details></div>`); };
-window.TMgolpe = (id, btn) => { const t = S.tareas.find(x=>x.id===id); if(!t) return; 
-  t.golpes = (t.golpes||0) + 1; t.ultimoGolpe = yoA();
+window.TMgolpe = (id, btn) => { const t = S.tareas.find(x=>x.id===id); if(!t) return;
+  const d = datosJefe(t), coste = costeGolpe(t);
+  if((d.carga||0) < coste){ sonar("toque"); if(btn){ btn.classList.remove("tm-no"); void btn.offsetWidth; btn.classList.add("tm-no"); }
+    toast(`🪫 Os faltan ${coste-(d.carga||0)}⭐ de carga para golpear. ¡Haced una misión y volved! 💪`, 3500); return; }
+  d.carga -= coste; d.n = Math.min(golpesMax(t), (d.n||0) + coste); d.log = [{ q: yoA()||"", t: "⚔️ Golpe", n: "-"+coste }].concat(d.log||[]).slice(0,6);
   const n = golpesMax(t), v = vidaDe(t); sonar(v>0?"golpe":"jefe"); try{ navigator.vibrate && navigator.vibrate(v>0?[30,30,60]:[60,60,60,60,200]); }catch(e){}
   document.querySelectorAll(".tm-bicho").forEach(b=>{ b.classList.remove("tm-golpeado"); void b.getBoundingClientRect(); b.classList.add("tm-golpeado"); });
-  const r = (btn||document.body).getBoundingClientRect(), d = document.createElement("div"); d.className = "tm-dano"; d.textContent = `-${Math.round(100/n)}%`; d.style.left = (r.left+r.width/2)+"px"; d.style.top = r.top+"px"; document.body.appendChild(d); setTimeout(()=>d.remove(), 1000);
+  const r = (btn||document.body).getBoundingClientRect(), fx = document.createElement("div"); fx.className = "tm-dano"; fx.textContent = `-${coste}`; fx.style.left = (r.left+r.width/2)+"px"; fx.style.top = r.top+"px"; document.body.appendChild(fx); setTimeout(()=>fx.remove(), 1000);
   const vi = document.getElementById("tmVida"); if(vi) vi.style.width = (v*100).toFixed(0)+"%";
-  const co = document.getElementById("tmCor"); if(co) co.innerHTML = Array.from({length:n},(_,i)=>`<span class="${i<n-t.golpes?"":"roto"}">${i<n-t.golpes?"❤️":"🖤"}</span>`).join("");
-  if(v<=0){ setTimeout(()=>TMderrotar(id), 450); return; }
+  const vn = document.getElementById("tmVidaN"); if(vn) vn.innerHTML = `❤️ <b>${n-golpesDe(t)}</b> / ${n} de vida · ⚡ carga ${d.carga}⭐`;
+  if(v<=0){ setTimeout(()=>TMderrotar(id, false, true), 450); return; }
   setTimeout(()=>{ guardar(); const w = document.querySelector("#tmJefeDlg .tm-bicho-w"); if(w) w.innerHTML = bichoSVG(v, t); }, 420);
   try{ window.avisarA && avisarA(otra(yoA()), "⚔️ ¡Golpe al jefe!", `${yoA()} le ha dado un golpe a "${t.titulo}". Le queda ${Math.round(v*100)}% de vida`, "./?v=tareas", "jefe"); }catch(e){}
 };
-window.TMderrotar = id => { const t = S.tareas.find(x=>x.id===id); if(!t) return; try{ cerrar(); }catch(e){} sonar("jefe"); t.golpes = 0; t.golpesSem = null;
+/* golpe real: lo da cada misión completada */
+/* Achi: el botón ⚔️ sigue, pero solo pega con puntos de verdad. Cada misión hecha carga ⚡ con sus ⭐
+   (no se gastan vuestros puntos de metas). Cada golpe cuesta 1/5 de la vida del jefe: si no hay carga
+   suficiente, sale un mensaje y la barra no se mueve. Hacer la propia misión del jefe lo derrota del tirón. */
+const datosJefe = jefe => { if(!S.jefeDano || S.jefeDano.id!==jefe.id) S.jefeDano = { id: jefe.id, n: 0, carga: 0, log: [] }; return S.jefeDano; };
+const costeGolpe = jefe => Math.ceil(golpesMax(jefe)/5);
+const cargaDe = jefe => (S.jefeDano && S.jefeDano.id===jefe.id) ? (S.jefeDano.carga||0) : 0;
+function golpeJefe(jefe, t){
+  if(t.id===jefe.id){ setTimeout(()=>TMderrotar(jefe.id, true), 1100); return; }
+  const d = datosJefe(jefe); d.carga = (d.carga||0) + t.puntos;
+  d.log = [{ q: yoA()||"", t: `⚡ ${t.titulo}`, n: "+"+t.puntos }].concat(d.log||[]).slice(0,6);
+  const c = costeGolpe(jefe);
+  setTimeout(()=>{ toast(d.carga>=c ? `⚡ +${t.puntos} de carga. ¡Ya podéis atacar al jefe ⚔️!` : `⚡ +${t.puntos} de carga para el jefe (${d.carga}/${c}⭐ para el próximo golpe)`); guardar(); }, 700);
+}
+document.addEventListener("DOMContentLoaded", ()=>{ const c0 = window.completarTarea; if(typeof c0!=="function") return;
+  window.completarTarea = function(id){ const t = (S.tareas||[]).find(x=>x.id===id), antes = t ? tareaHecha(t) : true;
+    const jefe = elJefe((S.tareas||[]).filter(x=>!tareaHecha(x)));
+    const r = c0.apply(this, arguments);
+    try{ if(t && !antes && tareaHecha(t) && jefe && !window._tmDerrotando) golpeJefe(jefe, t); }catch(e){}
+    return r; }; });
+window.TMderrotar = (id, yaHecha, porGolpes) => { const t = S.tareas.find(x=>x.id===id); if(!t) return; try{ cerrar(); }catch(e){} sonar("jefe");
   const ov = document.createElement("div"); ov.className = "tm-victoria"; ov.innerHTML = `<div class="tm-rayos"></div><div class="tm-bicho-cae">${bichoSVG(0, t)}</div>
     <svg viewBox="-60 -70 120 140" class="tm-copa"><path d="M-30 -50 H30 V-20 C30 6 14 18 0 18 C-14 18 -30 6 -30 -20Z" fill="#ffd36b" stroke="#1e1528" stroke-width="3"/><path d="M-30 -40 C-50 -40 -50 -10 -24 -6 M30 -40 C50 -40 50 -10 24 -6" stroke="#1e1528" stroke-width="3" fill="none"/>
       <rect x="-6" y="18" width="12" height="18" fill="#e0a400" stroke="#1e1528" stroke-width="3"/><rect x="-24" y="36" width="48" height="12" rx="3" fill="#7c5cff" stroke="#1e1528" stroke-width="3"/><path d="M-14 -40 C-14 -22 -8 -12 0 -10" stroke="#fff8" stroke-width="5" fill="none" stroke-linecap="round"/><text y="-24" text-anchor="middle" font-size="20">⭐</text></svg>
-    <b>¡Jefe derrotado!</b><span>${esc(t.titulo)} · +${t.puntos+5}⭐</span><button>¡Toma ya! 💪</button>`;
+    <b>¡Jefe derrotado!</b><span>${esc(t.titulo)} · +5⭐ para cada una</span><button>¡Toma ya! 💪</button>`;
   if(window.jefeBatallaHTML){ ov.classList.add("jf-bat"); ov.innerHTML = jefeBatallaHTML(t, bichoBase); }
   document.body.appendChild(ov); const fin = () => { ov.classList.add("fuera"); setTimeout(()=>ov.remove(), 400); }; ov.querySelector("button").onclick = fin; setTimeout(fin, window.jefeBatallaHTML ? 9000 : 5200);
   setTimeout(()=>{ try{confeti()}catch(e){} }, window.jefeBatallaHTML ? 3300 : 700);
-  completarTarea(id); darPuntos(yoA(), 5, "Jefe derrotado 👾", "combo"); guardar(); };
+  window._tmDerrotando = true; try{ if(!yaHecha && !porGolpes && !tareaHecha(t)) completarTarea(id); }finally{ window._tmDerrotando = false; }
+  S.jefeUltimo = id; S.jefeId = null; S.jefeDano = null;
+  PERSONAS.forEach(p=>darPuntos(p, 5, "Jefe derrotado 👾", "combo")); guardar();
+  try{ window.avisarA && avisarA(otra(yoA()), "🏆 ¡Jefe derrotado!", `"${t.titulo}" ha caído. +5⭐ para cada una`, "./?v=tareas", "jefe"); }catch(e){} };
 
 function estallido(x, y, pts, n){ sonar("tarea");
   const box = document.createElement("div"); box.className = "tm-estallido"; box.style.left = x+"px"; box.style.top = y+"px";
@@ -170,6 +201,8 @@ const css = document.createElement("style"); css.textContent = `
 .tm-golpe-btn{width:100%;margin-top:12px;font-size:1.1rem;padding:14px;background:linear-gradient(135deg,#e5484d,#f0508c);border:2.5px solid #1e1528;box-shadow:0 5px 0 #1e1528}.tm-golpe-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #1e1528}
 .tm-info{margin-top:12px;text-align:left;font-size:.84rem;color:#5b4f6b;background:var(--vacio,#f3eef7);border-radius:14px;padding:8px 12px}.tm-info summary{font-weight:800;cursor:pointer}
 .tm-jefe-dlg{text-align:center}.tm-jefe-dlg .tm-bicho{width:130px}.tm-jefe-dlg small{font-weight:800;color:#7c5cff;letter-spacing:.06em}
+.tm-ataque.listo{animation:tm-listo 1s ease-in-out infinite}@keyframes tm-listo{50%{transform:scale(1.12);box-shadow:0 0 0 6px #ffd36b66}}.tm-no{animation:tm-no .4s}@keyframes tm-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tm-vida-n{font-size:.9rem;margin:6px 0}.tm-golpes{background:#f7f3fb;border-radius:14px;padding:8px 10px;margin:10px 0;font-size:.82rem;text-align:left}.tm-golpes div{display:flex;gap:8px;padding:3px 0}.tm-golpes b{color:#e5484d}.tm-golpes b.mas{color:#1f9d6b}.tm-golpes.vacio{color:var(--muted);text-align:center}
 .tm-victoria{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle,#3b2a55ee,#1e1528f5);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:6px;animation:cp-entra .3s both;overflow:hidden}
 .tm-victoria.fuera{opacity:0;transition:opacity .4s}.tm-rayos{position:absolute;width:200vmax;height:200vmax;background:repeating-conic-gradient(#ffd36b22 0 10deg,transparent 10deg 20deg);animation:tm-gira 12s linear infinite}@keyframes tm-gira{to{transform:rotate(360deg)}}
 .tm-bicho-cae{width:110px;position:absolute;top:18%;animation:tm-cae 1s .2s cubic-bezier(.5,-.6,.8,.4) both}@keyframes tm-cae{0%{transform:none}30%{transform:translateY(-20px) rotate(-10deg)}100%{transform:translateY(80vh) rotate(200deg);opacity:0}}
