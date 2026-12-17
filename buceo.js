@@ -258,14 +258,17 @@ function achi(dt){
     if(A.montada<=0){ A.tortuga = null; A.montada = 0; } return; }
   let ax = 0, ay = 0;
   if(A.aturde<=0){
-    if(G.dedo){ const dx = G.dedo.x - A.x, dy = G.dedo.y - A.y, d = Math.hypot(dx,dy); if(d>8){ ax = dx/d * Math.min(1, d/60); ay = dy/d * Math.min(1, d/60); } }
-    else { ax = teclas.r - teclas.l; ay = teclas.d - teclas.u; const n = Math.hypot(ax,ay); if(n>1){ ax/=n; ay/=n; } }
+    if(G.dedo){ // sigue al dedo de verdad: velocidad deseada hacia el dedo (Achi, 17 dic: "no sigue bien")
+      const dx = G.dedo.x - A.x, dy = G.dedo.y - A.y, d = Math.hypot(dx,dy), vmax = A.impulso>0 ? 560 : 430, v = Math.min(vmax, d*7);
+      const tx = d>4 ? dx/d*v : 0, ty = d>4 ? dy/d*v : 0, k = Math.min(1, dt*(A.impulso>0 ? 2 : 9));
+      A.vx += (tx-A.vx)*k; A.vy += (ty-A.vy)*k; ax = ay = 0; A.sigue = true; }
+    else { A.sigue = false; ax = teclas.r - teclas.l; ay = teclas.d - teclas.u; const n = Math.hypot(ax,ay); if(n>1){ ax/=n; ay/=n; } }
   }
   const acel = 900, max = A.impulso>0 ? 520 : 230;
   A.vx += ax*acel*dt; A.vy += ay*acel*dt;
-  A.vy += 14*dt; // flota un poco hacia abajo
-  const sp = Math.hypot(A.vx, A.vy); if(sp>max){ A.vx *= max/sp; A.vy *= max/sp; }
-  A.vx *= Math.pow(.25, dt); A.vy *= Math.pow(.25, dt);
+  if(!A.sigue){ A.vy += 14*dt; // flota un poco hacia abajo
+    const sp = Math.hypot(A.vx, A.vy); if(sp>max){ A.vx *= max/sp; A.vy *= max/sp; }
+    A.vx *= Math.pow(.25, dt); A.vy *= Math.pow(.25, dt); }
   A.x = cl(A.x + A.vx*dt, 30, W-30); A.y = cl(A.y + A.vy*dt, SUP+24, FONDO-24);
   if(Math.abs(A.vx)>12) A.dir = Math.sign(A.vx);
   if(R()<dt*1.5) G.part.push({ tipo:"burbujita", x:A.x + A.dir*10, y:A.y-34, vx:0, vy:-50, t:0, vida:1.2, r:2+R()*2 });
@@ -352,8 +355,7 @@ function estrella(x,y,r){ ctx.beginPath(); for(let i=0;i<5;i++){ const a=i*1.256
 function dibBurbujas(){
   for(const b of G.burbujas){
     ctx.save(); ctx.translate(b.x, b.y); const w = 1 + Math.sin(b.t*5)*.05;
-    if(b.tipo==="dorada"){ ctx.shadowColor = "#ffd36b"; ctx.shadowBlur = 14; }
-    if(G.N.oscuro || G.N.brilla){ ctx.shadowColor = b.tipo==="dorada"?"#ffd36b":"#9ff"; ctx.shadowBlur = 10; }
+    if(b.tipo==="dorada" || G.N.oscuro || G.N.brilla){ ctx.fillStyle = b.tipo==="dorada" ? "rgba(255,211,107,.28)" : "rgba(160,255,255,.18)"; ctx.beginPath(); ctx.arc(0,0,b.r*1.45,0,7); ctx.fill(); }
     const gr = ctx.createRadialGradient(-b.r*.3,-b.r*.3,1,0,0,b.r);
     if(b.tipo==="dorada"){ gr.addColorStop(0,"rgba(255,250,200,.95)"); gr.addColorStop(1,"rgba(255,200,60,.55)"); }
     else if(b.tipo==="arcoiris"){ gr.addColorStop(0,"rgba(255,255,255,.9)"); gr.addColorStop(.5,`hsla(${(G.reloj*200)%360},90%,70%,.55)`); gr.addColorStop(1,`hsla(${(G.reloj*200+120)%360},90%,70%,.55)`); }
@@ -439,7 +441,14 @@ function particulas(){
   }
   ctx.globalAlpha = 1;
 }
+let hudC = null, hudK = "";
 function hud(){
+  const N = G.N, a0 = G.aire/100, k = [Math.min(G.cuenta,N.meta), Math.ceil(G.aire), a0<.2 && ((G.reloj*3)|0)%2, G.combo>=3?G.combo:0, G.achi.montada>0?G.achi.montada.toFixed(1):0, N.nom, esc].join("|");
+  if(!hudC){ hudC = document.createElement("canvas"); }
+  if(k!==hudK){ hudK = k; hudC.width = Math.round(W*esc); hudC.height = Math.round(84*esc); const real = ctx; ctx = hudC.getContext("2d"); ctx.setTransform(esc,0,0,esc,0,0); ctx.clearRect(0,0,W,84); try{ hudDibujar(); } finally { ctx = real; } }
+  ctx.drawImage(hudC, 0, 0, W, 84);
+}
+function hudDibujar(){
   const N = G.N;
   ctx.fillStyle = "rgba(10,20,50,.6)"; ctx.beginPath(); ctx.roundRect(10, 8, W-20, 48, 16); ctx.fill();
   // burbujas atrapadas
@@ -481,7 +490,7 @@ function dibujar(){
 function bucle(ts){
   raf = requestAnimationFrame(bucle);
   if(!G || G.pausa){ ultimo = ts; return; }
-  const dt = Math.min(.05, (ts-(ultimo||ts))/1000); ultimo = ts;
+  const dt = Math.min(.1, (ts-(ultimo||ts))/1000); ultimo = ts;
   if(G.fase==="menu"){ G.reloj += dt; G.achi.x = W/2 + Math.sin(G.reloj*.8)*120; G.achi.dir = Math.cos(G.reloj*.8)>=0?1:-1; G.achi.y = 300 + Math.sin(G.reloj*1.6)*30; peces(dt); G.part = G.part.filter(p=>{ p.t+=dt; p.x+=(p.vx||0)*dt; p.y+=(p.vy||0)*dt; return p.t<p.vida; }); if(R()<dt*2) soltarBurbuja(ventosDe(G.N)[(R()*3)|0], FONDO-4); G.burbujas.forEach(b=>{ b.t+=dt; b.y+=b.vy*dt; }); G.burbujas = G.burbujas.filter(b=>b.y>SUP); }
   else { const n = Math.ceil(dt/(1/120)); for(let i=0;i<n;i++) paso(dt/n); }
   dibujar();
@@ -492,7 +501,7 @@ function ajustar(){
   const pant = document.querySelector("#bu .pl-pant"); if(!pant || !cvs) return;
   const r = pant.getBoundingClientRect(), k = Math.min(r.width/W, r.height/H);
   cvs.style.width = Math.floor(W*k)+"px"; cvs.style.height = Math.floor(H*k)+"px";
-  esc = k*Math.min(2, devicePixelRatio||1); cvs.width = Math.round(W*esc); cvs.height = Math.round(H*esc);
+  esc = k*Math.min(1.5, devicePixelRatio||1); cvs.width = Math.round(W*esc); cvs.height = Math.round(H*esc);
   fondo = pintarFondo(G ? G.N : NIVELES[0], esc);
 }
 function quien(){ return (yo==="Vale"||yo==="Achi") ? yo : "Achi"; }
@@ -517,15 +526,20 @@ function abrir(){
   if(document.getElementById("bu")) return;
   document.body.insertAdjacentHTML("beforeend", `<div class="pl bu" id="bu">
     <div class="pl-top"><button class="pl-b" onclick="BUsalir()" aria-label="Salir">✕</button><span>🤿 Achi bucea</span><button class="pl-b" id="buPausa" onclick="BUpausa()" aria-label="Pausa">⏸</button></div>
-    <div class="pl-pant"><canvas id="buCv"></canvas><div class="pl-menu" id="buMenu"></div><div class="pl-fin" id="buFin" hidden></div></div>
+    <div class="pl-pant"><canvas id="buCv" style="touch-action:none"></canvas><div class="pl-menu" id="buMenu"></div><div class="pl-fin" id="buFin" hidden></div></div>
     <div class="pl-ctrl bu-ctrl" id="buCtrl"><div class="bu-ayuda">👆 Arrastra el dedo por el agua y Achi te sigue</div><button data-k="impulso" class="bu-imp">💨</button></div></div>`);
   document.body.classList.add("pl-abierto");
   cvs = document.getElementById("buCv"); ctx = cvs.getContext("2d");
   const punto = e=>{ const rc = cvs.getBoundingClientRect(); return { x:(e.clientX-rc.left)/rc.width*W, y:(e.clientY-rc.top)/rc.height*H }; };
-  cvs.addEventListener("pointerdown", e=>{ if(!G) return; e.preventDefault(); G.dedo = punto(e); try{ cvs.setPointerCapture(e.pointerId); }catch(_){} });
-  cvs.addEventListener("pointermove", e=>{ if(G && G.dedo) G.dedo = punto(e); });
+  // se puede arrastrar en toda la pantalla de juego, no solo sobre el dibujo (Achi, 17 dic)
+  const zona = document.querySelector("#bu .pl-pant"); zona.style.touchAction = "none";
+  const enJuego = e => G && (G.fase==="juego" || G.fase==="intro") && !e.target.closest(".pl-menu,.pl-fin,button");
+  const dentro = q => ({ x:cl(q.x, 0, W), y:cl(q.y, 0, H) });
+  zona.addEventListener("pointerdown", e=>{ if(!enJuego(e)) return; e.preventDefault(); G.dedo = dentro(punto(e)); try{ zona.setPointerCapture(e.pointerId); }catch(_){} });
+  zona.addEventListener("pointermove", e=>{ if(G && G.dedo) G.dedo = dentro(punto(e)); });
   const suelta = ()=>{ if(G) G.dedo = null; };
-  cvs.addEventListener("pointerup", suelta); cvs.addEventListener("pointercancel", suelta); cvs.addEventListener("lostpointercapture", suelta);
+  zona.addEventListener("touchmove", e=>{ if(G && G.dedo) e.preventDefault(); }, { passive:false });
+  zona.addEventListener("pointerup", suelta); zona.addEventListener("pointercancel", suelta); zona.addEventListener("lostpointercapture", suelta);
   const ctrl = document.getElementById("buCtrl");
   ctrl.addEventListener("pointerdown", e=>{ const b = e.target.closest("button[data-k]"); if(!b) return; e.preventDefault(); b.classList.add("ap"); G && G.cola.push(b.dataset.k); });
   ctrl.addEventListener("pointerup", e=>{ const b = e.target.closest("button[data-k]"); if(b) b.classList.remove("ap"); });
