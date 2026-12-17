@@ -795,7 +795,7 @@ function dibujar(){
 function bucle(ts){
   raf = requestAnimationFrame(bucle);
   if(!G || G.pausa) { ultimo = ts; return; }
-  let dt = Math.min(.05, (ts - (ultimo||ts))/1000); ultimo = ts;
+  let dt = Math.min(.1, (ts - (ultimo||ts))/1000); ultimo = ts;
   if(G.cine){ G.cine.t += dt; if(G.cine.t>1.2) G.cine = null; }
   if(G.stop>0){ G.stop -= dt; dibujar(); return; }
   if(G.lento>0){ G.lento -= dt; dt *= .35; }
@@ -810,7 +810,7 @@ function ajustar(){
   const r = pant.getBoundingClientRect();
   const k = Math.min(r.width/W, r.height/H), cw = Math.floor(W*k), ch = Math.floor(H*k);
   cvs.style.width = cw+"px"; cvs.style.height = ch+"px";
-  esc = k * Math.min(2, devicePixelRatio||1); cvs.width = Math.round(W*esc); cvs.height = Math.round(H*esc);
+  esc = k * Math.min(1.5, devicePixelRatio||1); cvs.width = Math.round(W*esc); cvs.height = Math.round(H*esc);
   fondo = pintarEscenario(G?.escena || cfg?.escena || "conce", esc);
 }
 function menuHTML(){
