@@ -141,6 +141,7 @@ button:active::after{opacity:1;transition:0s}
 @keyframes latidoLogo{0%{transform:scale(.4) rotate(-12deg);opacity:0}55%{transform:scale(1.08) rotate(3deg);opacity:1}75%{transform:scale(.96)}100%{transform:scale(1)}}
 @keyframes sube{from{opacity:0;transform:translateY(16px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#app.quieto,#app.quieto *{animation-delay:-60s!important}
 </style>
 </head>
 <body>
@@ -438,7 +439,7 @@ function cerrar(){$("#dlg").close()}
 // Si llega un cambio de la otra mientras escribes o tienes una ventana abierta, se pinta después (no se pierde lo que escribes)
 let pintarLuego=false;
 function ocupada(){const a=document.activeElement;return !!document.querySelector("dialog[open]")||!!(a&&a.closest&&a.closest("#app")&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
-function pintarSeguro(){if(ocupada()){pintarLuego=true;return}pintarLuego=false;pintar()}
+function pintarSeguro(){if(ocupada()){pintarLuego=true;return}pintarLuego=false;pintarSuaveSig=true;pintar()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(pintarLuego&&!ocupada())pintarSeguro()},50));
 document.getElementById("dlg").addEventListener("close",()=>{if(pintarLuego)setTimeout(pintarSeguro,50)});
 
@@ -524,9 +525,17 @@ function moverIndicador(){
   const b=document.querySelector("nav button.on"), ind=document.querySelector("nav .indicador"); if(!b||!ind) return;
   ind.style.left=b.offsetLeft+"px"; ind.style.width=b.offsetWidth+"px";
 }
+/* Repintado "suave" cuando llega un cambio de la otra (Achi, 17 dic: "si Vale pulsa un botón me salta la pantalla"):
+   si lo que se ve no cambia, no se toca nada; si cambia, se mantiene el scroll y no se repiten las animaciones de entrada. */
+let pintarSuaveSig=false, ultimoHTML="";
 function pintar(){
-  const app=$("#app");
-  app.innerHTML = tituloVista() + V[vista]();
+  const app=$("#app"), suave=pintarSuaveSig&&vista===vistaPrevia; pintarSuaveSig=false;
+  const html = tituloVista() + V[vista]();
+  if(suave && html===ultimoHTML){ $("#whoBtn").innerHTML = yo ? `<i>${yo[0]}</i>${yo}` : "¿Quién eres?"; return; }
+  const y0=scrollY;
+  if(suave){ app.style.minHeight=app.offsetHeight+"px"; app.classList.add("quieto"); } else app.classList.remove("quieto");
+  app.innerHTML = html; ultimoHTML = html;
+  if(suave){ scrollTo(0,y0); requestAnimationFrame(()=>{ app.style.minHeight=""; if(Math.abs(scrollY-y0)>2) scrollTo(0,y0); }); }
   if(vista!==vistaPrevia){app.classList.remove("entra");void app.offsetWidth;app.classList.add("entra");vistaPrevia=vista}
   const enNav=["nevera","inicio","compras","tareas","metas"].includes(vista)?vista:"mas";
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===enNav));
