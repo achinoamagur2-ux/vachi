@@ -94,8 +94,17 @@ const dec = s => { const o=[]; for(let i=0;i+3<s.length;i+=4) o.push([parseInt(s
 function pintarTrazos(cv, trazos, hasta){ const x = cv.getContext("2d"), k = cv.width/256; x.fillStyle="#fffdf8"; x.fillRect(0,0,cv.width,cv.height); x.lineCap="round"; x.lineJoin="round";
   let n = 0; for(const t of trazos){ const p = dec(t.p); x.strokeStyle = COLORES[t.c]||"#1e1528"; x.lineWidth = (t.w||4)*k; x.beginPath();
     for(let i=0;i<p.length;i++){ if(hasta!=null && n>=hasta) { x.stroke(); return; } n++; const [px,py]=p[i]; i?x.lineTo(px*k,py*k):x.moveTo(px*k,py*k); if(p.length===1) x.lineTo(px*k+.1,py*k); } x.stroke(); } }
+/* Antes el lienzo se llenaba a los 900 puntos y el dibujo se quedaba a medias (Achi, 17 dic).
+   Ahora cada trazo se simplifica (Ramer–Douglas–Peucker) y caben 2.400 puntos ya simplificados. */
+const MAXP = 2400;
+function simplificar(pts, tol){
+  const d2 = (p,a,b) => { const dx=b[0]-a[0], dy=b[1]-a[1], l=dx*dx+dy*dy; if(!l) return (p[0]-a[0])**2+(p[1]-a[1])**2; let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l; t=Math.max(0,Math.min(1,t)); return (p[0]-a[0]-t*dx)**2+(p[1]-a[1]-t*dy)**2; };
+  const keep = new Uint8Array(pts.length); keep[0]=keep[pts.length-1]=1; const pila=[[0,pts.length-1]], t2=tol*tol;
+  while(pila.length){ const [i,j]=pila.pop(); let m=-1, md=t2; for(let k=i+1;k<j;k++){ const v=d2(pts[k],pts[i],pts[j]); if(v>md){ md=v; m=k; } } if(m>0){ keep[m]=1; pila.push([i,m],[m,j]); } }
+  return pts.filter((_,i)=>keep[i]);
+}
 const totalPts = tr => tr.reduce((a,t)=>a+t.p.length/4,0);
-function reproducir(cv, trazos, ms){ const tot = totalPts(trazos), t0 = performance.now(); (function f(){ const n = Math.min(tot, Math.ceil((performance.now()-t0)/ms*tot)); pintarTrazos(cv, trazos, n); if(n<tot && cv.isConnected) requestAnimationFrame(f); })(); }
+function reproducir(cv, trazos, ms){ const tot = totalPts(trazos), t0 = performance.now(); (function f(){ const n = Math.min(tot, Math.ceil((performance.now()-t0)/ms*tot)); pintarTrazos(cv, trazos, n>=tot?null:n); if(n<tot && cv.isConnected) requestAnimationFrame(f); })(); }
 V.dibujo = () => {
   const y = yoA(), ds = vDib(), pend = ds.find(d=>d.estado==="adivinar" && d.de!==y), mio = ds.find(d=>d.estado==="adivinar" && d.de===y), hechos = ds.filter(d=>d.estado!=="adivinar");
   return `<div class="j2-hero j2-dib"><div class="j2-ico">🎨</div><b>Dibuja y adivina</b><small>Dibuja algo, le llega a ${esc(otraA())} y lo ve dibujarse solo. Si lo adivina, puntitos para las dos.</small>
@@ -122,19 +131,20 @@ window.DIBlienzo = palabra => {
     <div class="row" style="gap:6px;margin-top:6px"><button class="chip j2-g" data-g="3">fino</button><button class="chip j2-g on" data-g="5">medio</button><button class="chip j2-g" data-g="10">gordo</button><span class="grow"></span><button class="ghost" id="dibUndo">↩️</button><button class="ghost" id="dibBorra">🗑️</button></div>
     <div class="row" style="gap:8px;margin-top:10px"><button class="ghost" onclick="cerrar()">Cancelar</button><button class="grow" id="dibEnviar">Enviar a ${esc(otraA())} 💌</button></div></div>`, d=>{
     const cv = d.querySelector("#dibCv"), cnt = d.querySelector("#dibCnt"); let act = null;
-    const repinta = () => { pintarTrazos(cv, trazos.map(t=>({...t, p:cod(t.pts)}))); const n = trazos.reduce((a,t)=>a+t.pts.length,0); cnt.textContent = n>700 ? `${Math.round(n/9)}%` : ""; };
+    const repinta = () => { pintarTrazos(cv, trazos.map(t=>({...t, p:cod(t.pts)}))); const n = trazos.reduce((a,t)=>a+t.pts.length,0); cnt.textContent = n>MAXP*.75 ? `${Math.round(n/MAXP*100)}%` : ""; };
     const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*256, (e.clientY-r.top)/r.height*256]; };
     cv.addEventListener("pointerdown", e=>{ e.preventDefault(); cv.setPointerCapture(e.pointerId); act = {c:col, w:gros, pts:[pt(e)]}; trazos.push(act); repinta(); });
     cv.addEventListener("pointermove", e=>{ if(!act) return; const p = pt(e), u = act.pts[act.pts.length-1]; if(Math.hypot(p[0]-u[0],p[1]-u[1])<2.5) return;
-      if(trazos.reduce((a,t)=>a+t.pts.length,0) > 900){ toast("¡El lienzo está lleno! 🎨"); act=null; return; } act.pts.push(p); repinta(); });
-    const fin = () => { act = null; }; cv.addEventListener("pointerup", fin); cv.addEventListener("pointercancel", fin);
+      if(trazos.reduce((a,t)=>a+t.pts.length,0) > MAXP){ toast("¡El lienzo está lleno! 🎨"); act=null; return; } act.pts.push(p); repinta(); });
+    // al soltar, el trazo se simplifica (misma forma, muchos menos puntos): así cabe un dibujo mucho más largo
+    const fin = () => { if(act && act.pts.length>2) act.pts = simplificar(act.pts, 0.9); act = null; repinta(); }; cv.addEventListener("pointerup", fin); cv.addEventListener("pointercancel", fin);
     d.querySelectorAll(".j2-color").forEach(b=>b.onclick=()=>{ d.querySelectorAll(".j2-color").forEach(x=>x.classList.remove("on")); b.classList.add("on"); col = +b.dataset.i; });
     d.querySelectorAll(".j2-g").forEach(b=>b.onclick=()=>{ d.querySelectorAll(".j2-g").forEach(x=>x.classList.remove("on")); b.classList.add("on"); gros = +b.dataset.g; });
     d.querySelector("#dibUndo").onclick = () => { trazos.pop(); repinta(); };
     d.querySelector("#dibBorra").onclick = () => { trazos = []; repinta(); };
     d.querySelector("#dibEnviar").onclick = () => { if(!trazos.length){ toast("Dibuja algo primero 🙂"); return; }
       const y = yoA(); vDib().unshift({ id:uid(), de:y, palabra, trazos: trazos.map(t=>({c:t.c, w:t.w, p:cod(t.pts)})), estado:"adivinar", intentos:[], fecha:hoy() });
-      S.dibujos = vDib().slice(0,8); cerrar(); guardar(); sonar("envio"); toast(`💌 ¡Enviado! ${otraA()} ya puede adivinarlo`); av(otraA(), "🎨 Te han dibujado algo", `${y} te ha mandado un dibujo. ¿Qué será?`, "dibujo"); };
+      S.dibujos = vDib().slice(0,6); cerrar(); guardar(); sonar("envio"); toast(`💌 ¡Enviado! ${otraA()} ya puede adivinarlo`); av(otraA(), "🎨 Te han dibujado algo", `${y} te ha mandado un dibujo. ¿Qué será?`, "dibujo"); };
     repinta(); });
 };
 window.DIBadivinar = id => { const d = vDib().find(x=>x.id===id), i = $("#dibRes"); if(!d || !i || !i.value.trim()) return; const r = norm(i.value), p = norm(d.palabra);
