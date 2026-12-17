@@ -169,11 +169,13 @@ button:active::after{opacity:1;transition:0s}
 <script src="juegos2.js"></script>
 <script src="capsula.js"></script>
 <script src="sonidos.js"></script>
+<script src="voz.js"></script>
 <script src="cita.js"></script>
 <script src="recetas.js"></script>
 <script src="ticket.js"></script>
 <script src="donde.js"></script>
 <script src="tablero.js"></script>
+<script src="jefes.js"></script>
 <script src="tareas.js"></script>
 <script src="estamos.js"></script>
 <script src="menu.js"></script>
@@ -189,6 +191,7 @@ button:active::after{opacity:1;transition:0s}
 <script src="amor.js"></script>
 <script src="hogar.js"></script>
 <script src="avatares.js"></script>
+<script src="copias.js"></script>
 <script>
 /* ============ Datos y guardado ============ */
 const PERSONAS = ["Vale","Achi"];
@@ -241,7 +244,8 @@ function cargar(){
 function guardar(){
   if(typeof revisarRetos==="function") revisarRetos();
   S.actualizado = Date.now();
-  localStorage.setItem(KEY, JSON.stringify(S));
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ try{ localStorage.removeItem("vachi-copias"); localStorage.setItem(KEY, JSON.stringify(S)); }catch(e2){ try{ localStorage.removeItem("vachi-base"); localStorage.setItem(KEY, JSON.stringify(S)); }catch(e3){} } }
   if (window.nube) window.nube.subir(S);
   pintar();
 }
@@ -283,13 +287,29 @@ function guardar(){
       }
       return clon(l); // conflicto real en un valor simple: gana el cambio de este móvil
     }
+    /* Sin base (app recién instalada, o el móvil borró sus datos): NUNCA gana lo local entero.
+       Antes ganaba el estado de ejemplo de un móvil nuevo y borraba todo lo compartido (17 dic).
+       Ahora manda lo de la nube y solo se suman las cosas locales que no son de ejemplo. */
+    const sinId = x => { if(!esObj(x)) return est(x); const {id, ...r} = x; return est(r); };
+    function unirSinBase(l, r, sem){
+      if(r===undefined) return clon(l);
+      if(esObj(l) && esObj(r)){ const o={}, ss=esObj(sem)?sem:{}; new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{ const v=unirSinBase(l[k], r[k], ss[k]); if(v!==undefined) o[k]=v }); return o; }
+      if(Array.isArray(l) && Array.isArray(r)){
+        const k=i=>(i&&typeof i==="object"&&i.id)?"id:"+i.id:"j:"+est(i), rk=new Set(r.map(k)), semi=new Set((Array.isArray(sem)?sem:[]).map(sinId));
+        return clon(r).concat(clon(l.filter(i=>!rk.has(k(i)) && !semi.has(sinId(i)))));
+      }
+      return clon(r);
+    }
     function aplicarRemoto(remoto){
       const local = JSON.parse(JSON.stringify(S));
-      const fusion = base ? fusionar(base, local, remoto) : (remoto.actualizado>(local.actualizado||0) ? remoto : local);
-      base = clon(remoto); localStorage.setItem("vachi-base", JSON.stringify(base));
+      const fusion = base ? fusionar(base, local, remoto) : unirSinBase(local, remoto, estadoInicial());
       const cambia = !igual(fusion, local);
       S = Object.assign(estadoInicial(), fusion);
-      localStorage.setItem(KEY, JSON.stringify(S));
+      /* orden importante: primero los datos y DESPUÉS la base. Si el móvil se queda sin espacio y
+         la base fuera más nueva que los datos, la fusión creería que se borraron cosas. */
+      base = clon(remoto);
+      try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem("vachi-base", JSON.stringify(base)); }
+      catch(e){ try{ localStorage.removeItem("vachi-copias"); localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem("vachi-base", JSON.stringify(base)); }catch(e2){ try{ localStorage.removeItem("vachi-base"); }catch(e3){} } }
       if(cambia) pintarSeguro();
       return !igual(fusion, remoto);
     }
@@ -301,13 +321,14 @@ function guardar(){
           const doc=await tx.get(ref);
           if(doc.exists){ aplicarRemoto(JSON.parse(doc.data().datos)); }
           let txt=JSON.stringify(S);
-          // Firestore admite 1 MB por documento: si nos pasamos, se van primero los audios más antiguos
-          while(txt.length>950000 && (S.voces||[]).length>1){S.voces.pop();S.historial=S.historial.slice(0,150);txt=JSON.stringify(S);localStorage.setItem(KEY,txt)}
-          if(txt.length>950000) throw new Error("grande");
+          // Firestore admite 1 MB por documento (en bytes UTF-8: tildes y emojis ocupan más): si nos pasamos, se van primero los audios más antiguos
+          const bytes = t => new TextEncoder().encode(t).length;
+          while(bytes(txt)>940000 && ((S.voces||[]).length>1 || S.historial.length>150)){ if((S.voces||[]).length>1) S.voces.pop(); S.historial=S.historial.slice(0,150); txt=JSON.stringify(S); localStorage.setItem(KEY,txt) }
+          if(bytes(txt)>940000) throw new Error("grande");
           tx.set(ref,{datos:txt,t:S.actualizado||Date.now()});
           return txt;
         });
-        base = clon(S); localStorage.setItem("vachi-base", JSON.stringify(base));
+        base = clon(S); try{ localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem("vachi-base", JSON.stringify(base)); }catch(e){ try{ localStorage.removeItem("vachi-base"); }catch(e2){} }
         document.body.classList.remove("sin-nube");
       }catch(e){
         pendiente = true;
