@@ -38,6 +38,7 @@ function pendientes(){
     if(r.para===y && r.estado==="enviada") out.push({ id:"vr"+r.id+r.estado, ico:r.tipo==="verdad"?"💬":"🔥", juego:"Verdad o reto", txt:`${r.de} te manda un${r.tipo==="verdad"?"a verdad":" reto"}`, accion:`VRver('${r.id}')` });
     if(r.de===y && (r.estado==="respondida"||r.estado==="rajada")) out.push({ id:"vr"+r.id+r.estado, ico:"🃏", juego:"Verdad o reto", txt: r.estado==="rajada" ? `${r.para} se ha rajado 🙈` : `${r.para} ha ${r.tipo==="verdad"?"respondido":"cumplido el reto"}`, accion:`VRver('${r.id}')` });
   });
+  try{ if(window.valesPendientes) out.push(...valesPendientes()); }catch(e){}
   return out;
 }
 window.turnosPendientes = pendientes;
@@ -76,7 +77,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
   const env = (n, fn) => { const o = window[n]; if(typeof o!=="function") return; window[n] = function(...a){ const r = (S.rondas||[]).find(x=>x.id===a[0]); const antes = r && JSON.stringify(r); const res = o.apply(this, a); try{ const d = (S.rondas||[]).find(x=>x.id===a[0]); if(d && JSON.stringify(d)!==antes) fn(d, ...a.slice(1)); }catch(e){} return res; }; };
   env("responderRonda", r=>{ sonar("envio"); av(otra(r.sobre), "🧠 ¿Cuánto me conoces?", `${r.sobre} te pregunta: ${corta(r.pregunta,90)}`, "juegos", "conoces-"+r.id); });
   env("adivinarRonda", r=>{ sonar("envio"); toast(`📲 Enviado. ${r.sobre} dirá si has acertado`); av(r.sobre, "🧠 ¡Ya ha respondido!", `${otra(r.sobre)} dice: "${corta(r.adivinanza,60)}". ¿Es correcta?`, "juegos", "conoces-"+r.id); });
-  env("juzgarRonda", (r, ok)=>{ sonar(ok?"exito":"suave"); if(ok && typeof confeti==="function") confeti(); av(otra(r.sobre), ok?"🎉 ¡Has acertado!":"😅 Casi…", ok?`${r.sobre} dice que sí: +10⭐ para ti`:`${r.sobre} respondió: "${corta(r.respuesta,60)}"`, "juegos", "conoces-"+r.id); });
+  env("juzgarRonda", (r, ok)=>{ sonar(ok?"exito":"suave"); if(ok && typeof confeti==="function") confeti(); av(otra(r.sobre), ok?"🎉 ¡Has acertado!":"😅 Casi…", ok?`${r.sobre} dice que sí: +10🪙 para ti`:`${r.sobre} respondió: "${corta(r.respuesta,60)}"`, "juegos", "conoces-"+r.id); });
   env("votarRonda", r=>{ const y = yoA(), o = otraDe(y); sonar("toque");
     if(r.estado==="cerrada") av(o, "🤔 ¡Resultado!", r.votos.Vale===r.votos.Achi?"💞 ¡Habéis pensado lo mismo!":"🙈 No habéis coincidido. Mira quién señaló a quién", "juegos", "probable-"+r.id);
     else av(o, "🤔 ¿Quién es más probable?", `${y} ya ha votado: ${corta(r.pregunta,70)}. ¡Te toca!`, "juegos", "probable-"+r.id); });
@@ -91,7 +92,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     window._vrCarta = { tipo, txt };
     abrir(`<div class="focus"><div class="carta ${tipo} tu-carta"><small>${tipo==="verdad"?"VERDAD":"RETO"}</small><div>${esc(txt)}</div></div>
       <div class="tu-vr-b"><button onclick="VRenviar()">📲 Mandársela a ${esc(otra(yo))}</button>
-      <div class="row" style="gap:8px"><button class="sec grow" onclick="cartaVerdadReto()">🔄 Otra carta</button><button class="ghost grow" onclick="cerrar();darPuntos(yo,3,'Verdad o reto','juego');guardar()">Juntas aquí +3⭐</button></div></div></div>`);
+      <div class="row" style="gap:8px"><button class="sec grow" onclick="cartaVerdadReto()">🔄 Otra carta</button><button class="ghost grow" onclick="cerrar();darPuntos(yo,3,'Verdad o reto','juego');guardar()">Juntas aquí +3🪙</button></div></div></div>`);
   };
   window.VRenviar = ()=>{
     const c = window._vrCarta; if(!c) return; const o = otra(yo);
@@ -112,10 +113,10 @@ document.addEventListener("DOMContentLoaded", ()=>{
     } else if(r.estado==="enviada") pie = `<p class="muted" style="text-align:center">⏳ Esperando a que ${esc(r.para)} ${r.tipo==="verdad"?"responda":"lo cumpla"}…</p>`;
     else if(r.estado==="respondida"){
       pie = `<div class="tu-resp"><small>${esc(r.para)} ${r.tipo==="verdad"?"respondió":"dice que lo ha cumplido"}</small><b>${esc(r.resp || (r.tipo==="reto"?"¡Hecho! ✅":""))}</b></div>
-        ${r.de===y ? `<div class="row" style="margin-top:10px;gap:8px"><button class="ghost grow" onclick="VRcerrar('${id}',false)">Mmm… no cuela 😏</button><button class="grow" onclick="VRcerrar('${id}',true)">¡Vale! +${r.tipo==="verdad"?3:5}⭐ para ${esc(r.para)}</button></div>` : `<p class="muted" style="text-align:center">⏳ ${esc(r.de)} lo tiene que dar por bueno…</p>`}`;
+        ${r.de===y ? `<div class="row" style="margin-top:10px;gap:8px"><button class="ghost grow" onclick="VRcerrar('${id}',false)">Mmm… no cuela 😏</button><button class="grow" onclick="VRcerrar('${id}',true)">¡Vale! +${r.tipo==="verdad"?3:5}🪙 para ${esc(r.para)}</button></div>` : `<p class="muted" style="text-align:center">⏳ ${esc(r.de)} lo tiene que dar por bueno…</p>`}`;
     } else if(r.estado==="rajada"){
       pie = `<div class="tu-resp"><b>🙈 ${esc(r.para)} se ha rajado</b></div>${r.de===y?`<div class="row" style="margin-top:10px"><button class="grow" onclick="VRcerrar('${id}',false)">Vale, te lo perdono 😘</button></div>`:""}`;
-    } else pie = `<div class="tu-resp"><b>${r.ok?`✅ ¡Superado! +${r.tipo==="verdad"?3:5}⭐ para ${esc(r.para)}`:"Cerrada"}</b>${r.resp?`<small style="margin-top:6px">${esc(r.resp)}</small>`:""}</div>`;
+    } else pie = `<div class="tu-resp"><b>${r.ok?`✅ ¡Superado! +${r.tipo==="verdad"?3:5}🪙 para ${esc(r.para)}`:"Cerrada"}</b>${r.resp?`<small style="margin-top:6px">${esc(r.resp)}</small>`:""}</div>`;
     abrir(`<div class="focus">${carta}${pie}</div>`);
   };
   window.VRresponder = (id, rajo)=>{
@@ -131,7 +132,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     r.estado = "cerrada"; r.ok = !!ok;
     if(ok){ darPuntos(r.para, r.tipo==="verdad"?3:5, `Verdad o reto: ${r.tipo}`, "juego"); typeof confeti==="function" && confeti(); }
     cerrar(); guardar(); sonar(ok?"exito":"suave");
-    av(r.para, ok?"🎉 ¡Dado por bueno!":"😏 No ha colado", ok?`+${r.tipo==="verdad"?3:5}⭐ para ti en Verdad o reto`:`${r.de} quiere otra prueba 😏`, "juegos", "vr-"+r.id);
+    av(r.para, ok?"🎉 ¡Dado por bueno!":"😏 No ha colado", ok?`+${r.tipo==="verdad"?3:5}🪙 para ti en Verdad o reto`:`${r.de} quiere otra prueba 😏`, "juegos", "vr-"+r.id);
     if(vista==="juegos") pintar();
   };
 
@@ -170,8 +171,8 @@ function revisar(){
   try{ if(!vistos) vistos = new Set(JSON.parse(sessionStorage.getItem("vachi-turnos")||"[]")); }catch(e){ vistos = new Set(); }
   // resultados que ha decidido la otra (solo un aviso dentro de la app)
   const o = otraDe(y);
-  (S.rondas||[]).forEach(r=>{ if(r.tipo==="conoces" && r.estado==="cerrada" && r.sobre===o) ps.push({ id:"fin"+r.id, ico:r.correcto?"🎉":"😅", juego:"¿Cuánto me conoces?", txt:r.correcto?`${o} dice que has acertado: +10⭐`:`${o} respondió: ${corta(r.respuesta,40)}`, aviso:1 }); });
-  vVR().forEach(r=>{ if(r.para===y && r.estado==="cerrada") ps.push({ id:"fin"+r.id, ico:r.ok?"🎉":"😏", juego:"Verdad o reto", txt:r.ok?`${o} lo da por bueno: +${r.tipo==="verdad"?3:5}⭐`:`${o} dice que no cuela 😏`, aviso:1 }); });
+  (S.rondas||[]).forEach(r=>{ if(r.tipo==="conoces" && r.estado==="cerrada" && r.sobre===o) ps.push({ id:"fin"+r.id, ico:r.correcto?"🎉":"😅", juego:"¿Cuánto me conoces?", txt:r.correcto?`${o} dice que has acertado: +10🪙`:`${o} respondió: ${corta(r.respuesta,40)}`, aviso:1 }); });
+  vVR().forEach(r=>{ if(r.para===y && r.estado==="cerrada") ps.push({ id:"fin"+r.id, ico:r.ok?"🎉":"😏", juego:"Verdad o reto", txt:r.ok?`${o} lo da por bueno: +${r.tipo==="verdad"?3:5}🪙`:`${o} dice que no cuela 😏`, aviso:1 }); });
   const nuevos = ps.filter(t=>!vistos.has(t.id));
   if(nuevos.length && !primera && !document.querySelector("dialog[open]") && !document.getElementById("pl")){
     const t = nuevos[0]; toast(`${t.ico} <b>${esc(t.juego)}</b><br><small>${esc(t.txt)}</small>`, 3500); sonar("envio");
