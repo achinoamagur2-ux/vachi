@@ -171,7 +171,90 @@ document.addEventListener("DOMContentLoaded", ()=>{
   setTimeout(revisarRachas, 4000);
 });
 
+/* ---------- Migración única (Achi, 17 dic): las ⭐ que se ganaron con el sistema viejo
+   por juegos, amor o rachas salen de las metas y pasan a 💗 o 🪙 según su origen.
+   Se calcula con el historial (las últimas 300 entradas); lo más antiguo se queda como ⭐.
+   Ids deterministas ("mig-…") para que nunca se dupliquen corazones ni fichas. ---------- */
+const PERS = ["Vale","Achi"];
+const hashMig = s => { let h = 5381; for(let i=0;i<s.length;i++) h = ((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36); };
+function calcMigracion(){
+  const r = { Vale:{cor:0,fic:0,fuera:0,quita:0}, Achi:{cor:0,fic:0,fuera:0,quita:0}, cor:[], fic:[], n:0 };
+  (S.historial||[]).forEach(h=>{
+    if(!h || typeof h.n!=="number" || h.n<=0 || !PERS.includes(h.quien)) return;
+    const d = destino(h.tipo, h.motivo); if(d==="estrella") return;
+    const q = h.quien, id = "mig-"+hashMig([q,h.n,h.motivo,h.fecha].join("|")), f = h.fecha || new Date().toISOString();
+    if(d==="corazon"){ r[q].cor += h.n; r.cor.push({ id, q, n:h.n, m:String(h.motivo||"").slice(0,60), f }); }
+    else if(d==="ficha"){ r[q].fic += h.n; r.fic.push({ id, q, n:h.n, m:String(h.motivo||"Juego").slice(0,60), f }); }
+    else r[q].fuera += h.n;
+    r[q].quita += h.n; r.n++;
+  });
+  // nunca dejar puntos negativos ni metas ya canjeadas "en deuda"
+  PERS.forEach(q=>{ r[q].quita = Math.min(r[q].quita, Math.max(0, S.puntos[q]||0)); });
+  const antes = (S.puntos.Vale||0)+(S.puntos.Achi||0), gast = S.gastados||0, margen = Math.max(0, antes - gast), tot = r.Vale.quita + r.Achi.quita;
+  if(tot > margen && tot > 0){ const k = margen/tot; PERS.forEach(q=>{ r[q].quita = Math.floor(r[q].quita*k); }); }
+  r.antes = antes; r.despues = antes - r.Vale.quita - r.Achi.quita;
+  return r;
+}
+const migPendiente = () => !S.migracionRec && calcMigracion().n > 0;
+window.MIGver = function(){
+  const r = calcMigracion();
+  if(S.migracionRec){ MIGresumen(); return; }
+  if(!r.n){ toast("Todo está ya en su sitio ✨"); return; }
+  const fila = q => `<div class="mg-p" style="--c:${COLOR[q]}"><b>${q}</b>
+      <div><span>⭐ metas</span><em>${S.puntos[q]||0} → ${(S.puntos[q]||0)-r[q].quita}</em></div>
+      <div><span>💗 al tarro</span><em>+${r[q].cor}</em></div>
+      <div><span>🪙 fichas</span><em>+${r[q].fic}</em></div>
+      ${r[q].fuera?`<div><span>🔥 rachas</span><em>${r[q].fuera} ⭐ ya no cuentan</em></div>`:""}</div>`;
+  abrir(`<div class="mg"><div class="mg-ico">⭐ → 💗 🪙</div><h3>Ordenar los puntos viejos</h3>
+    <p class="muted">Antes los juegos y el amor también daban ⭐ de metas. Ahora las ⭐ son solo de la casa. Así quedaría:</p>
+    <div class="mg-dos">${fila("Vale")}${fila("Achi")}</div>
+    <div class="mg-tot">Juntas: <b>${r.antes}⭐</b> → <b>${r.despues}⭐</b></div>
+    <p class="muted" style="font-size:.8rem">Las metas ya logradas se quedan logradas. Lo de las rachas (check-in, pregunta del día, hucha) ya se cuenta en días. Solo se miran los últimos ${(S.historial||[]).length} puntos del historial; lo más antiguo se queda como ⭐.</p>
+    <div class="row" style="margin-top:12px"><button class="sec grow" onclick="MIGluego()">Ahora no</button><button class="grow" onclick="MIGhacer()">Hacer el cambio ✨</button></div></div>`);
+};
+window.MIGluego = function(){ try{ localStorage.setItem("vachi-mig-luego", hoy()); }catch(e){} cerrar(); toast("Vale, te lo recuerdo mañana. También está en Metas."); };
+window.MIGhacer = function(){
+  if(S.migracionRec){ cerrar(); MIGresumen(); return; }
+  const r = calcMigracion();
+  PERS.forEach(q=>{ S.puntos[q] = (S.puntos[q]||0) - r[q].quita; });
+  const cor = vCor(), ci = new Set(cor.map(c=>c.id)); r.cor.forEach(c=>{ if(!ci.has(c.id)) cor.push(c); });
+  const fl2 = (S.fichasLog = S.fichasLog || []), fi = new Set(fl2.map(c=>c.id)); r.fic.forEach(c=>{ if(!fi.has(c.id)) fl2.push(c); });
+  S.migracionRec = { en:new Date().toISOString(), por:yoA()||"", antes:r.antes, despues:r.despues,
+    Vale:{ quita:r.Vale.quita, cor:r.Vale.cor, fic:r.Vale.fic }, Achi:{ quita:r.Achi.quita, cor:r.Achi.cor, fic:r.Achi.fic } };
+  try{ localStorage.setItem("vachi-mig-visto","1"); }catch(e){}
+  guardar(); cerrar(); sonar("exito"); try{ confeti(); }catch(e){}
+  setTimeout(MIGresumen, 300);
+  try{ avisarA(otra(yoA()||"Achi"), "✨ Puntos ordenados", `Las ⭐ de juegos y amor pasaron a 🪙 y 💗. Metas: ${r.antes}⭐ → ${r.despues}⭐`, "./?v=metas", "migracion"); }catch(e){}
+  try{ pintar(); }catch(e){}
+};
+window.MIGresumen = function(){
+  const m = S.migracionRec; if(!m) return;
+  try{ localStorage.setItem("vachi-mig-visto","1"); }catch(e){}
+  const f = q => `<div class="mg-p" style="--c:${COLOR[q]}"><b>${q}</b><div><span>⭐ que salieron</span><em>−${m[q].quita}</em></div><div><span>💗 al tarro</span><em>+${m[q].cor}</em></div><div><span>🪙 fichas</span><em>+${m[q].fic}</em></div></div>`;
+  abrir(`<div class="mg"><div class="mg-ico">✨</div><h3>Puntos ordenados</h3>
+    <p class="muted">${m.por?esc(m.por)+" lo hizo":"Hecho"} el ${new Date(m.en).toLocaleDateString("es",{day:"numeric",month:"long"})}. Ahora las ⭐ de metas son solo de la casa.</p>
+    <div class="mg-dos">${f("Vale")}${f("Achi")}</div><div class="mg-tot">Juntas: <b>${m.antes}⭐</b> → <b>${m.despues}⭐</b></div>
+    <div class="row" style="margin-top:12px"><button class="sec grow" onclick="cerrar();ir('corazones')">Ver el tarro 💗</button><button class="grow" onclick="cerrar();ir('tiendita')">Ir a la tiendita 🪙</button></div></div>`);
+};
+document.addEventListener("DOMContentLoaded", ()=>{
+  const bm = V.metas;
+  if(bm) V.metas = function(){ const h = bm.apply(this, arguments);
+    return migPendiente() ? `<div class="card mg-aviso" onclick="MIGver()"><span>⭐→💗🪙</span><div><b>Ordenar los puntos viejos</b><small>Los juegos y el amor ya no dan ⭐ de metas. Toca para ver cómo quedaría.</small></div><i>›</i></div>` + h : h; };
+  setTimeout(()=>{ try{
+    if(new URLSearchParams(location.search).has("migrar")){ MIGver(); return; }
+    if(document.querySelector("#dlg[open], #pl, #tt")) return;
+    if(S.migracionRec){ if(!localStorage.getItem("vachi-mig-visto")) MIGresumen(); return; }
+    if(migPendiente() && localStorage.getItem("vachi-mig-luego")!==hoy()) MIGver();
+  }catch(e){} }, 6000);
+});
+
 document.head.insertAdjacentHTML("beforeend", `<style>
+.mg{text-align:center}.mg-ico{font:700 1.6rem Fredoka,system-ui;margin-bottom:4px}
+.mg-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;text-align:left}
+.mg-p{background:#fbf8fd;border-radius:16px;padding:10px;border-top:4px solid var(--c)}.mg-p b{display:block;font:700 1.05rem Fredoka,system-ui;margin-bottom:4px}
+.mg-p div{display:flex;flex-direction:column;padding:3px 0}.mg-p span{font-size:.72rem;color:var(--muted)}.mg-p em{font-style:normal;font-weight:800;font-size:.92rem}
+.mg-tot{background:linear-gradient(90deg,#fff3c4,#ffe1ec);border-radius:14px;padding:8px;font-size:.95rem}
+.mg-aviso{display:flex;align-items:center;gap:10px;cursor:pointer;background:linear-gradient(100deg,#fff3c4,#ffe1ec);border:2px solid #ffd36b}.mg-aviso>span{font:700 1rem Fredoka,system-ui;white-space:nowrap}.mg-aviso div{flex:1}.mg-aviso small{display:block;font-size:.78rem;color:var(--ink2)}.mg-aviso i{font-style:normal;font-size:1.4rem;color:#c93a6f}
 .co-hero{display:flex;align-items:center;gap:8px;padding:16px;border-radius:26px;background:radial-gradient(120% 120% at 0% 0%,#ffe1ec,#fff3f8 50%,#f3efff);border:2px solid #f6c6dc;margin-bottom:8px}
 .co-hero-t{flex:1}.co-hero-t small{display:block;font-weight:800;color:#c93a6f;text-transform:uppercase;font-size:.72rem;letter-spacing:.5px}.co-hero-t b{display:block;font:700 2.6rem/1.05 Fredoka,system-ui;color:#1E1528}
 .co-hero-t span{display:block;font-size:.85rem;color:var(--ink2)}.co-hero-t em{display:block;font-style:normal;font-size:.8rem;margin-top:8px;background:#fff;border-radius:12px;padding:6px 10px;color:#c93a6f;font-weight:700}
