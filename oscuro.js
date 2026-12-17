@@ -36,6 +36,7 @@ function mapa(col, tipo){
   if(tipo==="borde"){ if(l >= .78 && a >= .3) return css(s<.12?275:h, Math.min(s*.5,.3), .24, a); return col; }
   return col;
 }
+const HAY = /#[0-9a-fA-F]{3,8}\b|rgba?\(|\bwhite\b|\bblack\b/;
 const RE = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/g;
 const tipoDe = p => /^(background-color|background-image)$/.test(p) ? "fondo" : /^(color|-webkit-text-fill-color|caret-color)$/.test(p) ? "texto" : /border.*color|outline-color/.test(p) ? "borde" : null;
 
@@ -48,7 +49,9 @@ function convertir(reglas, out){
     const dec = [];
     for(let i=0;i<r.style.length;i++){ const p = r.style[i], t = tipoDe(p); if(!t) continue;
       const v = r.style.getPropertyValue(p); if(!v || v.includes("var(")) continue;
-      const nv = v.replace(RE, m=>mapa(m, t)); if(nv!==v) dec.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
+      /* Se repiten también los colores que no cambian (p. ej. el estado ".on" de un botón):
+         así conservan su prioridad frente a la versión nocturna de la regla base */
+      const nv = v.replace(RE, m=>mapa(m, t)); if(nv!==v || HAY.test(v)) dec.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
     if(dec.length) out.push(`${selectores(r.selectorText)}{${dec.join(";")}}`);
   }
 }
