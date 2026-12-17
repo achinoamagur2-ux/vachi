@@ -38,6 +38,28 @@ function cajaLugares(){
 const km = (a,b) => { const R = 6371, r = Math.PI/180, dl = (b.lat-a.lat)*r, dn = (b.lon-a.lon)*r;
   const h = Math.sin(dl/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
 
+/* Avión que vuela por vuestra ruta, en orden de fechas */
+function avion(visit){ if(visit.length<2) return "";
+  const d = visit.map((b,i)=>{ const x2 = X(b.lon), y2 = Y(b.lat); if(!i) return `M${x2.toFixed(1)} ${y2.toFixed(1)}`; const a = visit[i-1], x1 = X(a.lon), y1 = Y(a.lat), dd = Math.hypot(x2-x1,y2-y1);
+    return `Q${((x1+x2)/2).toFixed(1)} ${((y1+y2)/2 - dd*.3).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; }).join(" ");
+  return `<g class="vj-avion"><animateMotion dur="${Math.min(24, 3.5*(visit.length-1))}s" repeatCount="indefinite" rotate="auto" path="${d}"/><g style="transform:scale(var(--s))"><path d="M11 0 L-5 -3 L-8 -10 L-11 -10 L-9 -2.6 L-14 -2.6 L-16 -6 L-18 -6 L-16.5 0 L-18 6 L-16 6 L-14 2.6 L-9 2.6 L-11 10 L-8 10 L-5 3Z" fill="#fff" stroke="#1e1528" stroke-width="1.4" stroke-linejoin="round"/><circle cx="-24" r="1.6" fill="#f0508c" opacity=".8"/><circle cx="-30" r="1.2" fill="#f0508c" opacity=".5"/></g></g>`; }
+
+/* Banderas para el pasaporte */
+const ISO = {"España":"ES","Chile":"CL","Israel":"IL","Francia":"FR","Italia":"IT","Portugal":"PT","Alemania":"DE","Reino Unido":"GB","Irlanda":"IE","Países Bajos":"NL","Bélgica":"BE","Suiza":"CH","Austria":"AT","Grecia":"GR","Croacia":"HR","Marruecos":"MA","Egipto":"EG","Jordania":"JO","Turquía":"TR","Argentina":"AR","Perú":"PE","Bolivia":"BO","Brasil":"BR","Uruguay":"UY","Colombia":"CO","México":"MX","Estados Unidos":"US","Canadá":"CA","Cuba":"CU","Japón":"JP","China":"CN","Tailandia":"TH","Vietnam":"VN","India":"IN","Indonesia":"ID","Australia":"AU","Nueva Zelanda":"NZ","Islandia":"IS","Noruega":"NO","Suecia":"SE","Dinamarca":"DK","Finlandia":"FI","Polonia":"PL","Chequia":"CZ","República Checa":"CZ","Hungría":"HU","Rumanía":"RO","Escocia":"GB","Ecuador":"EC","Venezuela":"VE","Paraguay":"PY","Costa Rica":"CR","Emiratos Árabes Unidos":"AE","Chipre":"CY","Malta":"MT","Túnez":"TN","Sudáfrica":"ZA","Corea del Sur":"KR","Filipinas":"PH","Andorra":"AD","Mónaco":"MC","Luxemburgo":"LU","Eslovenia":"SI","Montenegro":"ME","Albania":"AL","Georgia":"GE"};
+const bandera = (pais, cc) => { const c = (cc || ISO[pais] || "").toUpperCase(); return c.length===2 ? String.fromCodePoint(...[...c].map(x=>0x1F1E6+x.charCodeAt(0)-65)) : "🌍"; };
+const hashN = t => [...String(t)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0, 7);
+function pasaporteHTML(){
+  const svg = document.getElementById("vjMapa"), m = new Map();
+  (S.lugares||[]).filter(l=>l.estado==="visitado").forEach(l=>{ const i = (svg && window.MUNDO) ? paisDe(l, svg) : -1; const pais = i>=0 ? (ES[MUNDO[i][1]]||MUNDO[i][1]) : (l.pais||"");
+    if(!pais) return; const e = m.get(pais) || {pais, cc:l.cc, n:0, fecha:l.fecha||""}; e.n++; if(l.fecha && (!e.fecha || l.fecha<e.fecha)) e.fecha = l.fecha; if(l.cc) e.cc = l.cc; m.set(pais, e); });
+  const L = [...m.values()].sort((a,b)=>(a.fecha||"9").localeCompare(b.fecha||"9"));
+  if(!L.length) return `<div class="vj-pas-vacio">Cuando marquéis un sitio como "Ya fuimos", aquí aparecerá su sello 🛂</div>`;
+  const COL = ["#f0508c","#7c5cff","#1f8a70","#d9822b","#2f6fd8","#c0392b"];
+  return L.map(e=>{ const h = hashN(e.pais), c = COL[h%COL.length], r = (h%13)-6;
+    return `<div class="vj-sello" style="--c:${c};transform:rotate(${r}deg)"><span class="vj-sello-b">${bandera(e.pais,e.cc)}</span><b>${esc(e.pais.toUpperCase())}</b><small>${e.fecha?new Date(e.fecha+"-15T12:00").toLocaleDateString("es",{month:"short",year:"numeric"}).toUpperCase():"✓"}${e.n>1?` · ${e.n} SITIOS`:""}</small></div>`; }).join("");
+}
+function pintarPasaporte(){ const el = document.getElementById("vjPas"); if(el) el.innerHTML = pasaporteHTML(); }
+
 /* Pines */
 const pin = l => { const v = l.estado==="visitado";
   return `<g class="vj-pin ${v?"v":"s"}" style="transform:translate(${X(l.lon).toFixed(1)}px,${Y(l.lat).toFixed(1)}px) scale(var(--s))" data-id="${l.id}">
@@ -56,7 +78,7 @@ function mapaSVG(){
       <radialGradient id="vj-mar" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#8ec5f2"/></radialGradient></defs>
     <rect x="-1500" y="-1200" width="4000" height="2800" fill="url(#vj-mar)"/><rect x="-1500" y="-1200" width="4000" height="2800" fill="url(#vj-olas)"/>
     <g class="vj-paises">${MUNDO.map(([id,n,d],i)=>`<path d="${d}" data-i="${i}"><title>${esc(ES[n]||n)}</title></path>`).join("")}</g>
-    <g class="vj-rutas">${ruta}</g>
+    <g class="vj-rutas">${ruta}</g>${avion(visit)}
     <g class="vj-pines">${ls.filter(l=>l.estado!=="visitado").map(pin).join("")}${ls.filter(l=>l.estado==="visitado").map(pin).join("")}</g>
   </svg>`;
 }
@@ -64,7 +86,9 @@ function mapaSVG(){
 /* Pinta los países que contienen un sitio (se calcula con la geometría real) */
 const cachePais = {};
 function paisDe(l, svg){
-  const k = l.lat.toFixed(3)+","+l.lon.toFixed(3); if(k in cachePais) return cachePais[k];
+  const k = l.lat.toFixed(3)+","+l.lon.toFixed(3)+(l.pais||""); if(k in cachePais) return cachePais[k];
+  /* si sabemos el país (búsqueda), manda ese nombre y no el polígono del dibujo */
+  if(l.pais){ const j = MUNDO.findIndex(([,n])=>n===l.pais || ES[n]===l.pais); if(j>=0) return cachePais[k] = j; }
   const pt = svg.createSVGPoint ? svg.createSVGPoint() : new DOMPoint(); pt.x = X(l.lon); pt.y = Y(l.lat);
   const p = [...svg.querySelectorAll(".vj-paises path")].find(p=>{ try{ return p.isPointInFill(pt); }catch(e){ return false; } });
   return cachePais[k] = p ? +p.dataset.i : -1;
@@ -72,7 +96,7 @@ function paisDe(l, svg){
 function colorear(){
   const svg = document.getElementById("vjMapa"); if(!svg || svg.dataset.ok) return; svg.dataset.ok = 1;
   (S.lugares||[]).forEach(l=>{ const i = paisDe(l, svg); if(i<0) return; const p = svg.querySelector(`.vj-paises path[data-i="${i}"]`); if(p) p.classList.add(l.estado==="visitado"?"fui":p.classList.contains("fui")?"fui":"sueno"); });
-  conectar(svg);
+  conectar(svg); pintarPasaporte();
   if(destino){ animarA(destino); destino = null; }
 }
 function paisesVisitados(){
@@ -119,14 +143,23 @@ V.viajes = () => {
   const visit = fui.filter(l=>l.fecha).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const kms = Math.round(visit.slice(1).reduce((s,b,i)=>s+km(visit[i],b),0));
   const lista = (tab==="visitado" ? fui.slice().sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||"")) : sue);
+  const vuelta = Math.min(100, kms/40075*100), mes = hoy().slice(0,7);
+  const prox = sue.filter(l=>l.fecha && l.fecha>=mes).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];
+  const dias = prox ? Math.max(0, diasHasta(prox.fecha+"-01")) : 0;
+  let anio = null; const fila = l => { let cab = ""; if(tab==="visitado"){ const a = (l.fecha||"").slice(0,4) || "Sin fecha"; if(a!==anio){ anio = a; cab = `<div class="vj-anio">${a}</div>`; } } return cab; };
   return `
   <div class="vj-hero"><div><small>Nuestro mapa</small><b>${fui.length} sitio${fui.length!==1?"s":""} juntas</b><span>${window.MUNDO?paisesVisitados():"…"} países · ${sue.length} sueño${sue.length!==1?"s":""}${kms?` · ${kms.toLocaleString("es")} km de ruta`:""}</span></div><button onclick="formLugar()">＋ Lugar</button></div>
   <div class="vj-marco">${mapaSVG()}
     ${colocando?`<div class="vj-aviso">📍 Toca el mapa donde está <b>${esc(colocando.nombre||"el sitio")}</b> <button class="small ghost" onclick="VJcancelar()">Cancelar</button></div>`:""}</div>
+  ${prox?`<div class="vj-prox" onclick="VJir('${prox.id}')"><span class="vj-prox-e">${prox.emoji||"✈️"}</span><div class="grow"><small>Próximo viaje</small><b>${esc(prox.nombre)}</b><span>${dias?`faltan ${dias} día${dias!==1?"s":""}`:"¡es este mes!"} · ${new Date(prox.fecha+"-15T12:00").toLocaleDateString("es",{month:"long",year:"numeric"})}</span></div><div class="vj-prox-n">${dias||"🎉"}</div></div>`:""}
   <div class="vj-reg">${Object.entries(REGIONES).map(([k,r])=>`<button onclick="VJregion('${k}')">${r[4]}</button>`).join("")}${ls.length?`<button onclick="VJregion('nuestros')">💞 Lo nuestro</button>`:""}</div>
   <div class="vj-ley"><span><i style="background:#f0508c"></i>Ya fuimos</span><span><i style="background:#7c5cff"></i>Queremos ir</span><span class="muted">Pellizca para hacer zoom</span></div>
+  <div class="card vj-vuelta"><div class="row" style="justify-content:space-between"><b>🌍 La vuelta al mundo juntas</b><span class="muted">${vuelta.toFixed(vuelta<10?1:0)}%</span></div>
+    <div class="vj-barra"><i style="width:${Math.max(vuelta,1.5)}%"></i><span style="left:${Math.max(vuelta,1.5)}%">✈️</span></div>
+    <small class="muted">${kms?`${kms.toLocaleString("es")} km de ${(40075).toLocaleString("es")} km`:"Poned fecha a los viajes para trazar la ruta"}</small></div>
+  <div class="card"><h2 style="margin:0 0 4px">🛂 Nuestro pasaporte</h2><div class="vj-pas" id="vjPas">${pasaporteHTML()}</div></div>
   <div class="card"><div class="vj-tabs"><button class="${tab==="visitado"?"on":""}" onclick="VJtab('visitado')">❤️ Ya fuimos (${fui.length})</button><button class="${tab!=="visitado"?"on":""}" onclick="VJtab('sueno')">⭐ Queremos ir (${sue.length})</button></div>
-    ${lista.length ? lista.map(l=>`<div class="vj-it" onclick="VJir('${l.id}')"><span class="e">${l.emoji||(l.estado==="visitado"?"📍":"✨")}</span><div class="grow"><b>${esc(l.nombre)}</b><small>${esc(l.pais||"")}${l.fecha?` · ${new Date(l.fecha+"-15T12:00").toLocaleDateString("es",{month:"short",year:"numeric"})}`:""}${l.quien&&l.quien!=="Ambas"?` · ${esc(l.quien)}`:""}</small></div><button class="small ghost" onclick="event.stopPropagation();verLugar('${l.id}')">›</button></div>`).join("")
+    ${lista.length ? lista.map(l=>`${fila(l)}<div class="vj-it" onclick="VJir('${l.id}')"><span class="e">${l.emoji||(l.estado==="visitado"?"📍":"✨")}</span><div class="grow"><b>${esc(l.nombre)}</b><small>${esc(l.pais||"")}${l.fecha?` · ${new Date(l.fecha+"-15T12:00").toLocaleDateString("es",{month:"short",year:"numeric"})}`:""}${l.quien&&l.quien!=="Ambas"?` · ${esc(l.quien)}`:""}</small></div><button class="small ghost" onclick="event.stopPropagation();verLugar('${l.id}')">›</button></div>`).join("")
       : `<div class="empty">${tab==="visitado"?"Añadid los sitios donde ya habéis estado juntas 💞":"¿A dónde os gustaría ir? Apuntadlo aquí ✨"}</div>`}
   </div>`;
 };
@@ -175,7 +208,7 @@ window.VJbuscar = async () => {
     box.innerHTML = resultados.length ? resultados.map((x,i)=>`<button class="vj-r" onclick="VJelegir(${i})"><b>${esc(x.name||x.display_name.split(",")[0])}</b><small>${esc(x.display_name.split(",").slice(1,4).join(",").trim())}</small></button>`).join("") : `<div class="muted">No lo encuentro. Prueba a marcarlo en el mapa 📍</div>`;
   }catch(e){ box.innerHTML = `<div class="muted">Sin conexión. Puedes marcarlo tocando el mapa 📍</div>`; }
 };
-window.VJelegir = i => { const x = resultados[i]; const l = {...window._VJ, nombre: $("#vjN").value.trim() || x.name || x.display_name.split(",")[0], lat:+(+x.lat).toFixed(4), lon:+(+x.lon).toFixed(4), pais:(x.address||{}).country||""};
+window.VJelegir = i => { const x = resultados[i]; const l = {...window._VJ, nombre: $("#vjN").value.trim() || x.name || x.display_name.split(",")[0], lat:+(+x.lat).toFixed(4), lon:+(+x.lon).toFixed(4), pais:(x.address||{}).country||"", cc:((x.address||{}).country_code||"").toUpperCase()};
   leerForm(l); formLugar(null, l); };
 function leerForm(l){ const e = document.querySelector('.vj-tabs [data-e].on'), q = document.querySelector('.hu-q.on'), em = document.querySelector('.vj-emos .on');
   if($("#vjN")) l.nombre = $("#vjN").value.trim() || l.nombre; if(e) l.estado = e.dataset.e; if(q) l.quien = q.dataset.p; l.emoji = em ? em.textContent : ""; if($("#vjF")) l.fecha = $("#vjF").value; if($("#vjNota")) l.nota = $("#vjNota").value.trim(); return l; }
@@ -205,7 +238,19 @@ const st = document.createElement("style"); st.textContent = `
 .vj-marco{position:relative;border-radius:24px;overflow:hidden;border:3px solid #1e1528;box-shadow:0 14px 30px #1e152826;background:#9fd0f7;aspect-ratio:4/3}
 .vj-mapa{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .vj-paises path{fill:#fbf3e4;stroke:#d9c6a6;stroke-width:.35;vector-effect:non-scaling-stroke;transition:fill .6s}
-.vj-paises path.sueno{fill:#e3d9ff}.vj-paises path.fui{fill:#ffc2cf}
+.vj-paises path.sueno{fill:#ddd0ff}.vj-paises path.fui{fill:#ffadc1;stroke:#f0508c}
+.vj-avion{pointer-events:none;filter:drop-shadow(0 2px 1.5px #1e152855)}
+.vj-prox{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:12px 14px;border-radius:20px;background:linear-gradient(120deg,#1e1528,#3b2a63);color:#fff;cursor:pointer;box-shadow:0 10px 22px #1e152833}
+.vj-prox small{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;opacity:.7}.vj-prox b{display:block;font-family:Fredoka,system-ui;font-size:1.2rem}.vj-prox span{font-size:.78rem;opacity:.85}
+.vj-prox-e{font-size:1.8rem;width:48px;height:48px;display:grid;place-items:center;background:#ffffff1a;border-radius:16px}.vj-prox-n{font-family:Fredoka,system-ui;font-size:1.9rem;font-weight:700;color:#ffd36b}
+.vj-vuelta b{font-size:.95rem}.vj-barra{position:relative;height:12px;border-radius:99px;background:#f1ecf7;margin:10px 0 6px;overflow:visible}.vj-barra i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#ff7a8a,#f0508c,#7c5cff)}
+.vj-barra span{position:absolute;top:50%;transform:translate(-50%,-55%);font-size:1.1rem}
+.vj-pas{display:flex;flex-wrap:wrap;gap:12px 10px;padding:10px 4px 4px;background:repeating-linear-gradient(0deg,#fbf6ea 0 22px,#f3ead6 22px 23px);border-radius:14px}
+.vj-sello{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;padding:8px 10px;border:2.5px dashed var(--c);border-radius:46% / 40%;color:var(--c);background:#ffffffa8;text-align:center;font-family:'Plus Jakarta Sans',system-ui;animation:vj-sello .5s cubic-bezier(.2,1.6,.4,1) both}
+.vj-sello b{font-size:.72rem;letter-spacing:.08em;line-height:1.1}.vj-sello small{font-size:.58rem;font-weight:800;letter-spacing:.06em;opacity:.85}.vj-sello-b{font-size:1.4rem;line-height:1.2}
+@keyframes vj-sello{from{opacity:0;scale:1.6}to{opacity:1;scale:1}}
+.vj-pas-vacio{font-size:.82rem;color:var(--muted);padding:8px}
+.vj-anio{font-family:Fredoka,system-ui;font-weight:700;font-size:.9rem;color:#f0508c;padding:10px 0 2px;border-bottom:1px dashed #f3d6e1}
 .vj-ruta{fill:none;stroke:#f0508c;stroke-width:1.6;stroke-dasharray:4 4;vector-effect:non-scaling-stroke;animation:vj-ruta 1.2s linear infinite}@keyframes vj-ruta{to{stroke-dashoffset:-16}}
 .vj-pin{cursor:pointer;transform-box:view-box;filter:drop-shadow(0 1.5px 1px #1e152855)}
 .vj-onda{animation:vj-onda 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes vj-onda{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
