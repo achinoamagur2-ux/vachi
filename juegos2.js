@@ -15,7 +15,7 @@ window.EXTRAS_INICIAL = () => ({ ...base(), senala: [], dibujos: [], cocinaRetos
 (function(){
 const yoA = () => { try{ return yo }catch(e){ return "" } };
 const otraA = () => { try{ return otra(yo) }catch(e){ return "" } };
-const av = (para, t, c, tag) => { try{ window.avisarA && window.avisarA(para, t, c, "./", tag); }catch(e){} };
+const av = (para, t, c, tag) => { try{ window.avisarA && window.avisarA(para, t, c, "./?v="+({senala:"senala",dibujo:"dibujo",cocina:"cocinaciegas",trivia:"trivia"}[tag]||"juegos"), tag); }catch(e){} };
 const azar = a => a[Math.floor(Math.random()*a.length)];
 const mezcla = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zñ0-9 ]/g,"").replace(/\s+/g," ").trim();
