@@ -223,13 +223,15 @@ V.donde = () => {
   const otraP = yo ? otra(yo) : "Vale";
   const pendientesParaMi = (S.ayudasDonde||[]).filter(a=>!a.resp&&a.de!==yo);
   const misPend = (S.ayudasDonde||[]).filter(a=>a.de===yo&&!a.resp);
-  const salvada = (S.ayudasDonde||[]).filter(a=>a.de===yo&&a.resp).length;
+  const salvada = (S.ayudasDonde||[]).filter(a=>a.de===yo&&a.resp&&!a.resp.novisto).length;
+  const noVistas = (S.ayudasDonde||[]).filter(a=>a.de===yo&&a.resp&&a.resp.novisto&&!a.visto);
   const res = busca ? buscar(busca) : [];
   const obj = foco ? cosaPorId(foco) : null;
   return `
   <div class="dn-hero"><div><small>${(S.cosas||[]).length} cosas guardadas · ${muebles().length} muebles</small><b>¿Dónde está…?</b>
     <span>${salvada?`${otraP} te ha salvado ${salvada} ${salvada===1?"vez":"veces"} 🦸‍♀️`:"El mapa del tesoro de casa"}</span></div><div class="dn-lupa">🔎</div></div>
-  ${pendientesParaMi.map(a=>`<div class="dn-sos"><div class="latido">🆘</div><div class="grow"><b>${esc(a.de)} busca: ${esc(a.que)}</b><small>Toca el mueble donde está y lo guardo</small></div><button onclick="responderAyuda('${a.id}')">Responder</button></div>`).join("")}
+  ${pendientesParaMi.map(a=>`<div class="dn-sos"><div class="latido">🆘</div><div class="grow"><b>${esc(a.de)} busca: ${esc(a.que)}</b><small>Toca el mueble donde está y lo guardo</small></div><div class="dn-sos-b"><button onclick="responderAyuda('${a.id}')">Sé dónde está</button><button class="ghost" onclick="noLoHeVisto('${a.id}')">No lo he visto 🤷</button></div></div>`).join("")}
+  ${noVistas.map(a=>`<div class="dn-espera dn-novisto">🤷 <b>${esc(a.resp.por)}</b> tampoco ha visto <b>${esc(a.que)}</b>${a.resp.nota?`<br><small>💭 «${esc(a.resp.nota)}»</small>`:""}<div class="row" style="gap:6px;margin-top:8px"><button class="small" onclick="dnNoVistoOk('${a.id}',1)">¡Ya lo encontré! 🎉</button><button class="small ghost" onclick="dnNoVistoOk('${a.id}')">Vale, gracias</button></div></div>`).join("")}
   ${misPend.map(a=>`<div class="dn-espera">⏳ Esperando a que ${esc(otraP)} te diga dónde está <b>${esc(a.que)}</b>…</div>`).join("")}
   ${modo==="responder"?`<div class="dn-modo">👆 Toca el mueble donde está <b>${esc(((S.ayudasDonde||[]).find(a=>a.id===DN_RESP)||{}).que||"")}</b> <button class="ghost" onclick="dnModo('ver')">Cancelar</button></div>`:""}
   ${modo==="editar"?`<div class="dn-modo">✏️ Arrastra habitaciones y muebles. El círculo rosa cambia el tamaño. <button onclick="dnModo('ver')">Listo ✓</button></div>`:`
@@ -294,6 +296,19 @@ window.enviarRespuestaDonde = mId => {
   if(window.avisarA) avisarA(a.de,`📍 ${a.que}: ${rutaDe(c)}`,nota||`${yo} te lo ha dejado apuntado en el plano`,"./?v=donde","donde-"+sinT(a.que));
   toast(`💌 Se lo dije a ${a.de} y quedó guardado`);
 };
+
+
+/* «No lo he visto» (idea de Vale): la otra contesta aunque no sepa dónde está */
+window.noLoHeVisto = id => { const a=(S.ayudasDonde||[]).find(x=>x.id===id); if(!a) return;
+  abrir(`<h3 style="margin-top:0">🤷 ${esc(a.que)}</h3><div class="muted">Le digo a ${esc(a.de)} que no lo has visto.</div>
+    <label>¿Alguna pista? (opcional)</label><input id="dnPista" placeholder="Quizás en el coche, o en la mochila…">
+    <div class="row" style="margin-top:12px;gap:8px"><button class="sec" onclick="cerrar()">Cancelar</button><button style="flex:1" onclick="enviarNoVisto('${id}')">Enviar a ${esc(a.de)} 💌</button></div>`,d=>setTimeout(()=>d.querySelector("#dnPista").focus(),50)); };
+window.enviarNoVisto = id => { const a=(S.ayudasDonde||[]).find(x=>x.id===id); if(!a) return; const nota=($("#dnPista")||{}).value?.trim()||"";
+  a.resp={por:yo,novisto:true,nota,fecha:new Date().toISOString()}; guardar(); cerrar(); pintar();
+  if(window.avisarA) avisarA(a.de,`🤷 ${yo} no ha visto: ${a.que}`,nota?`Pista: ${nota}`:"Tendréis que buscarlo juntas 🔦","./?v=donde","donde-"+sinT(a.que));
+  toast(`💌 Le he dicho a ${a.de} que no lo has visto`); };
+window.dnNoVistoOk = (id, encontrado) => { const a=(S.ayudasDonde||[]).find(x=>x.id===id); if(!a) return; a.visto=1; guardar();
+  if(encontrado){ busca=a.que; pintar(); toast("🎉 ¡Genial! Dime dónde estaba para la próxima vez: búscalo y toca «Ya sé dónde está ahora», o apúntalo con ＋"); } else pintar(); };
 
 /* Abrir un mueble (la cajita) */
 window.abrirMueble = id => {
@@ -374,12 +389,14 @@ new MutationObserver(()=>{ try{ if(vista==="donde") conectarPlano(); }catch(e){}
 window.DN_RESP_get = () => DN_RESP;
 (function(){ const b=window.avisosSuaves; window.avisosSuaves=function(){ const a=b?b():[];
   const p=yo?(S.ayudasDonde||[]).filter(x=>!x.resp&&x.de!==yo):[]; if(p.length) a.unshift(["🆘",`${p[0].de} no encuentra: ${p[0].que}. ¿Le dices dónde está?`,"ir('donde')"]);
-  const r=yo?(S.ayudasDonde||[]).filter(x=>x.de===yo&&x.resp&&!x.visto):[]; if(r.length){const c=cosaPorId(r[0].resp.cosa); if(c) a.unshift(["📍",`${c.nombre}: ${rutaDe(c)}${c.nota?" · "+c.nota:""}`,`(()=>{const x=S.ayudasDonde.find(y=>y.id==='${r[0].id}');x.visto=1;guardar();ir('donde');dnFoco('${c.id}')})()`])}
+  const nv=yo?(S.ayudasDonde||[]).filter(x=>x.de===yo&&x.resp&&x.resp.novisto&&!x.visto):[]; if(nv.length) a.unshift(["🤷",`${nv[0].resp.por} tampoco ha visto: ${nv[0].que}`,"ir('donde')"]);
+  const r=yo?(S.ayudasDonde||[]).filter(x=>x.de===yo&&x.resp&&!x.resp.novisto&&!x.visto):[]; if(r.length){const c=cosaPorId(r[0].resp.cosa); if(c) a.unshift(["📍",`${c.nombre}: ${rutaDe(c)}${c.nota?" · "+c.nota:""}`,`(()=>{const x=S.ayudasDonde.find(y=>y.id==='${r[0].id}');x.visto=1;guardar();ir('donde');dnFoco('${c.id}')})()`])}
   return a; }; })();
 (function(){ const b=V.mas; V.mas=()=>b().replace('<div class="grid2">',`<div class="grid2"><button class="tile tile-donde" onclick="ir('donde')"><span>🗝️</span><b>¿Dónde está…?</b><small>${(S.cosas||[]).length} cosas en el plano</small></button>`); })();
 
 /* ---------- Estilos ---------- */
 const st=document.createElement("style");st.textContent=`
+.dn-sos-b{display:flex;flex-direction:column;gap:6px}.dn-sos-b button{white-space:nowrap}.dn-sos-b .ghost{font-size:.8rem;padding:6px 10px}.dn-novisto small{opacity:.85}
 .dn-hero{display:flex;align-items:center;gap:12px;padding:18px;border-radius:24px;background:radial-gradient(120% 140% at 0% 0%,#3b2a55,#1e1528);color:#fff;margin-bottom:12px;position:relative;overflow:hidden}
 .dn-hero::after{content:"";position:absolute;inset:auto -30px -40px auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(#ffd36b55,transparent 70%)}
 .dn-hero>div:first-child{flex:1;z-index:1}.dn-hero small{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:700}
