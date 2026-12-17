@@ -167,6 +167,8 @@ button:active::after{opacity:1;transition:0s}
 <script src="emojis.js"></script>
 <script src="extras.js"></script>
 <script src="juegos2.js"></script>
+<script src="pelea.js"></script>
+<script src="turnos.js"></script>
 <script src="capsula.js"></script>
 <script src="sonidos.js"></script>
 <script src="voz.js"></script>
@@ -300,9 +302,28 @@ function guardar(){
       }
       return clon(r);
     }
+    /* Los puntos son contadores: si los dos móviles suman a la vez, se suman las dos cosas
+       (antes ganaba un móvil y se perdían los puntos del otro). Sin base, se recuperan los puntos
+       de las entradas del historial que este móvil tiene y la nube aún no (17 dic, Vale: "no suma puntos"). */
+    function sumarPuntos(f, b, l, r){
+      try{
+        if(!esObj(f.puntos)) return;
+        if(b){
+          PERSONAS.forEach(p=>{ const bb=(b.puntos||{})[p], ll=(l.puntos||{})[p], rr=(r.puntos||{})[p];
+            if([bb,ll,rr].every(x=>typeof x==="number") && ll!==bb && rr!==bb) f.puntos[p] = rr + (ll-bb); });
+        } else {
+          const kh = h=>[h.quien,h.n,h.motivo,h.fecha].join("|"), rh = (r.historial||[]), rk = new Set(rh.map(kh));
+          const desde = rh.length>=150 ? rh.reduce((m,h)=>h.fecha<m?h.fecha:m, "9999") : "";
+          const semilla = new Set((estadoInicial().historial||[]).map(kh));
+          (l.historial||[]).forEach(h=>{ if(h && typeof h.n==="number" && PERSONAS.includes(h.quien) && !rk.has(kh(h)) && !semilla.has(kh(h)) && h.fecha>=desde)
+            f.puntos[h.quien] = (f.puntos[h.quien]||0) + h.n; });
+        }
+      }catch(e){}
+    }
     function aplicarRemoto(remoto){
       const local = JSON.parse(JSON.stringify(S));
       const fusion = base ? fusionar(base, local, remoto) : unirSinBase(local, remoto, estadoInicial());
+      sumarPuntos(fusion, base, local, remoto);
       const cambia = !igual(fusion, local);
       S = Object.assign(estadoInicial(), fusion);
       /* orden importante: primero los datos y DESPUÉS la base. Si el móvil se queda sin espacio y
