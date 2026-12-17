@@ -164,8 +164,8 @@ function previa(it, q){
 }
 
 /* ---------- la tienda ---------- */
-let estante = "oferta";
-const ESTANTES = [["oferta","✨","Novedades"],["armario","👗","Armario"],["combate","🥊","Combate"],["cartas","🎟️","Cartas"],["deco","🏡","Decoración"]];
+let estante = (()=>{ try{ return new URLSearchParams(location.search).get("estante") || "oferta"; }catch(e){ return "oferta"; } })();
+const ESTANTES = [["oferta","✨","Novedades"],["mio","🎒","Lo mío"],["armario","👗","Armario"],["combate","🥊","Combate"],["cartas","🎟️","Cartas"],["deco","🏡","Decoración"]];
 function puestito(y){
   const o = otraDe(y);
   return `<div class="fi-puesto">
@@ -202,6 +202,31 @@ function tarjeta(it, y){
 }
 function activo(it){ const d = S.deco||{}; if(it.slot==="tema") return d.tema===it.id; if(it.slot==="marco") return d.marco===it.id; if(it.slot==="sticker") return (d.stickers||[]).includes(it.id); return false; }
 function grupo(titulo, items, y, nota){ return items.length ? `<div class="fi-grupo"><h3>${titulo}</h3>${nota?`<p class="muted fi-nota">${nota}</p>`:""}<div class="fi-grid">${items.map(i=>tarjeta(i,y)).join("")}</div></div>` : ""; }
+/* ---------- 🎒 Lo mío: todo lo comprado, con su botón y para qué sirve (Achi: "si compré algo, ¿ahora qué hago?") ---------- */
+const DONDE = { cabeza:"Se ve en tu mascota: Inicio, metas, juegos y combate", ropa:"Se ve en tu mascota: Inicio, metas, juegos y combate",
+  traje:"Lo llevas al pelear en Vachi Combate", golpe:"Sale al pulsar ✨ (especial) en Vachi Combate", escenario:"Elígelo en «Escenario» al empezar un combate",
+  tema:"Cambia los colores de la app en los dos móviles", marco:"Decora las ventanitas de las mascotas en Inicio", sticker:"Pegado en la puerta de la nevera (pestaña Nevera)" };
+function accionMia(it, y){
+  if(POR_PERSONA.has(it.slot)) return vestido(y, it.slot)===it.id ? `<button class="small ghost" onclick="event.stopPropagation();FIponer('${it.id}')">Quitármelo</button>` : `<button class="small" onclick="event.stopPropagation();FIponer('${it.id}')">${it.slot==="golpe"?"Usar":"Ponérmelo"} ✨</button>`;
+  if(it.slot==="escenario") return `<button class="small" onclick="event.stopPropagation();PLabrir();PLopc('escena','${it.esc}')">🥊 Jugar</button>`;
+  return activo(it) ? `<button class="small ghost" onclick="event.stopPropagation();FIdeco('${it.id}')">Quitar</button>` : `<button class="small" onclick="event.stopPropagation();FIdeco('${it.id}')">Usar ✨</button>`;
+}
+function loMio(y){
+  const mios = ITEMS.filter(it=>it.slot!=="vale" && (POR_PERSONA.has(it.slot) ? tiene(it.id, y) : tiene(it.id)));
+  const fila = it => { const reg = POR_PERSONA.has(it.slot) && vTienda().find(t=>t.item===it.id && t.para===y && t.de!==y);
+    const on = POR_PERSONA.has(it.slot) ? vestido(y, it.slot)===it.id : activo(it);
+    return `<div class="fi-mio${on?" on":""}" onclick="FIver('${it.id}')"><div class="fi-mio-p">${previa(it, y)}</div><div class="grow"><b>${esc(it.nom)}</b><small>${reg?`🎁 Regalo de ${esc(reg.de)} · `:""}${on?"✓ En uso · ":""}${DONDE[it.slot]||""}</small></div>${accionMia(it, y)}</div>`; };
+  const grupos = [["👗 Para tu mascota", ["cabeza","ropa"]], ["🥊 Para el combate", ["traje","golpe","escenario"]], ["🏡 Decoración de casa", ["tema","marco","sticker"]]];
+  const vales = misVales(y);
+  return `<div class="fi-guia"><b>¿Compraste algo? Así se usa:</b>
+      <span>👗 <b>Ropa y gorros</b>: se ponen solos al comprarlos. Aquí puedes quitártelos o cambiarlos.</span>
+      <span>🥊 <b>Golpes y trajes</b>: abre Vachi Combate y pulsa ✨ para el especial. <b>Escenarios</b>: elígelos antes de empezar.</span>
+      <span>🎟️ <b>Cartas</b>: pulsa «Canjear» cuando quieras y a la otra le llega el aviso. Ella pulsa «¡Hecho!» al cumplirla.</span>
+      <span>🏡 <b>Decoración</b>: se pone sola en los dos móviles. Los stickers están en la puerta de la nevera.</span></div>
+    ${vales || ""}
+    ${grupos.map(([t,sl])=>{ const l = mios.filter(i=>sl.includes(i.slot)); return l.length ? `<div class="fi-grupo"><h3>${t}</h3>${l.map(fila).join("")}</div>` : ""; }).join("")}
+    ${!mios.length && !vales ? `<div class="empty">Aún no tienes nada. ¡Juega un rato, gana 🪙 y date un capricho! 🎲</div>` : ""}`;
+}
 function contenido(y){
   const vis = ITEMS.filter(enTemporada);
   if(estante==="oferta"){
@@ -213,6 +238,7 @@ function contenido(y){
       ${misVales(y)}
       ${marcadorHTML()}`;
   }
+  if(estante==="mio") return loMio(y);
   if(estante==="armario") return `<div class="fi-espejo"><svg viewBox="-110 -125 220 240">${mascota(y)}</svg><div><b>Tu mascota ahora</b><small>Se ve en Inicio, en las metas, en los juegos y en el combate. En días de fiesta manda el disfraz de la fiesta.</small>${(vestido(y,"cabeza")||vestido(y,"ropa"))?`<button class="small ghost" onclick="FIquitarTodo()">Quitármelo todo</button>`:""}${vestido("Vale","ropa")==="pijama"&&vestido("Achi","ropa")==="pijama"?`<em class="fi-juego">💞 ¡Vais en pijama a juego!</em>`:""}</div></div>
     ${grupo("🎩 Para la cabeza", vis.filter(i=>i.estante==="armario"&&i.slot==="cabeza"), y)}${grupo("👕 Ropa", vis.filter(i=>i.estante==="armario"&&i.slot==="ropa"), y)}`;
   if(estante==="combate") return grupo("🏟️ Escenarios", vis.filter(i=>i.slot==="escenario"), y, "Se desbloquean para las dos.") + grupo("🥋 Trajes de combate", vis.filter(i=>i.slot==="traje"), y, "Solo se ven en Vachi Combate.") + grupo("💥 Golpes especiales", vis.filter(i=>i.slot==="golpe"), y, "Cambian el dibujo de tu ataque especial ✨.") + `<button class="fi-jugar" onclick="PLabrir()">🥊 Ir a Vachi Combate</button>`;
@@ -255,18 +281,21 @@ window.FIcomprar = (id, para) => {
   const o = otraDe(y);
   try{
     if(it.slot==="vale") avisarA(o, `🎟️ ${y} tiene un vale`, `"${it.nom}". Lo canjeará cuando quiera 😏`, "./?v=tiendita", "vale");
-    else if(para===o) avisarA(o, "🎁 ¡Un regalo de la tiendita!", `${y} te ha regalado: ${it.nom}`, "./?v=tiendita", "tiendita");
+    else if(para===o) avisarA(o, "🎁 ¡Un regalo de la tiendita!", `${y} te ha regalado: ${it.nom}. Póntelo en 🎒 Lo mío`, "./?v=tiendita&estante=mio", "tiendita");
     else if(para==="Ambas") avisarA(o, "✨ Novedad en casa", `${y} ha comprado: ${it.nom}`, "./?v=tiendita", "tiendita");
   }catch(e){}
 };
 function animCompra(it, para, y){
   const el = document.createElement("div"); el.className = "fi-compra";
   const txt = it.slot==="vale" ? "¡Vale guardado!" : para===y ? "¡Es tuyo!" : para==="Ambas" ? "¡Para las dos!" : `¡Regalo para ${para}!`;
-  el.innerHTML = `<div class="fi-compra-in"><div class="fi-compra-bolsa"><svg viewBox="-60 -70 120 130"><path d="M-40 -30 H40 L48 52 H-48Z" fill="#F0508C"/><path d="M-40 -30 H40 L42 -18 H-42Z" fill="#c93a6f"/><path d="M-18 -30 V-44 Q0 -66 18 -44 V-30" stroke="#1E1528" stroke-width="5" fill="none"/><path transform="translate(0 14) scale(2)" d="${CORAZON}" fill="#ffd36b"/></svg><div class="fi-compra-item">${previa(it, para==="Ambas"||it.slot==="vale"?y:para)}</div></div><b>${txt}</b><small>${esc(it.nom)}</small></div>`;
+  const pista = it.slot==="vale" ? `Está en 🎒 Lo mío: pulsa «Canjear» cuando quieras` : (para!==y && para!=="Ambas") ? `A ${esc(para)} le llega el aviso y se lo pone desde 🎒 Lo mío`
+    : it.slot==="cabeza"||it.slot==="ropa" ? "Ya lo llevas puesto ✨ Míralo en Inicio" : it.slot==="traje" ? "Ya lo llevas en Vachi Combate 🥋" : it.slot==="golpe" ? "Ya es tu especial: pulsa ✨ en Vachi Combate"
+    : it.slot==="escenario" ? "Elígelo en «Escenario» al empezar un combate" : it.slot==="sticker" ? "Ya está pegado en la puerta de la nevera 🧲" : "Ya está puesto en los dos móviles ✨";
+  el.innerHTML = `<div class="fi-compra-in"><div class="fi-compra-bolsa"><svg viewBox="-60 -70 120 130"><path d="M-40 -30 H40 L48 52 H-48Z" fill="#F0508C"/><path d="M-40 -30 H40 L42 -18 H-42Z" fill="#c93a6f"/><path d="M-18 -30 V-44 Q0 -66 18 -44 V-30" stroke="#1E1528" stroke-width="5" fill="none"/><path transform="translate(0 14) scale(2)" d="${CORAZON}" fill="#ffd36b"/></svg><div class="fi-compra-item">${previa(it, para==="Ambas"||it.slot==="vale"?y:para)}</div></div><b>${txt}</b><small>${esc(it.nom)}</small><em class="fi-pista">${pista}</em></div>`;
   for(let i=0;i<10;i++){ const c = document.createElement("i"); c.className = "fi-moneda-vuela"; c.textContent = "🪙"; c.style.setProperty("--x", (Math.random()*200-100)+"px"); c.style.animationDelay = (i*60)+"ms"; el.appendChild(c); }
   el.onclick = () => el.remove(); document.body.appendChild(el); sonar("monedas"); setTimeout(()=>sonar("exito"), 500);
   try{ confeti(); }catch(e){}
-  setTimeout(()=>{ el.classList.add("fuera"); setTimeout(()=>el.remove(), 400); }, 2300); pintar();
+  setTimeout(()=>{ el.classList.add("fuera"); setTimeout(()=>el.remove(), 400); }, 3600); pintar();
 }
 window.FIponer = id => { const y = yoA(); if(!y) return; const it = ITEMS.find(i=>i.id===id); if(!it) return;
   const cur = vestido(y, it.slot); S.vestir = { ...(S.vestir||{}), [y]: { ...((S.vestir||{})[y]||{}), [it.slot]: cur===id ? null : id } };
@@ -450,6 +479,10 @@ body.marco-neon .vivo .esc,.fi-marco-prev.marco-neon .esc{border:2px solid #7ff0
 .fi-det-b{display:flex;flex-direction:column;gap:8px}.fi-comprar{background:linear-gradient(180deg,#ffe58a,#ffb84a)!important;color:#5a3a06!important;font-weight:800;box-shadow:0 4px 0 #c97a1a!important}
 .fi-no{animation:fi-no .4s}@keyframes fi-no{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .fi-compra{position:fixed;inset:0;z-index:8700;display:grid;place-items:center;background:rgba(30,21,40,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:hc-in .25s}.fi-compra.fuera{animation:hc-out .4s forwards}
+.fi-pista{font-style:normal;font-weight:700;font-size:.9rem;background:rgba(255,255,255,.16);border-radius:14px;padding:8px 14px;max-width:290px;margin-top:4px}
+.fi-guia{display:flex;flex-direction:column;gap:6px;background:linear-gradient(135deg,#fff7e0,#ffeef5);border:2px solid #ffe08a;border-radius:20px;padding:12px 14px;margin-bottom:10px;font-size:.84rem;line-height:1.35}.fi-guia>b{font:700 1rem Fredoka,system-ui}
+.fi-mio{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;background:var(--card,#fff);border:2px solid var(--line,#eee);margin-bottom:8px;cursor:pointer}.fi-mio.on{border-color:#7ed6a5;background:#f2fff7}
+.fi-mio-p{width:64px;height:64px;flex:none;border-radius:12px;overflow:hidden;display:grid;place-items:center}.fi-mio-p>*{transform:scale(.62);transform-origin:center}.fi-mio-p>svg{transform:none;width:100%;height:100%;background:#fbf3fa}.fi-mio b{display:block;font-size:.9rem}.fi-mio small{display:block;font-size:.74rem;color:var(--muted)}
 .fi-compra-in{text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px}.fi-compra-in b{font:700 1.7rem Fredoka,system-ui}.fi-compra-in small{opacity:.85}
 .fi-compra-bolsa{position:relative;width:180px;height:190px;animation:fi-bolsa .7s cubic-bezier(.3,1.6,.5,1)}.fi-compra-bolsa svg{width:100%;height:100%}
 .fi-compra-item{position:absolute;left:50%;top:0;width:120px;transform:translateX(-50%);animation:fi-sale .9s .35s cubic-bezier(.3,1.5,.5,1) both}.fi-compra-item>*{height:110px!important;width:120px}
