@@ -298,7 +298,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .jfe-cae svg{width:100%;height:100%;overflow:visible}
 @keyframes jfe-cae{0%{transform:translateY(-120vh) scale(.9,1.2)}78%{transform:translateY(0) scale(.92,1.12)}86%{transform:translateY(6px) scale(1.25,.72)}94%{transform:translateY(-8px) scale(.95,1.06)}100%{transform:none}}
 .jfe-sombra{position:absolute;left:15%;right:15%;bottom:-4px;height:16px;border-radius:50%;background:#000a;--o:.6s;animation:jfe-sombra .7s ease-in both}@keyframes jfe-sombra{from{transform:scale(.1);opacity:0}}
-.jfe-nube i{position:absolute;left:50%;bottom:0;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#e9defb;opacity:0;--o:1.15s;animation:jfe-nube .8s ease-out both;animation-delay:calc(var(--d) + 1.15s)}
+.jfe-nube i{position:absolute;left:50%;bottom:0;width:48px;height:48px;margin-left:-24px;border-radius:50%;background:radial-gradient(circle,#f1e9ffcc 0,#e9defb88 38%,transparent 70%);opacity:0;--o:1.15s;animation:jfe-nube .8s ease-out both;animation-delay:calc(var(--d) + 1.15s)}
 @keyframes jfe-nube{0%{opacity:0;transform:rotate(var(--a)) translateX(10px) scale(.4)}5%{opacity:.95}100%{opacity:0;transform:rotate(var(--a)) translateX(120px) scale(1.6)}}
 .jfe-ficha{position:relative;margin-top:22px;width:min(86vw,330px);background:#fff;border:3px solid #1e1528;border-radius:22px;box-shadow:0 7px 0 #1e1528;padding:14px 16px 12px;text-align:center;--o:1.45s;animation:jfe-ficha .55s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes jfe-ficha{from{opacity:0;transform:translateY(40px) scale(.7) rotate(4deg)}}
