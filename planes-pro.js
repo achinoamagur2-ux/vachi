@@ -276,7 +276,7 @@ const BQ = { q:"", cuando:"todo", precio:"todo", cat:"", orden:"ia", n:30, web:[
 const norm = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function finde(){ const api = A(), d = new Date(); const wd = (d.getDay()+6)%7; const a = new Date(d); a.setDate(d.getDate() + Math.max(0, 5-wd)); const b = new Date(a); b.setDate(a.getDate()+ (wd===6?0:1)); return [fechaLocal(wd===6?d:a), fechaLocal(wd===6?d:b)]; }
 function rango(){ const api = A(), h = api.fechaMas(0);
-  return BQ.cuando==="hoy" ? [h,h] : BQ.cuando==="manana" ? [api.fechaMas(1),api.fechaMas(1)] : BQ.cuando==="finde" ? finde() : BQ.cuando==="7" ? [h, api.fechaMas(6)] : [h, api.fechaMas(60)]; }
+  return BQ.cuando==="hoy" ? [h,h] : BQ.cuando==="manana" ? [api.fechaMas(1),api.fechaMas(1)] : BQ.cuando==="finde" ? finde() : BQ.cuando==="7" ? [h, api.fechaMas(6)] : /^d:\d{4}-\d\d-\d\d$/.test(BQ.cuando) ? [BQ.cuando.slice(2), BQ.cuando.slice(2)] : [h, api.fechaMas(60)]; }
 function resultados(){
   const api = A(); if(!api) return [];
   const [d0, d1] = rango(), pals = norm(BQ.q).split(/\s+/).filter(w=>w.length>1), lim = BQ.precio==="gratis" ? 0 : BQ.precio==="todo" ? null : +BQ.precio, cat = CATS.find(c=>c[0]===BQ.cat);
@@ -288,7 +288,7 @@ function resultados(){
     const txt = norm(e.t+" "+e.s+" "+e.c+" "+e.lugar+" "+(e.via||""));
     if(pals.length && !pals.every(w=>txt.includes(w))) return false;
     if(cat && !cat[3].test(e.t+" "+e.c+" "+e.s)) return false;
-    const pr = api.precioDe(e); if(lim!=null && (pr==null || pr>lim)) return false;
+    const pr = api.precioDe(e); if(lim!=null && pr!=null && pr>lim) return false;   // sin precio: se queda, marcado "precio sin confirmar"
     if(BQ.fav && !(S.planFav||[]).some(f=>f.t===e.t && f.i===e.i)) return false;
     if(BQ.libre && window.RDapi && !RDapi.encajeLibre(e, BQ.libre==="dos" ? ["Vale","Achi"] : [BQ.libre])) return false;
     if(BQ.franja){ const hr = api.horaDe(e); if(hr!=null && e.i===e.f && !(BQ.franja==="noche" ? hr>=20 : BQ.franja==="tarde" ? hr>=14 && hr<20 : hr<14)) return false; }
@@ -334,7 +334,7 @@ function entender(txt){
   else if(/ manana (por la|a la)? ?(tarde|noche|manana)? /.test(t) && !/ por la manana /.test(t.replace(/ manana por la manana /," "))){ BQ.cuando = "manana"; hecho.push("mañana"); quita(/ manana /); }
   if(/ (finde|fin de semana|este finde) /.test(t)){ BQ.cuando = "finde"; hecho.push("finde"); quita(/ (este )?(finde|fin de semana) /); }
   if(/ (esta semana|proximos dias) /.test(t)){ BQ.cuando = "7"; hecho.push("7 días"); quita(/ (esta semana|proximos dias) /); }
-  const d = dias.findIndex(x=>t.includes(" "+x+" ")); if(d>=0){ const hoyD = new Date().getDay(); const n = (d-hoyD+7)%7; BQ.cuando = n===0 ? "hoy" : n===1 ? "manana" : (d===6||d===0) ? "finde" : "7"; hecho.push(dias[d].replace("sabado","sábado").replace("miercoles","miércoles")); quita(new RegExp(" (el |este )?"+dias[d]+" ")); }
+  const d = dias.findIndex(x=>t.includes(" "+x+" ")); if(d>=0){ const hoyD = new Date().getDay(); const n = (d-hoyD+7)%7; BQ.cuando = n===0 ? "hoy" : n===1 ? "manana" : "d:"+api.fechaMas(n); hecho.push(dias[d].replace("sabado","sábado").replace("miercoles","miércoles")); quita(new RegExp(" (el |este )?"+dias[d]+" ")); }
   if(/ (gratis|gratuito|free) /.test(t)){ BQ.precio = "gratis"; hecho.push("gratis"); quita(/ (gratis|gratuito|free) /); }
   else if(/ (barato|baratito|economico|poco dinero) /.test(t)){ BQ.precio = "10"; hecho.push("barato (≤10 €)"); quita(/ (barato|baratito|economico|poco dinero) /); }
   const m = t.match(/ (?:menos de|hasta|max|maximo)? ?(\d{1,3}) ?(?:€|euros?) /); if(m){ const n = +m[1]; BQ.precio = n<=10 ? "10" : n<=25 ? "25" : "50"; hecho.push("≤"+n+" €"); quita(/ (?:menos de|hasta|max|maximo)? ?\d{1,3} ?(?:€|euros?) /); }
@@ -361,7 +361,7 @@ function resHTML(){
     ${ver.map((e,i)=>{ const pr = api.precioDe(e), p = { lat:e.lat, lon:e.lon, donde:e.lugar }, t = trayecto(p);
       return `<div class="pp-b-r">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="pp-b-e">${(CATS.find(c=>c[3].test(e.t+" "+e.c+" "+e.s))||[0,"📅"])[1]}</span>`}
         <div><b>${esc(e.t)}</b><small>${esc(fechaTxt(e))}${e.lugar?" · "+esc(e.lugar):""}</small>
-        <small><span class="h2-precio${pr===0?" gratis":""}">${api.precioTxt(pr)}</span> ${esc(e.fuente||"Agenda cultural")}${e.via&&e.via!==e.fuente?" · "+esc(e.via):""}</small>
+        <small><span class="h2-precio${pr===0?" gratis":""}${pr==null&&BQ.precio!=="todo"?" sinconf":""}">${pr==null&&BQ.precio!=="todo"?"💬 precio sin confirmar":api.precioTxt(pr)}</span> ${esc(e.fuente||"Agenda cultural")}${e.via&&e.via!==e.fuente?" · "+esc(e.via):""}</small>
         ${extrasRes(e)}
         <div class="pp-l-b">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener" onclick="PPbVer(${i})">🔗 Ver</a>`:""}${t?`<a href="${t.url}" target="_blank" rel="noopener">${t.txt||"🧭 Cómo llegar"}</a>`:""}<a href="#" onclick="PPbFav(${i});return false">${(S.planFav||[]).some(f=>f.t===e.t&&f.i===e.i)?"❤️":"🤍"} Guardar</a><a href="#" onclick="PPbCal(${i});return false">📅 Calendario</a><a href="#" onclick="PPbAdd(${i});return false">➕ A planes</a><a href="#" onclick="PPbPlan(${i});return false">✨ Plan alrededor</a></div></div></div>`; }).join("")}
     ${r.length>BQ.n?`<button class="ghost pp-b-mas" onclick="BQ_mas()">Ver ${Math.min(30, r.length-BQ.n)} más</button>`:""}
@@ -373,7 +373,7 @@ function buscadorHTML(){
   const pres = A()?.presu();
   return `<div class="card pp-busca" id="ppBusca"><h2>🔎 Buscador de planes en ${esc(S.ciudad?.nom||"vuestra ciudad")}</h2>
     <div class="pp-b-in"><input id="ppQ" value="${esc(BQ.raw && BQ.entendido ? BQ.raw : BQ.q)}" placeholder="Escribe como hablas: «sábado noche gratis jazz»" oninput="BQ_q(this.value)" onkeydown="if(event.key==='Enter'){BQ_pensar();this.blur()}"><button class="pp-b-go" onclick="BQ_pensar()" title="Entender la frase">🧠</button></div>
-    <div class="pp-b-f">${chips("cuando",[["todo","Todo"],["hoy","Hoy"],["manana","Mañana"],["finde","Finde"],["7","7 días"]])}</div>
+    <div class="pp-b-f">${chips("cuando",[["todo","Todo"],["hoy","Hoy"],["manana","Mañana"],["finde","Finde"],["7","7 días"]].concat(/^d:/.test(BQ.cuando)?[[BQ.cuando, "📅 "+new Date(BQ.cuando.slice(2)+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric"})]]:[]))}</div>
     <div class="pp-b-f">${chips("precio",[["todo","💶 Cualquier precio"],["gratis","🆓 Gratis"],["10","≤10 €"],["25","≤25 €"],["50","≤50 €"]])}</div>
     <div class="pp-b-f pp-b-cats">${[["", "✨ Todo"], ...CATS.map(c=>[c[0], c[1]+" "+c[2]])].map(([v,t])=>`<button class="chip${BQ.cat===v?" on":""}" onclick="BQ_set('cat','${v}')">${t}</button>`).join("")}</div>
     <div class="pp-b-f">${chips("libre",[["","🕒 Cualquier momento"],["dos","💞 Libres las dos"],["Vale","Libre Vale"],["Achi","Libre Achi"]])}</div>
@@ -452,6 +452,7 @@ const st = document.createElement("style"); st.textContent = `
 .pp-l-b{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}.pp-l-b a{font-size:12px;font-weight:700;color:#2f6fd8;background:#eaf2ff;border-radius:99px;padding:3px 9px;text-decoration:none}
 .pp-coste{font-weight:700;margin:4px 0 8px}.pp-plan-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pp-plan-b>*{flex:1 1 45%}
 .pp-busca h2{margin-bottom:8px}.pp-b-in input{width:100%;border-radius:14px;border:2px solid #e9e1f5;padding:12px;font:inherit;font-size:15px}
+.h2-precio.sinconf{background:#fff4d6;color:#7a5600}
 .pp-b-f{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;align-items:center}.pp-b-f .chip{flex:none}
 .pp-b-web{margin:8px 0}.pp-b-web button{width:100%;border:0;border-radius:14px;padding:10px;font-weight:800;background:#eaf2ff;color:#2f6fd8}.pp-b-web small{display:block;text-align:center;color:var(--muted);font-size:11px;margin-top:4px}
 .pp-b-n{font-size:13px;color:var(--muted);margin:8px 0 4px}.pp-b-n b{color:var(--ink,#1E1528);font-size:16px}
