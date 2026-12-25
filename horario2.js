@@ -70,7 +70,7 @@ const H = [
 const Hd = id => H.find(h=>h.id===id) || otroDe(id);
 // "Otras cosas que te gustan" también cuentan: cada palabra es una afición más
 function otroDe(id){ if(!String(id).startsWith("o:")) return null; const w = id.slice(2); return { id, e:"⭐", n:w[0].toUpperCase()+w.slice(1), kw:[w], q:w+" en", casa:[`Buscad juntas algo de ${w} para hacer en casa`], osm:[] }; }
-function otrosDe(q){ return ((S.gustos?.[q]?.otros)||"").split(/[,;\n]+| y /).map(x=>x.trim().toLowerCase()).filter(x=>x.length>2).slice(0,8).map(x=>"o:"+x); }
+function otrosDe(q){ return ((S.gustos?.[q]?.otros)||"").split(/[,;\n]+| y /).map(x=>x.trim().toLowerCase()).filter(x=>x.length>2).slice(0,30).map(x=>"o:"+x); }
 
 /* ---------- datos ---------- */
 function asegurar(){
@@ -79,6 +79,8 @@ function asegurar(){
   if(!S.gustos) S.gustos = { Vale:{h:[], otros:""}, Achi:{h:[], otros:""} };
   ["Vale","Achi"].forEach(q=>{ S.gustos[q] = S.gustos[q] || {h:[], otros:""}; });
   if(!S.fuentesPlanes) S.fuentesPlanes = [];
+  // la Noche de cita guardaba la ciudad como texto: aquí hace falta con coordenadas
+  if(typeof S.ciudad==="string"){ S.ciudad = /^barcelona$/i.test(S.ciudad.trim()) ? { nom:"Barcelona", lat:41.3874, lon:2.1686 } : null; }
 }
 const wd = fecha => (new Date(fecha+"T12:00").getDay()+6)%7;
 const fechaMas = n => { const d = new Date(); d.setDate(d.getDate()+n); return fechaLocal(d); };
@@ -174,10 +176,10 @@ async function cargarAgenda(){
   const k = "vachi-pl-agenda", v = cache(k); if(v && v.c===c.nom && Date.now()-v.t < 8*3600e3) return v.d;
   const d0 = fechaMas(0), d1 = fechaMas(14), loc = c.nom.replace(/'/g,"''");
   const q = new URLSearchParams({ $select:"codi,denominaci,subt_tol,tags_categor_es,tags_mbits,data_inici,data_fi,horari,entrades,gratuita,espai,adre_a,latitud,longitud,url,linkbotoentrades,imgapp",
-    $where:`localitat='${loc}' AND data_fi >= '${d0}T00:00:00' AND data_inici <= '${d1}T23:59:59'`, $order:"data_inici", $limit:"700" });
+    $where:`localitat='${loc}' AND data_fi >= '${d0}T00:00:00' AND data_inici <= '${d1}T23:59:59'`, $order:"data_inici", $limit:"1500" });
   try{ const ctl = new AbortController(), to = setTimeout(()=>ctl.abort(), 12000);
     const r = await fetch(AGENDA+"?"+q, { signal:ctl.signal }); clearTimeout(to); if(!r.ok) throw 0; const j = await r.json();
-    const d = j.map(x=>({ id:x.codi, t:x.denominaci||"", s:(x.subt_tol||"").slice(0,120), c:((x.tags_categor_es||"")+","+(x.tags_mbits||"")).replace(/agenda:(categories|ambits)\//g,""),
+    const d = j.map(x=>({ id:x.codi, t:x.denominaci||"", s:(x.subt_tol||"").slice(0,100), c:((x.tags_categor_es||"")+","+(x.tags_mbits||"")).replace(/agenda:(categories|ambits)\//g,""),
       i:(x.data_inici||"").slice(0,10), f:(x.data_fi||x.data_inici||"").slice(0,10), h:(x.horari||"").slice(0,90), p:(x.entrades||"").slice(0,90), g:x.gratuita==="Sí",
       lugar:x.espai||x.adre_a||"", lat:+x.latitud||null, lon:+x.longitud||null, url:x.linkbotoentrades||x.url||"", img:x.imgapp?"https://agenda.cultura.gencat.cat"+x.imgapp:"" })).filter(e=>e.t && e.i);
     guardaC(k, { t:Date.now(), c:c.nom, d }); return d; }
@@ -189,17 +191,18 @@ async function cargarAgenda(){
 let fuentesExtra = cache("vachi-pl-extra-info") || {};
 function consultaDe(id){ const h = Hd(id); if(!h || id==="series") return ""; const c = S.ciudad?.nom || ""; const q = (h.q || h.n).trim();
   return /( en| cerca de| por| desde)$/.test(q) ? `${q} ${c}` : `${q} en ${c}`; }
+function claveTM(id){ const h = Hd(id); if(!h) return ""; if(String(id).startsWith("o:")) return id.slice(2); return ((KWEN[id]||[])[0]||"").trim() || (h.kw||[])[0] || h.n; }
 async function cargarExtra(){
   const c = S.ciudad; if(!c || !SRV) return [];
   const ids = gustosTodos().filter(id=>consultaDe(id)).sort(), firma = c.nom+"|"+ids.join(",");
-  const k = "vachi-pl-extra", v = cache(k); if(v && v.f===firma && Date.now()-v.t < 12*3600e3) return v.d;
+  const k = "vachi-pl-extra", v = cache(k); if(v && v.f===firma && Date.now()-v.t < 6*3600e3) return v.d;
   try{ const ctl = new AbortController(), to = setTimeout(()=>ctl.abort(), 25000);
-    const r = await fetch(SRV+"/eventos", { method:"POST", signal:ctl.signal, headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG, ciudad:c.nom, lat:c.lat, lon:c.lon, gustos: ids.map(id=>({ id, q:consultaDe(id) })) }) });
+    const r = await fetch(SRV+"/eventos", { method:"POST", signal:ctl.signal, headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG, ciudad:c.nom, lat:c.lat, lon:c.lon, gustos: ids.map(id=>({ id, q:consultaDe(id), k:claveTM(id) })) }) });
     clearTimeout(to); if(!r.ok) throw 0; const j = await r.json();
-    fuentesExtra = { google:!!j.google, ticketmaster:!!j.ticketmaster, usados:j.usadosMes||0 }; guardaC("vachi-pl-extra-info", fuentesExtra);
+    fuentesExtra = { google:!!j.google, ticketmaster:!!j.ticketmaster, usados:j.usadosMes||0, estado:j.estado||null, t:Date.now() }; guardaC("vachi-pl-extra-info", fuentesExtra);
     const hoyF = fechaMas(0);
     const d = (j.eventos||[]).filter(e=>e.i>=hoyF).map(e=>({ id:(e.fuente||"")+"|"+e.t+"|"+e.i, t:e.t, s:e.s||"", c:e.c||"", i:e.i, f:e.i, h:e.hh?e.hh.replace(":",".")+" h":"", hh:e.hh||"", p:"", pr:e.pr??null, g:false,
-      lugar:e.lugar||"", lat:null, lon:null, url:e.url||"", img:e.img||"", fuente:e.fuente||"", via:e.via||"", gid:e.gid||"" }));
+      lugar:e.lugar||"", lat:isFinite(e.lat)&&e.lat?+e.lat:null, lon:isFinite(e.lon)&&e.lon?+e.lon:null, url:e.url||"", img:e.img||"", fuente:e.fuente||"", via:e.via||"", gid:e.gid||"" }));
     guardaC(k, { t:Date.now(), f:firma, d }); return d; }
   catch(e){ return v ? v.d : []; }
 }
@@ -236,19 +239,23 @@ const PRESU = [[0,"🆓 Gratis"],[10,"hasta 10 €"],[25,"hasta 25 €"],[50,"ha
 const presu = () => (S.presupuesto ?? null);
 const cabe = pr => presu()==null || pr==null || pr <= presu();
 const precioTxt = pr => pr===0 ? "🆓 Gratis" : pr==null ? "🎟️ precio en la web" : `💶 desde ${String(pr).replace(".",",")} €`;
+/* lo que guardáis desde una captura de Instagram (captura.js) cuenta como un evento real más */
+function capEv(){ const h = fechaMas(0); return (S.capturas||[]).filter(c=>c.i && (c.f||c.i)>=h).map(c=>({ t:c.t, s:c.resumen||"", c:(c.cat||"")+" "+(c.resumen||""), i:c.i, f:c.f||c.i, hh:c.hh||"", h:c.hh?c.hh.replace(":",".")+" h":"", p:c.precio_txt||"", pr:c.pr??null, g:c.pr===0,
+  lugar:c.lugar||"", lat:null, lon:null, url:c.url||"", img:"", fuente:"Captura", via:c.cuenta||"", gid:"" })); }
 function eventosAgenda(fecha, f, gs){
-  if(!agenda || !agenda.length) return [];
+  const todo = [...(agenda||[]), ...capEv()];
+  if(!todo.length) return [];
   const out = [];
-  agenda.forEach(e=>{
+  todo.forEach(e=>{
     if(e.i > fecha || e.f < fecha) return;
     const largo = e.i !== e.f;   // exposiciones y cosas de varios días: valen en cualquier franja de día
     const hr = horaDe(e);
     if(hr!=null && !largo){ if(hr < f[3]-.01 || hr >= f[4]) return; }
     else if(f[0]==="noche" && largo) return;
-    const pr = precioDe(e); if(!cabe(pr)) return;
-    const h = gs.map(Hd).find(h=>h && (e.gid===h.id || encaja(e, h))); if(!h) return;
-    out.push({ tipo:"agenda", h, tit:e.t, sub:e.s, donde:e.lugar, hora: hr!=null && !largo ? `${Math.floor(hr)}:${String(Math.round((hr%1)*60)).padStart(2,"0")}` : (largo ? `hasta el ${+e.f.slice(8)}/${+e.f.slice(5,7)}` : ""), url:e.url, img:e.img, precio:pr,
-      gmaps: e.lat ? `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}` : "", mapa: e.lat?1:0, fuente: e.fuente ? (e.fuente + (e.via && e.via!==e.fuente ? " · "+e.via : "")) : "Agenda cultural", score: 4 - gs.indexOf(h.id)*.04 + (pr===0?.15:0) - (largo?.3:0) - (/infantil/.test(e.c)?1.5:0) });
+    const cap = e.fuente==="Captura", pr = precioDe(e); if(!cap && !cabe(pr)) return;
+    const h = gs.map(Hd).find(h=>h && (e.gid===h.id || encaja(e, h))) || (cap ? { id:"captura", e:"📸", n:"Lo que guardasteis" } : null); if(!h) return;
+    out.push({ tipo:"agenda", h, tit:e.t, sub:e.s, donde:e.lugar, hora: hr!=null && !largo ? `${Math.floor(hr)}:${String(Math.round((hr%1)*60)).padStart(2,"0")}` : (largo ? `hasta el ${+e.f.slice(8)}/${+e.f.slice(5,7)}` : ""), url:e.url, img:e.img, precio:pr, lat:e.lat, lon:e.lon, ev:e,
+      gmaps: e.lat ? `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}` : "", mapa: e.lat?1:0, fuente: e.fuente ? (e.fuente + (e.via && e.via!==e.fuente ? " · "+e.via : "")) : "Agenda cultural", score: 4 - gs.indexOf(h.id)*.04 + (pr===0?.15:0) - (largo?.3:0) - (/infantil/.test(e.c)?1.5:0) + (cap?2:0) });
   });
   return out;
 }
@@ -271,15 +278,20 @@ function planesPara(slot, max=3){
     const cand = lugares.filter(l=>h.osm.some(([k,v])=>l.t[k]===v) && !usados.has(l.n));
     if(!cand.length) return; const l = cand[(rnd()*cand.length)|0]; usados.add(l.n);
     const km = S.ciudad ? distKm(S.ciudad.lat, S.ciudad.lon, l.lat, l.lon) : 0;
-    out.push({ tipo:"lugar", h, tit:`${h.e} ${h.n}: ${l.n}`, donde: km ? `a ${km<1?Math.round(km*1000)+" m":km.toFixed(1)+" km"}` : "", url:l.w, mapa:`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lon}#map=17/${l.lat}/${l.lon}`, gmaps:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.n+" "+ciudad)}`, fuente:"OpenStreetMap", score: 2 - i*.05 });
+    out.push({ tipo:"lugar", h, tit:`${h.e} ${h.n}: ${l.n}`, donde: km ? `a ${km<1?Math.round(km*1000)+" m":km.toFixed(1)+" km"}` : "", url:l.w, mapa:`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lon}#map=17/${l.lat}/${l.lon}`, gmaps:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.n+" "+ciudad)}`, fuente:"OpenStreetMap", lat:l.lat, lon:l.lon, horas:l.t.opening_hours||"", score: 2 - i*.05 });
   });
   // 3) en casa, por si llueve, es tarde o no hay nada cerca
   gs.slice(0,4).forEach((id,i)=>{ const h = Hd(id); if(!h) return; const c = h.casa[(rnd()*h.casa.length)|0];
     out.push({ tipo:"casa", h, tit:c, donde:"en casa", fuente:"Ideas de Vachi", score: (malTiempo||deNoche ? 1.6 : 1) - i*.05 }); });
   if(!gs.length) out.push({ tipo:"casa", h:{e:"💡",n:"Idea"}, tit:"Contadle a Vachi vuestros gustos y aquí saldrán planes a vuestra medida", donde:"", fuente:"Vachi", score:0 });
-  out.sort((a,b)=>b.score-a.score);
+  const X = window.H2extra;
+  if(X?.nuevos) (X.nuevos(slot, gs)||[]).forEach(p=>out.push(p));
+  let lista = out;
+  if(X?.oculto) lista = lista.filter(p=>!X.oculto(p, slot));
+  if(X?.puntuar) lista.forEach(p=>{ p.score += X.puntuar(p, slot)||0; });
+  lista.sort((a,b)=>b.score-a.score);
   // variedad: no repetir afición
-  const vistos = new Set(), fin = []; for(const p of out){ const k = (p.h.id||p.tit)+(p.tipo==="agenda"?"":"·"+p.tipo); if(vistos.has(k)) continue; vistos.add(k); fin.push(p); if(fin.length>=max) break; }
+  const vistos = new Set(), fin = []; for(const p of lista){ const k = (p.h.id||p.tit)+(p.tipo==="agenda"?"":"·"+p.tipo); if(vistos.has(k)) continue; vistos.add(k); fin.push(p); if(fin.length>=max) break; }
   fin.forEach(p=>{ p.clima = clima; p.busca = `${(p.h.q||p.h.n||"planes").toLowerCase()} ${ciudad}`.trim(); });
   return fin;
 }
@@ -288,20 +300,63 @@ const quienTxt = para => para==="Ambas" ? "💞 Las dos" : para==="Vale" ? "Solo
 
 /* ---------- avisos: se mandan al Worker los planes de los próximos días ---------- */
 let firmaEnv = localStorage.getItem("vachi-pl-firma") || "";
+/* Avisos (Achi, 25 dic): solo cosas reales de la ciudad, por rato libre. Libres las dos → gustos de las dos;
+   libre una → solo los suyos. Frecuencia en S.planesFrec: diario (9:00) · finde · no. */
+function avisoDe(s){
+  const p = eventosAgenda(s.fecha, s.f, gustosPara(s.para)).filter(x=>!(S.planNo||[]).includes(String(x.tit||"").toLowerCase().replace(/\s+/g," ").slice(0,60))).sort((a,b)=>b.score-a.score);
+  if(!p.length) return null; const x = p[0], pr = precioDe(x.ev||{});
+  const det = [x.hora, x.donde, pr===0 ? "gratis" : pr!=null ? `desde ${String(pr).replace(".",",")} €` : ""].filter(Boolean).join(" · ");
+  return `${x.h?.e||"🎟️"} ${x.tit}${det?" · "+det:""}${p[1]?` (y ${p.length-1} plan${p.length>2?"es":""} más en la app)`:""}`;
+}
 async function mandarAvisos(){
-  if(!SRV || !S.ciudad && !gustosTodos().length) return;
-  const lista = [], porDia = {};
+  if(!SRV || !S.ciudad || !gustosTodos().length) return;
+  const frec = S.planesFrec || "nuevo", lista = [], porDia = {};
   huecos(7).forEach(s=>{ (porDia[s.fecha] = porDia[s.fecha] || []).push(s); });
   for(const fecha in porDia){
-    const ss = porDia[fecha], juntas = ss.find(s=>s.para==="Ambas");
-    if(juntas && (S.planesAviso?.Ambas ?? true)){ const p = planesPara(juntas,1)[0]; if(p) lista.push({ id:`pl-${fecha}-A`, fecha, para:"Ambas", titulo:`💞 Hoy tenéis tiempo libre (${juntas.f[2].toLowerCase()})`, cuerpo:`He encontrado este plan: ${p.tit}${p.donde?" · "+p.donde:""}` }); }
-    ["Vale","Achi"].forEach(q=>{ if(juntas) return; const s = ss.find(s=>s.para===q); if(!s || (S.planesAviso?.[q] === false)) return; const p = planesPara(s,1)[0];
-      if(p) lista.push({ id:`pl-${fecha}-${q[0]}`, fecha, para:q, titulo:`🌿 Hoy tienes ${s.f[2].toLowerCase()} libre`, cuerpo:`He encontrado este plan para ti: ${p.tit}${p.donde?" · "+p.donde:""}` }); });
+    if(frec!=="diario") break;
+    porDia[fecha].forEach(s=>{
+      if(s.para==="Ambas" ? (S.planesAviso?.Ambas === false) : (S.planesAviso?.[s.para] === false)) return;
+      const c = avisoDe(s); if(!c) return;
+      lista.push({ id:`pl-${fecha}-${s.f[0]}-${s.para[0]}`, fecha, para:s.para, titulo: s.para==="Ambas" ? `💞 Hoy ${s.f[2].toLowerCase()} libres las dos` : `🌿 ${s.para}, hoy ${s.f[2].toLowerCase()} libre`, cuerpo: c.slice(0,170) }); });
   }
   const firma = JSON.stringify(lista); if(firma===firmaEnv) return;
   try{ const r = await fetch(SRV+"/planes", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG, lista, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
     if(r.ok){ firmaEnv = firma; localStorage.setItem("vachi-pl-firma", firma); } }catch(e){}
 }
+window.H2avisos = ()=>{ firmaEnv = ""; return mandarAvisos(); };
+/* 🛰️ Vigía en el servidor: le contamos horario, gustos y presupuesto; él busca solo con la app cerrada y avisa de lo nuevo.
+   Si cambia el horario o los gustos, se le pide que mire YA (como mucho cada 10 min). */
+let firmaVig = localStorage.getItem("vachi-vig-firma") || "", vigT = 0; window.H2novedades = { lista:[], ultima:null, info:null };
+function datosVigia(){
+  asegurar(); const c = S.ciudad; if(!c || !c.lat) return null;
+  const kwDe = id => { const h = Hd(id); return h ? [...new Set([...(h.kw||[]), ...(KWCA[id]||[]), ...(KWEN[id]||[]).map(x=>x.trim())])].slice(0,8) : []; };
+  const gus = {}; ["Vale","Achi"].forEach(q=>{ gus[q] = gustosDe(q).filter(id=>id!=="series").map(id=>({ id, n:(Hd(id)||{}).n||id, q:consultaDe(id), k:claveTM(id), kw:kwDe(id) })); });
+  const dias = {}; for(let i=0;i<21;i++){ const f = fechaMas(i); if(S.horarioDias[f]) dias[f] = S.horarioDias[f]; }
+  return { hogar:HOG, ciudad:{ nom:c.nom, lat:c.lat, lon:c.lon }, cat: !!(agenda||[]).some(e=>!e.fuente), tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    gustos:gus, semana:S.horario, dias, presu: presu(), ics:(S.fuentesPlanes||[]).map(f=>f.url), no:(S.planNo||[]).slice(-80), frec: S.planesFrec || "nuevo", avisos:{ Vale: S.planesAviso?.Vale ?? true, Achi: S.planesAviso?.Achi ?? true } };
+}
+async function syncVigia(){
+  if(!SRV) return; const d = datosVigia(); if(!d) return;
+  const firma = JSON.stringify({ ...d, cat:undefined });
+  try{
+    if(firma!==firmaVig){
+      const r = await fetch(SRV+"/vigilar", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(d) });
+      if(r.ok){ let viejo = null; try{ viejo = firmaVig ? JSON.parse(firmaVig) : null; }catch(e){}
+        const clave = x => JSON.stringify([x.semana, x.dias, x.gustos, x.presu]);
+        const cambio = !viejo || clave(viejo)!==clave(d);
+        firmaVig = firma; localStorage.setItem("vachi-vig-firma", firma); await novedades(cambio); }
+    } else if(Date.now()-vigT > 10*60e3) await novedades(false);
+  }catch(e){}
+}
+async function novedades(ahora){
+  vigT = Date.now();
+  try{ const r = await fetch(SRV+"/novedades", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG, ahora }) });
+    const j = await r.json(); window.H2novedades = { lista:j.novedades||[], ultima:j.ultima, info:j.info };
+    if(window.SMrepintar) SMrepintar(); }catch(e){}
+}
+window.H2vigia = (ahora)=>{ firmaVig = ahora ? "" : firmaVig; return syncVigia(); };
+setInterval(()=>{ try{ if(S.ciudad && gustosTodos().length) syncVigia(); }catch(e){} }, 15000);
+
 
 /* ---------- pantalla ---------- */
 let modoH = "semana";
@@ -331,13 +386,15 @@ function tarjetaPlan(p, slot, i){
       <small>${(p.tipo==="evento"||p.tipo==="agenda")&&p.hora?`🕐 ${p.hora} · `:""}${p.donde?esc(p.donde)+" · ":""}${esc(p.fuente)}${p.clima?` · ${p.clima.lluvia>=55?"🌧️":p.clima.lluvia>=25?"⛅":"☀️"} ${p.clima.temp}°`:""}</small>
       <div class="h2-plan-b">${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">🔗 Ver</a>`:""}${p.mapa?`<a href="${p.gmaps}" target="_blank" rel="noopener">📍 Mapa</a>`:""}
       <button onclick="H2guardarPlan('${slot.fecha}','${slot.f[0]}',${i})">➕ A planes</button>${slot.para==="Ambas"&&yo?`<button onclick="H2proponer('${slot.fecha}','${slot.f[0]}',${i})">💌 Proponer</button>`:""}</div>
+      ${window.H2extra?.tarjeta ? window.H2extra.tarjeta(p, slot, i) : ""}
       <div class="h2-busca">🔎 Buscar más: <a href="${g}" target="_blank" rel="noopener">Google</a> · <a href="${mu}" target="_blank" rel="noopener">Meetup</a> · <a href="${lu}" target="_blank" rel="noopener">Luma</a></div></div></div>`;
 }
 function planesHTML(){
   if(!S.ciudad || !gustosTodos().length) return `<div class="h2-vacio">${!S.ciudad?"📍 Elige vuestra ciudad":""}${!S.ciudad&&!gustosTodos().length?" y ":""}${!gustosTodos().length?"🎯 marcad vuestros gustos":""} (abajo) y aquí salen planes reales para cada rato libre.</div>`;
   const todos = huecos(7), hs = todos.slice(0, verTodos ? 14 : 5); if(!hs.length) return `<div class="h2-vacio">Marcad vuestros huecos libres en la semana y aquí aparecerán planes 🗓️</div>`;
-  return presuHTML() + hs.map((s,k)=>{ const ps = planesPara(s, 4 + gustosPara(s.para).length), key = s.fecha+s.f[0], abierto = k===0 || abiertos.has(key), vis = abierto ? ps : ps.slice(0,1);
-    return `<div class="h2-slot ${s.para==="Ambas"?"juntas":""}"><div class="h2-slot-h"><b>${cuandoTxt(s.fecha)} · ${s.f[1]} ${s.f[2]}</b><span class="h2-para ${s.para}">${quienTxt(s.para)}</span></div>${vis.map((p,i)=>tarjetaPlan(p,s,i)).join("")}
+  const X = window.H2extra;
+  return presuHTML() + (X?.arriba ? X.arriba(todos) : "") + hs.map((s,k)=>{ const ps = planesPara(s, maxDe(s)), key = s.fecha+s.f[0], abierto = k===0 || abiertos.has(key), vis = abierto ? ps : ps.slice(0,1);
+    return `<div class="h2-slot ${s.para==="Ambas"?"juntas":""}"><div class="h2-slot-h"><b>${cuandoTxt(s.fecha)} · ${s.f[1]} ${s.f[2]}</b><span class="h2-para ${s.para}">${quienTxt(s.para)}</span></div>${X?.botonSlot ? X.botonSlot(s) : ""}${vis.map((p,i)=>tarjetaPlan(p,s,i)).join("")}
       ${!abierto && ps.length>1 ? `<button class="h2-mas" onclick="H2abrir('${key}')">+${ps.length-1} idea${ps.length>2?"s":""} más</button>` : ""}</div>`; }).join("")
     + (todos.length>5 ? `<button class="ghost h2-todos" onclick="H2todos()">${verTodos?"Ver menos":`Ver los ${todos.length} ratos libres de la semana`}</button>` : "")
     + porGustoHTML(todos);
@@ -379,7 +436,7 @@ function fuentesHTML(){
   const fs = S.fuentesPlanes||[];
   return `${fs.map(f=>`<div class="h2-fuente"><span>📅</span><div class="grow"><b>${esc(f.nom)}</b><small>${esc(f.url.slice(0,60))}${f.url.length>60?"…":""}${f.error?` · ⚠️ ${esc(f.error)}`:""}</small></div><button class="ghost" onclick="H2quitarFuente('${f.id}')">Quitar</button></div>`).join("") || `<div class="muted" style="font-size:13px">Aún no hay calendarios. Añadid los de Luma u otros que os gusten y saldrán sus eventos cuando estéis libres.</div>`}
     <button class="ghost" style="margin-top:8px" onclick="H2nuevaFuente()">＋ Añadir calendario (enlace iCal)</button>
-    <details class="h2-ayuda"><summary>¿De dónde saco el enlace?</summary><p><b>Luma:</b> abre el calendario que te guste (por ejemplo el de tu ciudad o de un grupo) → en el lateral «Add iCal Subscription» → copia el enlace.<br><b>Google Calendar público:</b> Configuración del calendario → «Dirección pública en formato iCal».<br><b>Meetup:</b> su API ahora es solo de pago (Meetup Pro), así que usamos el botón «Meetup» de cada plan, que abre la búsqueda ya hecha.<br><b>Google:</b> su API de búsqueda está cerrada a cuentas nuevas y se apaga en 2027, así que el botón «Google» abre la búsqueda escrita.</p></details>
+    <details class="h2-ayuda"><summary>¿De dónde saco el enlace?</summary><p><b>Meetup:</b> abre el grupo → el enlace es <code>https://www.meetup.com/NOMBRE-DEL-GRUPO/events/ical/</code> (si el grupo lo permite).<br><b>Luma:</b> abre el calendario que te guste (por ejemplo el de tu ciudad o de un grupo) → en el lateral «Add iCal Subscription» → copia el enlace.<br><b>Google Calendar público:</b> Configuración del calendario → «Dirección pública en formato iCal».<br><b>Meetup:</b> su API ahora es solo de pago (Meetup Pro), así que usamos el botón «Meetup» de cada plan, que abre la búsqueda ya hecha.<br><b>Google:</b> su API de búsqueda está cerrada a cuentas nuevas y se apaga en 2027, así que el botón «Google» abre la búsqueda escrita.</p></details>
     ${SRV?"":`<div class="muted" style="font-size:12px;margin-top:6px">⚠️ Para leer calendarios y mandar avisos hace falta el servidor de avisos (se configura con publicar.py).</div>`}`;
 }
 V.horario = (()=>{ const base = V.horario; return () => {
@@ -442,7 +499,8 @@ window.H2nuevaFuente = ()=> abrir(`<h2>📅 Añadir calendario</h2><p class="mut
 window.H2guardarFuente = ()=>{ let u = document.getElementById("h2Fu").value.trim().replace(/^webcal:\/\//i,"https://"); if(!/^https:\/\//i.test(u)){ toast("El enlace tiene que empezar por https://"); return; }
   asegurar(); S.fuentesPlanes.push({ id:uid(), nom: document.getElementById("h2Fn").value.trim() || "Calendario", url:u, hobby: document.getElementById("h2Fh").value }); cargando = null; cerrar(); guardar(); toast("📅 Calendario añadido"); };
 window.H2quitarFuente = id=>{ S.fuentesPlanes = S.fuentesPlanes.filter(f=>f.id!==id); cargando = null; guardar(); };
-function planDe(fecha, f, i){ const s = huecos(7).find(h=>h.fecha===fecha && h.f[0]===f); return s ? [s, planesPara(s)[i]] : []; }
+const maxDe = s => 5 + gustosPara(s.para).length;
+function planDe(fecha, f, i){ const s = huecos(7).find(h=>h.fecha===fecha && h.f[0]===f); return s ? [s, planesPara(s, maxDe(s))[i]] : []; }
 window.H2guardarPlan = (fecha, f, i)=>{ const [s, p] = planDe(fecha, f, i); if(!p) return;
   S.eventos = S.eventos||[]; S.eventos.push({ id:uid(), titulo: p.tit.replace(/^\S+\s/,"").slice(0,60), fecha, emoji: p.h.e||"✨" }); guardar(); toast(`${p.h.e||"✨"} Añadido a vuestros planes`); };
 window.H2proponer = (fecha, f, i)=>{ const [s, p] = planDe(fecha, f, i); if(!p || !yo) return;
@@ -450,6 +508,9 @@ window.H2proponer = (fecha, f, i)=>{ const [s, p] = planDe(fecha, f, i); if(!p |
   S.eventos = S.eventos||[]; if(!S.eventos.some(e=>e.fecha===fecha && e.titulo===p.tit.replace(/^\S+\s/,"").slice(0,60))) S.eventos.push({ id:uid(), titulo:p.tit.replace(/^\S+\s/,"").slice(0,60), fecha, emoji:p.h.e||"✨" });
   guardar(); toast(`💌 Se lo he propuesto a ${otra(yo)}`); };
 window.H2prueba = { planesPara, huecos, parseICS, gustosPara, cargarTodo, H };
+// para planes-pro.js (planificador, aprendizaje, trayectos)
+window.H2api = { planesPara, huecos, gustosPara, gustosDe, gustosTodos, Hd, H, eventosAgenda, encaja, precioDe, horaDe, precioTxt, presu, PRESU, cuandoTxt, quienTxt, lluviaEn, distKm, maxDe, planDe, FR, SRV, HOG, fechaMas,
+  get agenda(){ return [...(agenda||[]), ...capEv()]; }, get fuentes(){ return fuentesExtra; }, consultaDe, cargarTodo, get tiempo(){ return tiempo; }, get lugares(){ return lugares||[]; }, repintar(){ const el = document.getElementById("h2Planes"); if(el) el.innerHTML = planesHTML(); } };
 
 /* aviso suave en Inicio con el plan de hoy */
 (function(){ const b = window.avisosSuaves; if(!b) return; window.avisosSuaves = function(){ const a = b();
