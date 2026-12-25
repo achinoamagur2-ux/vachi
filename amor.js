@@ -115,8 +115,8 @@ window.editarMensajesAmor = function(){
 .carta-amor small{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;opacity:.85;font-weight:700}
 .carta-amor .msg{font:italic 400 2rem/1.1 "Instrument Serif",Georgia,serif;margin:14px 0 8px;animation:aparece .7s cubic-bezier(.2,.9,.3,1.3)}
 .carta-amor .firma{font-weight:700;opacity:.9}
-.carta-amor .flotan i{position:absolute;bottom:-30px;font-style:normal;font-size:1.4rem;opacity:.8;animation:sube 3.2s ease-in infinite}
-@keyframes sube{to{transform:translateY(-420px) rotate(20deg);opacity:0}}
+.carta-amor .flotan i{position:absolute;bottom:-30px;font-style:normal;font-size:1.4rem;opacity:.8;animation:sube-amor 3.2s ease-in infinite}
+@keyframes sube-amor{to{transform:translateY(-420px) rotate(20deg);opacity:0}}
 .mini-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .mini-tiles .tile{min-height:0}
 .tile-nevera{background:linear-gradient(160deg,#eef4f8,#dfe8ef)}
