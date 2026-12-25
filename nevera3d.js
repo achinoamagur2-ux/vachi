@@ -56,6 +56,19 @@ const css = `
 .fila{position:absolute;left:12px;width:236px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:52px}
 .prod{position:relative;font-size:32px;line-height:1;cursor:pointer;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),filter .3s;filter:drop-shadow(0 4px 3px #0003);padding:0 1px}
 .prod:hover{transform:translateZ(10px) translateY(-4px)}
+.prod .pe{display:inline-block;transform-origin:50% 90%;animation:nv-respira 3.4s ease-in-out infinite;animation-delay:calc(var(--pi,0) * -.37s)}
+@keyframes nv-respira{50%{transform:translateY(-1.5px) scale(1.04,.98)}}
+.prod.warn .pe{animation:nv-respira 3.4s ease-in-out infinite,nv-nervio 3s ease-in-out infinite;animation-delay:calc(var(--pi,0) * -.37s),calc(var(--pi,0) * -.5s)}
+@keyframes nv-nervio{0%,86%,100%{rotate:0deg}89%{rotate:-7deg}93%{rotate:7deg}96%{rotate:-4deg}}
+.prod.bad .pe{filter:saturate(.75) hue-rotate(-12deg)}
+.nv-olor{position:absolute;left:50%;top:-10px;font-style:normal;font-size:12px;color:#7cb342;font-weight:900;pointer-events:none;animation:nv-olor 2.2s ease-in infinite}
+@keyframes nv-olor{0%{opacity:0;transform:translate(-50%,6px) scaleX(.8)}30%{opacity:.9}100%{opacity:0;transform:translate(-30%,-12px) scaleX(1.2)}}
+.prod.nv-boing .pe{animation:nv-boing .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes nv-boing{0%{transform:scale(1)}25%{transform:scale(1.35,.75) translateY(3px)}50%{transform:scale(.85,1.2) translateY(-8px) rotate(-6deg)}75%{transform:scale(1.08,.95)}100%{transform:none}}
+.abierta-n .prod,.abierta-c .prod{animation:nv-salta .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(.25s + var(--pi,0) * .035s)}
+@keyframes nv-salta{from{opacity:0;transform:translateY(14px) scale(.4)}}
+#app.quieto .prod{animation-delay:-60s!important}
+@media (prefers-reduced-motion:reduce){.prod .pe,.nv-olor,.abierta-n .prod,.abierta-c .prod{animation:none!important}}
 .prod .sem{position:absolute;right:-1px;top:-2px;width:9px;height:9px;border-radius:50%;border:1.5px solid #fff}
 .prod .sem.ok{background:#3fbf7f}.prod .sem.warn{background:#ffbf3c}.prod .sem.bad{background:#ff5c5c;animation:latido 1s infinite}
 @keyframes latido{50%{transform:scale(1.35)}}
@@ -115,7 +128,8 @@ let puertas={n:false,c:false}, giro={x:-4,y:-22}, arrastre=null;
 
 function prodHTML(i,peq){
   const[s]=semaforo(i.caduca);
-  return `<div class="prod" data-id="${i.id}" title="${esc(i.nombre)}">${emojiProducto(i)}${s!=="none"?`<i class="sem ${s}"></i>`:""}</div>`;
+  const k = (window._nvPi = ((window._nvPi||0) + 1) % 40);
+  return `<div class="prod ${s}" data-id="${i.id}" title="${esc(i.nombre)}" style="--pi:${k}" onpointerdown="this.classList.remove('nv-boing');void this.offsetWidth;this.classList.add('nv-boing')"><span class="pe">${emojiProducto(i)}</span>${s==="bad"?`<i class="nv-olor">〰</i>`:""}${s!=="none"?`<i class="sem ${s}"></i>`:""}</div>`;
 }
 function filaHTML(items,max,top){
   const vis=items.slice(0,items.length>max?max-1:max), resto=items.length-vis.length; // deja sitio para el "+N" sin salirse de la nevera
