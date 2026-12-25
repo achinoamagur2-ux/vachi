@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra rápido y sin internet.
-const CACHE = "vachi-v43";
-const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "emojis.js", "extras.js", "avatares.js", "cita.js", "horario2.js", "recetas.js", "ticket.js", "donde.js", "tablero.js","badge-96.png","juegos2.js","pelea.js","portera.js","buceo.js","sintonia.js","teletrabajo.js","cine.js","turnos.js","capsula.js","sonidos.js","voz.js","copias.js","jefes.js","tareas.js", "estamos.js", "menu.js", "hucha.js", "viajes.js", "pregunta.js", "musica.js", "fechas.js", "limpieza.js", "recompensas.js","fichas.js","logros.js", "recordatorios.js", "oscuro.js", "mundo.js", "amor.js", "hogar.js", "push.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
+const CACHE = "vachi-v49";
+const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "emojis.js", "extras.js", "avatares.js", "cita.js", "horario2.js", "planes-pro.js", "radar.js", "cita-pro.js", "captura.js", "horoscopo.js", "recetas.js", "ticket.js", "donde.js", "tablero.js","badge-96.png","juegos2.js","pelea.js","portera.js","buceo.js","sintonia.js","teletrabajo.js","cine.js","turnos.js","capsula.js","sonidos.js","voz.js","copias.js","jefes.js","tareas.js", "estamos.js", "menu.js", "hucha.js", "viajes.js", "pregunta.js", "musica.js", "fechas.js", "limpieza.js", "recompensas.js","fichas.js","logros.js", "recordatorios.js", "oscuro.js", "mundo.js", "amor.js", "hogar.js", "push.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
   // Cada archivo por separado: si uno falla, la app igual se instala.
@@ -8,8 +8,21 @@ self.addEventListener("install", e => {
   self.skipWaiting();
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "vachi-share").map(k => caches.delete(k)))));
   self.clients.claim();
+});
+// 📸 Compartir con Vachi (Android): una captura o un enlace de Instagram llega aquí y se abre en Horario para leerlo con IA
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "POST" || !u.pathname.endsWith("/share-target")) return;
+  e.respondWith((async () => {
+    try { const fd = await e.request.formData(), c = await caches.open("vachi-share"), f = fd.get("img");
+      await c.delete("./__share-img");
+      if (f && f.size) await c.put("./__share-img", new Response(f, { headers: { "Content-Type": f.type || "image/jpeg" } }));
+      await c.put("./__share-txt", new Response([fd.get("title"), fd.get("text"), fd.get("url")].filter(Boolean).join("\n")));
+    } catch (x) { }
+    return Response.redirect(new URL("./?v=horario&captura=1", self.registration.scope).href, 303);
+  })());
 });
 // Primero la red (para recibir actualizaciones), si no hay internet usa la copia guardada.
 self.addEventListener("fetch", e => {
