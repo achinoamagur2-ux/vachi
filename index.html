@@ -60,6 +60,14 @@ nav button.on{color:var(--pink);background:var(--pink2)}
 .dot.ok{background:var(--verde);color:#22b07d33}.dot.warn{background:var(--amarillo);color:#f2a93b33}.dot.bad{background:var(--rojo);color:#e5484d33}.dot.none{background:#cfc8d6;color:#cfc8d633}
 .pill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--lila2);color:#5a3fd6;font-size:.74rem;font-weight:700;white-space:nowrap}
 .pill.pink{background:var(--pink2);color:var(--pink-d)}
+.nv-tile{position:relative;flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:linear-gradient(150deg,#f3fbf7,#e9f6ef);box-shadow:inset 0 -3px 0 #0000000d,0 3px 8px #22172b10;cursor:pointer}
+.nv-tile.warn{background:linear-gradient(150deg,#fff8e6,#ffefc7)}.nv-tile.bad{background:linear-gradient(150deg,#ffeef1,#ffd9e0)}.nv-tile.none{background:linear-gradient(150deg,#f7f3fb,#efe8f6)}
+.nv-tile>span:first-child{display:inline-block;transition:transform .35s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 2px 2px #0002)}.nv-tile:active>span:first-child{transform:scale(1.25) rotate(-8deg)}
+.nv-tile .dot{position:absolute;right:-3px;top:-3px;width:12px;height:12px;border:2px solid #fff;margin:0}
+.nv-tile.warn>span:first-child{animation:nv-nervio2 3.2s ease-in-out infinite}@keyframes nv-nervio2{0%,86%,100%{transform:none}90%{transform:rotate(-8deg)}95%{transform:rotate(6deg)}}
+.ficha .emo{animation:nv-ficha .7s cubic-bezier(.3,1.6,.5,1) both,nv-flotaf 3s 0.7s ease-in-out infinite}@keyframes nv-ficha{from{transform:scale(.2) rotate(-30deg);opacity:0}}@keyframes nv-flotaf{50%{transform:translateY(-6px) rotate(3deg)}}
+.mini-nevera .iman,.mn-p span{display:inline-block;animation:nv-respira2 3s ease-in-out infinite}.mn-p span:nth-child(2n){animation-delay:-1.2s}@keyframes nv-respira2{50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.nv-tile>span,.ficha .emo,.mn-p span{animation:none!important}}
 .nv-orden{display:flex;align-items:center;gap:6px;margin:8px 0 4px;font-size:.8rem;color:var(--muted,#7a6f86)}.nv-orden button{background:#f3eef7;color:#4a3d5a;border:0;border-radius:999px;padding:5px 11px;font-size:.78rem;font-weight:700;box-shadow:none}.nv-orden button.on{background:#1e1528;color:#fff}
 .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding:4px;background:#ece6f1;border-radius:14px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -208,7 +216,17 @@ button:active::after{opacity:1;transition:0s}
 <script src="amor.js"></script>
 <script src="hogar.js"></script>
 <script src="avatares.js"></script>
+<script src="aventura-cine.js"></script>
+<script src="aventura-mundos.js"></script>
+<script src="aventura-director.js"></script>
+<script src="aventura-historias.js"></script>
+<script src="aventura.js"></script>
+<script src="epocas-arte.js"></script>
+<script src="epocas-retos.js"></script>
+<script src="epocas.js"></script>
 <script src="copias.js"></script>
+<script src="planeta-3d.js"></script>
+<script src="planeta.js"></script>
 <script>
 /* ============ Datos y guardado ============ */
 const PERSONAS = ["Vale","Achi"];
@@ -466,7 +484,7 @@ V.nevera = () => {
     <div class="row"><h2 class="grow" style="margin:0">¿Qué tenemos?</h2><button class="small" onclick="editarProducto()">+ Añadir</button></div>
     <div class="nv-orden"><span>Ordenar:</span><button class="${orden==="az"?"on":""}" onclick="localStorage.setItem('vachi-nv-orden','az');pintar()">🔤 A–Z</button><button class="${orden==="cad"?"on":""}" onclick="localStorage.setItem('vachi-nv-orden','cad');pintar()">⏳ Caduca antes</button></div>
     ${items.length?items.map(i=>{const[s,t]=semaforo(i.caduca);return`
-      <div class="item"><span class="dot ${s}"></span>
+      <div class="item" data-id="${i.id}"><span class="nv-tile ${s}" onclick="editarProducto('${i.id}')"><span>${typeof emojiProducto==="function"?emojiProducto(i):"🥫"}</span><span class="dot ${s}"></span></span>
         <div class="grow" onclick="editarProducto('${i.id}')"><b>${esc(i.nombre)}</b> <span class="muted">${esc(i.cantidad)}</span><div class="muted">${esc(i.lugar)} · ${t}</div></div>
         <button class="small sec" onclick="seAcabo('${i.id}')">Se acabó</button>
       </div>`}).join(""):`<div class="empty">Vacío por aquí 🫙</div>`}
@@ -795,5 +813,6 @@ window.addEventListener("beforeinstallprompt",e=>{
 window.addEventListener("appinstalled",()=>{const b=$("#btnInstalar"); if(b)b.remove()});
 </script>
 <script src="push.js"></script>
+<script src="movimiento.js"></script>
 </body>
 </html>
