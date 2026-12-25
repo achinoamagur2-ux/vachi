@@ -28,7 +28,7 @@ function repartir(p){
   const mazo = Array.from({length:100}, (_,i)=>i+1);
   for(let i=mazo.length-1;i>0;i--){ const j = (Math.random()*(i+1))|0; [mazo[i],mazo[j]] = [mazo[j],mazo[i]]; }
   p.manos = { Vale: mazo.slice(0, p.nivel).sort((a,b)=>a-b), Achi: mazo.slice(p.nivel, p.nivel*2).sort((a,b)=>a-b) };
-  p.mesa = []; p.descartes = []; p.pide = {}; p.error = null; p.premio = null; p.fase = "juego"; p.t = ahora(); p.listas = {};
+  p.mesa = []; p.descartes = []; p.pide = {}; p.error = null; p.estrellaUsada = null; p.premio = null; p.fase = "juego"; p.t = ahora(); p.listas = {};
 }
 function aplicar(p0, acc, q){
   const p = p0 ? clon(p0) : null;
@@ -52,7 +52,7 @@ function aplicar(p0, acc, q){
     const bajas = [];
     QS.forEach(x=>{ const quedan = []; (p.manos[x]||[]).forEach(c=>{ if(c<n) bajas.push({ q:x, n:c }); else quedan.push(c); }); p.manos[x] = quedan; });
     if(bajas.length){
-      p.vidas--; p.descartes.push(...bajas); p.error = { carta:n, de:q, bajas, t:ahora(), id:uid() };
+      p.vidas--; p.descartes.push(...bajas); p.error = { carta:n, de:q, bajas, t:ahora(), id:`${p.id}-${p.nivel}-e${p.mesa.length}` };
       if(p.vidas<=0){ p.fase = "pierde"; p.fin = ahora(); return p; }
     }
     finNivel(p);
@@ -65,7 +65,7 @@ function aplicar(p0, acc, q){
       p.est--; p.pide = {};
       const reveladas = [];
       QS.forEach(x=>{ const m = p.manos[x]||[]; if(m.length){ reveladas.push({ q:x, n:m[0] }); p.manos[x] = m.slice(1); } });
-      p.descartes.push(...reveladas); p.estrellaUsada = { reveladas, t:ahora(), id:uid() };
+      p.descartes.push(...reveladas); p.estrellaUsada = { reveladas, nivel:p.nivel, t:ahora(), id:`${p.id}-${p.nivel}-${p.mesa.length}-${p.descartes.length}` };
       finNivel(p);
     }
     return p;
@@ -94,7 +94,9 @@ async function hacer(acc){
   const q = modo==="practica" ? (acc.como || yoQ()) : yoQ();
   if(modo==="practica"){ P = aplicar(P, acc, q); recibido(); return; }
   // optimista: se ve al momento en este móvil, la nube confirma
-  const previo = P; P = aplicar(P, acc, q); recibido();
+  const previo = P;
+  const completa = acc.tipo==="estrella" && P && acc.si!==false && QS.every(x=> x===q || P.pide[x]);
+  if(!completa){ P = aplicar(P, acc, q); recibido(); } else { P = clon(P); P.pide[q] = true; recibido(); }
   try{
     await firebase.firestore().runTransaction(async tx=>{
       const d = await tx.get(ref); const actual = leer(d);
@@ -106,7 +108,10 @@ async function hacer(acc){
 function escuchar(){
   if(desuscribe) return;
   ref = refDoc();
-  desuscribe = ref.onSnapshot(doc=>{ if(doc.metadata && doc.metadata.hasPendingWrites) return; const p = leer(doc); P = p; recibido(); window.SIestado = P; });
+  let primera = true;
+  desuscribe = ref.onSnapshot(doc=>{ if(doc.metadata && doc.metadata.hasPendingWrites) return; const p = leer(doc);
+    if(primera && p){ primera = false; vistoEst = p.estrellaUsada && p.estrellaUsada.id; vistoErr = p.error && p.error.id; }
+    P = p; recibido(); window.SIestado = P; });
 }
 function dejar(){ if(desuscribe){ desuscribe(); desuscribe = null; } }
 
@@ -151,7 +156,7 @@ function pintarJuego(){
     const yaYo = !!P.listas[q], yaElla = !!P.listas[o];
     const premio = P.fase==="nivelOk" && P.premio ? `<div class="si-premio">${P.premio==="vida"?"+1 💗 corazón":"+1 🌠 estrella fugaz"} por superar el nivel ${P.nivel-1}</div>` : "";
     centro = `<div class="si-ritual">
-      ${P.fase==="nivelOk" ? `<div class="si-ok">¡Nivel ${P.nivel-1} superado! ✨</div>${premio}` : `<div class="si-ok">Nivel ${P.nivel}</div>`}
+      ${P.fase==="nivelOk" ? `${estrellaHTML(q)}<div class="si-ok">¡Nivel ${P.nivel-1} superado! ✨</div>${premio}` : `<div class="si-ok">Nivel ${P.nivel}</div>`}
       <p>Poned la mano en la mesa, respirad juntas y, cuando las dos estéis, empieza.<br><small>Desde ahora: ni una palabra, ni gestos, ni contar en voz alta 🤫</small></p>
       <div class="si-manos"><button class="si-mano${yaYo?" on":""}" onclick="SIlista()">✋<small>${yaYo?"Tu mano está":"Pon tu mano"}</small></button>
         <div class="si-mano ella${yaElla?" on":""}">✋<small>${yaElla?`${o} está lista`:`esperando a ${o}…`}</small></div></div>
@@ -162,7 +167,7 @@ function pintarJuego(){
       <div class="si-pila">${P.mesa.slice(-4).map((m,i,a)=>carta(m.n, "en-pila"+(i===a.length-1?" top":""), `style="--h:${hue(m.n)};--r:${((m.n*37)%17)-8}deg"`)).join("") || `<div class="si-vacia">la mesa<br>espera la primera carta</div>`}</div>
       ${top ? `<div class="si-quien">${top.q===q?"bajaste el":top.q+" bajó el"} <b>${top.n}</b></div>` : ""}
       ${P.error && ahora()-errT<3200 ? `<div class="si-error">💔 ¡Uy! ${[...new Set(P.error.bajas.map(b=>b.q))].map(w=>{const ns=P.error.bajas.filter(b=>b.q===w).map(b=>b.n);return `${w===q?"tú tenías":w+" tenía"} el ${ns.length>1?ns.slice(0,-1).join(", ")+" y el "+ns[ns.length-1]:ns[0]}`}).join(" · ")}<br><small>se pierde un corazón y se descartan</small></div>` : ""}
-      ${P.estrellaUsada && ahora()-estT<3200 ? `<div class="si-estrella-v">🌠 Estrella fugaz: ${P.estrellaUsada.reveladas.map(b=>`${b.q===q?"tu":"su"} ${b.n}`).join(" · ")}</div>` : ""}
+      ${estrellaHTML(q)}
     </div>`;
     centro += `<div class="si-estr">${P.est>0 ? `<button class="si-est-b${P.pide[q]?" on":""}" onclick="SIestrella()">🌠 ${P.pide[q] ? (P.pide[o]?"…":"Esperando a "+o) : P.pide[o] ? `${o} propone estrella fugaz · ¿aceptas?` : "Proponer estrella fugaz"}</button>` : ""}</div>`;
     centro += `<div class="si-mia${quieto?" quieto":""}">${mia.map((n,i)=>carta(n, i===0?"baja":"", i===0?`onclick="SIjugar(${n})"`:"")).join("") || `<div class="si-nada">¡Ya bajaste todas! Ahora espera a ${o} 💞</div>`}</div>
@@ -176,6 +181,13 @@ function pintarJuego(){
   el.innerHTML = `<div class="si-top">${cab(o, P.error && ahora()-errT<2500 ? "triste" : "feliz")}<div><b>${o}</b><small>${modo==="practica"?"de práctica (máquina)":"en su móvil"}</small></div><div class="si-dorsos">${suya.map(()=>dorso()).join("")}</div></div>
     ${marcador()}${centro}
     <div class="si-yo">${cab(q, P.fase==="gana"?"celebra":"feliz")}<b>${q}</b>${modo==="practica"?`<span class="si-modo">modo práctica</span>`:`<span class="si-modo vivo">● en directo</span>`}</div>`;
+}
+/* Estrella fugaz: enseña las cartas tal cual salieron de cada mano (Achi, 25 dic: salían cartas que no eran las nuestras) */
+function estrellaHTML(q){
+  const e = P && P.estrellaUsada; if(!e || ahora()-estT>=4200) return "";
+  const o = laOtra(q), mia = e.reveladas.filter(b=>b.q===q), suya = e.reveladas.filter(b=>b.q!==q);
+  const lado = (arr, txt) => `<div class="si-ev-l">${arr.length ? arr.map(b=>carta(b.n, "ev", `style="--h:${hue(b.n)}"`)).join("") : `<div class="si-ev-nada">ya no le quedaban</div>`}<small>${txt}</small></div>`;
+  return `<div class="si-estrella-v"><b>🌠 Estrella fugaz</b><div class="si-ev">${lado(mia, "tu carta más baja")}${lado(suya, "la más baja de "+o)}</div><small>se descartan las dos</small></div>`;
 }
 function premioHTML(){
   const q = yoQ(), f = fichasDe(P);
@@ -222,7 +234,7 @@ function recibido(){
     if(len > ultLen && ultLen>=0){ const m = P.mesa[len-1]; sonar(m.q===yoQ() ? "toque" : "papel"); }
     ultLen = len;
     if(P.error && P.error.id!==vistoErr){ vistoErr = P.error.id; errT = ahora(); bloqueoHasta = ahora()+2200; sonar("error"); if(navigator.vibrate) try{ navigator.vibrate(200); }catch(e){} setTimeout(pintarJuego, 2300); setTimeout(pintarJuego, 3300); }
-    if(P.estrellaUsada && P.estrellaUsada.id!==vistoEst){ vistoEst = P.estrellaUsada.id; estT = ahora(); sonar("exito"); setTimeout(pintarJuego, 3300); }
+    if(P.estrellaUsada && P.estrellaUsada.id!==vistoEst){ vistoEst = P.estrellaUsada.id; estT = ahora(); sonar("exito"); setTimeout(pintarJuego, 4300); }
     if(P.fase!==ultFase){
       if(P.fase==="juego"){ bloqueoHasta = ahora()+1200; cuenta(); setTimeout(pintarJuego, 1250); }
       if(P.fase==="nivelOk"){ sonar("racha"); }
@@ -339,7 +351,7 @@ button.si-mano{cursor:pointer;filter:none;opacity:1;animation:si-late 1.6s ease-
 .si-error{position:absolute;inset:auto 0 0;margin:auto;max-width:320px;background:rgba(255,80,110,.92);border-radius:16px;padding:10px;text-align:center;font-weight:700;animation:si-tiembla .4s}
 .si-error small{font-weight:400;opacity:.9}
 @keyframes si-tiembla{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.si-estrella-v{position:absolute;bottom:0;background:rgba(124,92,255,.92);border-radius:14px;padding:8px 12px;font-weight:700;animation:pl-sube .4s}
+.si-estrella-v{position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:5;background:rgba(124,92,255,.96);color:#fff;border-radius:18px;padding:10px 14px;font-weight:700;text-align:center;box-shadow:0 10px 30px #2a185a55;animation:pl-sube .4s;min-width:230px}.si-ritual .si-estrella-v{position:relative;left:auto;transform:none;margin:0 auto 12px;display:inline-block}.si-estrella-v>small{display:block;opacity:.85;font-size:.72rem;margin-top:4px}.si-ev{display:flex;gap:18px;justify-content:center;margin-top:8px}.si-ev-l{display:flex;flex-direction:column;align-items:center;gap:4px}.si-ev-l small{font-size:.7rem;opacity:.9}.si-ev-nada{font-size:.75rem;opacity:.8;padding:14px 4px}.si-estrella-v .ev{transform:none!important;position:relative!important;margin:0!important}
 .si-estr{min-height:40px}.si-est-b{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:8px 14px;font-size:13px;box-shadow:none}
 .si-est-b.on{background:#7C5CFF;border-color:#ffd36b}
 .si-mia{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:440px;padding-top:12px}
