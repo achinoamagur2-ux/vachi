@@ -81,6 +81,7 @@ function citaActual(){
   if(!S.citaFecha || S.citaFecha<hoy()) S.citaFecha=proxMartes();
   return S.citas[S.citaFecha] || (S.citas[S.citaFecha]={hora:"20:00",dur:3});
 }
+const ciudadN = () => (S.ciudad && typeof S.ciudad==="object") ? (S.ciudad.nom||"") : (S.ciudad||"");
 const fechaLarga = f => new Date(f+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
 
 /* ---------- Vista: Noche de cita ---------- */
@@ -107,7 +108,7 @@ V.cita = () => {
       <label class="mini">Día<input type="date" value="${S.citaFecha}" onchange="moverCita(this.value)"></label>
       <label class="mini">Hora<input type="time" value="${esc(c.hora||"20:00")}" onchange="citaActual().hora=this.value;guardar()"></label>
       <label class="mini">Tiempo<select onchange="citaActual().dur=+this.value;guardar()">${DURACIONES.map(([h,t])=>`<option value="${h}" ${c.dur==h?"selected":""}>${t}</option>`).join("")}</select></label>
-      <label class="mini">Ciudad<input placeholder="¿Dónde?" value="${esc(S.ciudad||"")}" onchange="S.ciudad=this.value.trim();guardar()"></label>
+      <label class="mini">Ciudad<button class="sec" style="padding:8px 12px" onclick="ir('horario')">${esc(ciudadN()||"Elegir")} 📍</button></label>
     </div>
   </div>
   ${paso}
@@ -130,7 +131,7 @@ function dadoHTML(emo,id){
 }
 function resultadoHTML(c){
   const r=c.res, idea=IDEAS_CITA[r.idea], mV=modo(r.mV), mA=modo(r.mA);
-  const ciudad=S.ciudad||"", cuando=`${fechaLarga(S.citaFecha)} ${c.hora||""}`;
+  const ciudad=ciudadN(), cuando=`${fechaLarga(S.citaFecha)} ${c.hora||""}`;
   const q=idea.q||idea.t;
   const enc=encodeURIComponent;
   const links = [
