@@ -21,10 +21,10 @@ const cara = q => `<svg viewBox="-96 -100 192 192">${window.modeloSVG ? modeloSV
 let filtro = localStorage.getItem("vachi-tm-filtro") || "todas";
 
 /* Racha: días seguidos con al menos una tarea hecha (por cualquiera de las dos) */
-function rachaTareas(){ const dias = new Set((S.historial||[]).filter(h=>h.tipo==="tarea").map(h=>fechaLocal(new Date(h.fecha))));
+function rachaTareas(){ const dias = new Set((S.historial||[]).filter(h=>h.tipo==="tarea"||h.tipo==="limpieza").map(h=>fechaLocal(new Date(h.fecha))));
   let n = 0; const d = new Date(); if(!dias.has(fechaLocal(d))) d.setDate(d.getDate()-1); while(dias.has(fechaLocal(d))){ n++; d.setDate(d.getDate()-1); } return n; }
 function reparto(){ const l = lunesDe ? lunesDe(hoy()) : hoy(), r = {Vale:0, Achi:0};
-  (S.historial||[]).forEach(h=>{ if(h.tipo==="tarea" && fechaLocal(new Date(h.fecha))>=l && r[h.quien]!=null) r[h.quien] += h.n; }); return r; }
+  (S.historial||[]).forEach(h=>{ if((h.tipo==="tarea"||h.tipo==="limpieza") && fechaLocal(new Date(h.fecha))>=l && r[h.quien]!=null) r[h.quien] += h.n; }); return r; }
 const hechasHoy = () => (S.tareas||[]).filter(t=>t.hechoEn===hoy());
 /* Achi (17 dic): al jefe solo le quitan vida las misiones de verdad. Cada misión hecha le quita sus ⭐;
    hacer la propia misión del jefe lo derrota del tirón. La vida no se recupera y el jefe solo cambia al derrotarlo.
@@ -32,10 +32,26 @@ const hechasHoy = () => (S.tareas||[]).filter(t=>t.hechoEn===hoy());
 const golpesMax = t => Math.max(10, Math.round(t.puntos * 3 * (window.jefeMult ? jefeMult() : 1)));
 const golpesDe = t => (S.jefeDano && S.jefeDano.id===t.id) ? Math.min(golpesMax(t), S.jefeDano.n||0) : 0;
 const vidaDe = t => Math.max(0, 1 - golpesDe(t)/golpesMax(t));
-const elJefe = pend => { const fijo = S.jefeId && pend.find(t=>t.id===S.jefeId); if(fijo) return fijo;
-  const cand = pend.filter(t=>t.puntos>=10), sin = cand.filter(t=>t.id!==S.jefeUltimo);
-  const j = (sin.length ? sin : cand).sort((a,b)=>b.puntos-a.puntos || String(a.id).localeCompare(String(b.id)))[0];
-  S.jefeId = j ? j.id : null; return j || null; };
+/* Achi (25 dic): "no cambia el jefe malo, salió el del papel y ya está, sin avisos". Ahora es el JEFE DE LA SEMANA:
+   - Cada lunes llega uno nuevo (aviso al móvil a las 10:30 y presentación al abrir Tareas).
+   - Si el domingo sigue vivo, se escapa sin castigo (queda apuntado en "Se escaparon") y puede volver otra semana con revancha.
+   - Miércoles por la tarde, si nadie le ha atacado, un empujoncito; domingo por la tarde, "última oportunidad".
+   El servidor elige con la misma regla (la misión más gorda que no fuera la de la semana pasada), así el aviso y la app coinciden. */
+const semanaJ = () => (typeof lunesDe==="function" ? lunesDe(hoy()) : hoy());
+const elegirJefe = (pend, evita) => { const cand = pend.filter(t=>t.puntos>=10), sin = cand.filter(t=>t.id!==evita);
+  return (sin.length ? sin : cand).sort((a,b)=>b.puntos-a.puntos || String(a.id).localeCompare(String(b.id)))[0] || null; };
+const elJefe = pend => { const sem = semanaJ();
+  if(!S.jefeSemana) S.jefeSemana = sem;            // quien ya tenía jefe lo conserva hasta el lunes
+  if(S.jefeSemana !== sem){                         // cambio de semana
+    const viejo = S.jefeId && pend.find(t=>t.id===S.jefeId);
+    if(viejo){ S.jefesEscapados = (S.jefesEscapados||[]).filter(x=>x.id!=="esc-"+viejo.id+S.jefeSemana);
+      S.jefesEscapados.push({ id:"esc-"+viejo.id+S.jefeSemana, tarea:viejo.id, titulo:viejo.titulo, vida: Math.round(vidaDe(viejo)*100), semana:S.jefeSemana });
+      S.jefesEscapados = S.jefesEscapados.slice(-20); S.jefeUltimo = viejo.id; }
+    S.jefeSemana = sem; S.jefeId = null; S.jefeDano = null; }
+  const fijo = S.jefeId && pend.find(t=>t.id===S.jefeId); if(fijo) return fijo;
+  const j = elegirJefe(pend, S.jefeUltimo);
+  S.jefeId = j ? j.id : null; return j; };
+const escapoAntes = t => (S.jefesEscapados||[]).filter(x=>x.tarea===t.id).length;
 
 function bichoSVG(hp, t){ if(t && window.jefeSVG) return jefeSVG(hp, t, bichoBase); return bichoBase(hp); }
 const nombreJefe = t => { const j = window.jefeDe ? jefeDe(t) : {emoji:"👾", nombre:"Jefe"}; const r = window.rangoJefe ? rangoJefe() : null; return `${j.emoji} JEFE${r&&r.n?` ${r.n.toUpperCase()}`:""} · ${esc(j.nombre).toUpperCase()}`; };
@@ -64,9 +80,23 @@ function cartaHTML(t, i){ const y = yoA(), c = tono(t), mia = t.para===y, ambas 
     <div class="tm-cara-b"><button class="tm-hecho" onclick="event.stopPropagation();TMhecho('${t.id}',this)">¡Hecho! ✅</button>
       <div class="row" style="gap:6px;justify-content:center"><button class="small sec" onclick="event.stopPropagation();TMenfoque('${t.id}')">⚡ 15 min</button><button class="small ghost" onclick="event.stopPropagation();editarTarea('${t.id}')">✏️</button></div></div></div>`; }
 
+function quedaJ(){ const d = (7 - (new Date(hoy()+"T12:00").getDay()||7)); return d===0 ? "¡Se escapa esta noche!" : d===1 ? "Queda 1 día para que se escape" : `Quedan ${d} días para que se escape`; }
+/* presentación del jefe nuevo (una vez por móvil y jefe) */
+function presentarJefe(jefe){ const k = semanaJ()+"|"+jefe.id; if(localStorage.getItem("vachi-jefe-visto")===k) return; localStorage.setItem("vachi-jefe-visto", k);
+  const esc0 = (S.jefesEscapados||[]).filter(x=>x.semana!==semanaJ()).slice(-1)[0], esc1 = esc0 && esc0.semana===(()=>{ const d = new Date(semanaJ()+"T12:00"); d.setDate(d.getDate()-7); return fechaLocal(d); })() ? esc0 : null;
+  const vuelve = escapoAntes(jefe);
+  if(window.JFentrada){ setTimeout(()=>{ if(!document.querySelector(".tm-jefe")) return; const n = golpesMax(jefe);
+    const viejo = esc1 && (S.tareas||[]).find(x=>x.id===esc1.tarea);
+    JFentrada({ t:jefe, svg:bichoSVG(vidaDe(jefe), jefe), nombre:nombreJefe(jefe), vida:`${n-golpesDe(jefe)}/${n}`, dias:quedaJ(), vuelve, escapado:esc1, escapadoSVG: viejo ? bichoSVG(Math.max(.2, esc1.vida/100), viejo) : bichoBase(.5) }); }, 700); return; }
+  setTimeout(()=>{ if(vista!==undefined && document.querySelector(".tm-jefe")) abrir(`<div class="tm-jefe-dlg tm-intro"><small>👾 JEFE DE LA SEMANA</small><div class="tm-bicho-w tm-entra">${bichoSVG(vidaDe(jefe), jefe)}</div>
+    <h3>${vuelve?"😤 ¡Ha vuelto con revancha!":"¡Ha llegado un jefe nuevo!"}</h3><b class="tm-intro-n">${nombreJefe(jefe)}</b><p>${esc(jefe.titulo)}</p>
+    ${esc1?`<div class="tm-escapo">💨 La semana pasada se escapó «${esc(esc1.titulo)}» con un ${esc1.vida}% de vida. Sin castigo, pero quizá vuelva…</div>`:""}
+    <p class="muted" style="font-size:13px">Tenéis hasta el domingo. Cada misión que hagáis carga el ⚔️, y hacer su misión lo derrota del tirón: +5⭐ para cada una.</p>
+    <button onclick="cerrar()">¡A por él! ⚔️</button></div>`); try{ sonar("jefe"); }catch(e){} }, 900); }
 function vista(){
   const y = yoA(), todas = (S.tareas||[]), pend = todas.filter(t=>!tareaHecha(t)), hechas = todas.filter(tareaHecha), hoyH = hechasHoy();
   const visibles = pend.filter(t=> filtro==="mias" ? (t.para===y || t.para==="Ambas") : filtro==="peques" ? t.puntos<=5 : true), jefe = elJefe(pend);
+  if(jefe) presentarJefe(jefe); setTimeout(syncJefe, 50);
   const tot = pend.length + hoyH.length, pct = tot ? hoyH.length/tot : 1, racha = rachaTareas(), r = reparto(), sumaR = r.Vale + r.Achi;
   const dif = Math.abs(r.Vale - r.Achi), quien = r.Vale < r.Achi ? "Vale" : "Achi";
   const frase = !sumaR ? "Empezad la semana con una misión pequeñita 💪" : dif <= Math.max(5, sumaR*.15) ? "¡Equilibrio perfecto! Sois un equipazo ⚖️" : `${quien==="yo"?"":""}${quien===y?"Te toca coger una misión 😉":`${quien} va un poco por detrás esta semana`}`;
@@ -75,7 +105,7 @@ function vista(){
         <div class="tm-chips"><span class="tm-racha${racha?" on":""}">🔥 ${racha} ${racha===1?"día":"días"} de racha</span>${combo().n>1?`<span class="tm-combo">⚡ Combo x${combo().n}</span>`:""}</div></div></div>
     <div class="tm-acciones"><button onclick="editarTarea()">➕ Nueva misión</button><button class="sec" onclick="rueda()">🎡 Ruleta</button><button class="sec" onclick="modoEnfoque()">⚡ Enfoque</button></div>
     ${jefe ? `<div class="tm-jefe" onclick="TMverJefe('${jefe.id}')"><div class="tm-jefe-izq">${bichoSVG(vidaDe(jefe), jefe)}</div><div class="grow"><small>${nombreJefe(jefe)}</small><b>${esc(jefe.titulo)}</b>
-      <div class="tm-vida"><i style="width:${(vidaDe(jefe)*100).toFixed(0)}%"></i></div><small>❤️ ${golpesMax(jefe)-golpesDe(jefe)}/${golpesMax(jefe)} de vida · ⚡ carga ${cargaDe(jefe)}/${costeGolpe(jefe)}⭐</small></div>
+      <div class="tm-vida"><i style="width:${(vidaDe(jefe)*100).toFixed(0)}%"></i></div><small class="tm-jsem">${escapoAntes(jefe)?"😤 ¡HA VUELTO CON REVANCHA! · ":""}⏳ ${quedaJ()}</small><small>❤️ ${golpesMax(jefe)-golpesDe(jefe)}/${golpesMax(jefe)} de vida · ⚡ carga ${cargaDe(jefe)}/${costeGolpe(jefe)}⭐</small></div>
       <button class="tm-ataque${cargaDe(jefe)>=costeGolpe(jefe)?" listo":""}" onclick="event.stopPropagation();TMgolpe('${jefe.id}',this)">⚔️</button></div>` : ""}
     <div class="tm-filtros">${[["todas","Todas"],["mias","Las mías"],["peques","🪫 Pequeñitas"]].map(([k,n])=>`<button class="chip${filtro===k?" on":""}" onclick="TMfiltro('${k}')">${n}</button>`).join("")}<small class="muted">Toca una carta para darle la vuelta</small></div>
     ${visibles.length ? `<div class="tm-mazo">${visibles.filter(t=>!jefe||t.id!==jefe.id||filtro!=="todas").map(cartaHTML).join("")}</div>` : `<div class="tm-vacio">${pend.length?"Nada en este filtro 🙂":`<div class="tm-trofeo">🏆</div><b>¡No queda ninguna misión!</b><small>Disfrutad de la casa ✨</small>`}</div>`}
@@ -104,7 +134,8 @@ window.TMverJefe = id => { const t = S.tareas.find(x=>x.id===id); if(!t) return;
     <button class="tm-golpe-btn" onclick="TMgolpe('${id}',this)">⚔️ ¡Golpe! (${costeGolpe(t)}⭐)</button>
     ${(S.jefeDano&&S.jefeDano.id===t.id&&(S.jefeDano.log||[]).length)?`<div class="tm-golpes">${S.jefeDano.log.map(g=>`<div><span>${esc(g.q)}</span><span class="grow">${esc(g.t)}</span><b class="${String(g.n).startsWith("+")?"mas":""}">${esc(String(g.n))}</b></div>`).join("")}</div>`:`<div class="tm-golpes vacio">Aún no hay carga. ¡Haced una misión! 💪</div>`}
     <div class="row" style="gap:8px;margin-top:8px"><button class="sec grow" onclick="cerrar();TMenfoque('${id}')">⚡ 15 min a por él</button><button class="ghost" onclick="TMderrotar('${id}')">Ya está entero ✅</button></div>
-    <details class="tm-info"><summary>¿Cuántos jefes hay?</summary>Solo uno a la vez: la misión más gorda (de 10⭐ o más) se convierte en el jefe y se queda ahí, con la vida que le hayáis quitado, hasta que lo derrotéis. Entonces aparece el siguiente, y cada tipo de misión trae su propio monstruo: platos, ropa, baño, polvo, basura, papeleo, nevera, compra y plantas. ¡Coleccionadlos todos en el álbum! 📖</details></div>`); };
+    ${(S.jefesEscapados||[]).length?`<details class="tm-info"><summary>💨 Se escaparon (${S.jefesEscapados.length})</summary>${S.jefesEscapados.slice(-6).reverse().map(x=>`<div>${esc(x.titulo)} · semana del ${+x.semana.slice(8)}/${+x.semana.slice(5,7)} · le quedaba ${x.vida}%</div>`).join("")}</details>`:""}
+    <details class="tm-info"><summary>¿Cuántos jefes hay?</summary>Solo uno a la vez: la misión más gorda (de 10⭐ o más) es el jefe de la semana. Tenéis hasta el domingo: si lo derrotáis llega el siguiente, y si no, el lunes se escapa (sin castigo, pero puede volver con revancha) y llega uno nuevo. Os aviso el lunes, el miércoles si nadie le ha atacado y el domingo antes de que huya. y cada tipo de misión trae su propio monstruo: platos, ropa, baño, polvo, basura, papeleo, nevera, compra y plantas. ¡Coleccionadlos todos en el álbum! 📖</details></div>`); };
 window.TMgolpe = (id, btn) => { const t = S.tareas.find(x=>x.id===id); if(!t) return;
   const d = datosJefe(t), coste = costeGolpe(t);
   if((d.carga||0) < coste){ sonar("toque"); if(btn){ btn.classList.remove("tm-no"); void btn.offsetWidth; btn.classList.add("tm-no"); }
@@ -133,6 +164,17 @@ function golpeJefe(jefe, t){
   const c = costeGolpe(jefe);
   setTimeout(()=>{ toast(d.carga>=c ? `⚡ +${t.puntos} de carga. ¡Ya podéis atacar al jefe ⚔️!` : `⚡ +${t.puntos} de carga para el jefe (${d.carga}/${c}⭐ para el próximo golpe)`); guardar(); }, 700);
 }
+/* el servidor guarda el jefe y las candidatas para avisar lunes, miércoles y domingo aunque nadie abra la app */
+function syncJefe(){ try{ const srv = (window.VYA_CONFIG||{}).push; if(!srv) return; const pend = (S.tareas||[]).filter(x=>!tareaHecha(x)), j = elJefe(pend);
+  const info = t => ({ id:String(t.id), titulo:String(t.titulo).slice(0,80), puntos:t.puntos, emoji: window.jefeDe ? jefeDe(t).emoji : "👾", nombre: window.jefeDe ? jefeDe(t).nombre : "Jefe" });
+  const datos = { semana:S.jefeSemana, id:j?String(j.id):"", vida: j ? Math.round(vidaDe(j)*100) : 0, atacado: !!(j && S.jefeDano && S.jefeDano.id===j.id && ((S.jefeDano.n||0)>0 || (S.jefeDano.carga||0)>0)),
+    ultimo: String(S.jefeUltimo||""), cand: pend.filter(t=>t.puntos>=10).slice(0,40).map(info) };
+  const firma = JSON.stringify(datos); if(localStorage.getItem("vachi-jefe-sync")===firma) return;
+  fetch(srv+"/jefe", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:(window.VYA_CONFIG||{}).codigoHogar||"vale-y-achi", tz: Intl.DateTimeFormat().resolvedOptions().timeZone, ...datos }) })
+    .then(r=>{ if(r.ok) localStorage.setItem("vachi-jefe-sync", firma); }).catch(()=>{}); }catch(e){} }
+window.TMsyncJefe = syncJefe;
+/* Achi (25 dic): la limpieza por zonas cuenta como tarea de casa: suma ⭐, entra en el reparto y la racha, y carga al jefe */
+window.TMcarga = (titulo, pts) => { try{ const jefe = elJefe((S.tareas||[]).filter(x=>!tareaHecha(x))); if(jefe) golpeJefe(jefe, { id:"lp-"+uid(), titulo, puntos:pts }); }catch(e){} };
 document.addEventListener("DOMContentLoaded", ()=>{ const c0 = window.completarTarea; if(typeof c0!=="function") return;
   window.completarTarea = function(id){ const t = (S.tareas||[]).find(x=>x.id===id), antes = t ? tareaHecha(t) : true;
     const jefe = elJefe((S.tareas||[]).filter(x=>!tareaHecha(x)));
@@ -200,7 +242,7 @@ const css = document.createElement("style"); css.textContent = `
 .tm-corazones{display:flex;gap:4px;justify-content:center;margin:4px 0 8px;font-size:1.2rem}.tm-corazones .roto{animation:tm-roto .5s both}@keyframes tm-roto{from{transform:scale(1.6)}}
 .tm-golpe-btn{width:100%;margin-top:12px;font-size:1.1rem;padding:14px;background:linear-gradient(135deg,#e5484d,#f0508c);border:2.5px solid #1e1528;box-shadow:0 5px 0 #1e1528}.tm-golpe-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #1e1528}
 .tm-info{margin-top:12px;text-align:left;font-size:.84rem;color:#5b4f6b;background:var(--vacio,#f3eef7);border-radius:14px;padding:8px 12px}.tm-info summary{font-weight:800;cursor:pointer}
-.tm-jefe-dlg{text-align:center}.tm-jefe-dlg .tm-bicho{width:130px}.tm-jefe-dlg small{font-weight:800;color:#7c5cff;letter-spacing:.06em}
+.tm-jefe-dlg{text-align:center}.tm-jsem{color:#f0508c!important}.tm-intro h3{margin:6px 0 2px}.tm-intro-n{display:block;color:#7c5cff;font-size:13px;letter-spacing:.05em}.tm-entra{animation:tm-entra .9s cubic-bezier(.2,1.6,.4,1) both}@keyframes tm-entra{from{transform:translateY(-60px) scale(.4) rotate(-20deg);opacity:0}}.tm-escapo{background:#f1ecff;border-radius:14px;padding:8px 10px;font-size:13px;margin:8px 0}.tm-jefe-dlg .tm-bicho{width:130px}.tm-jefe-dlg small{font-weight:800;color:#7c5cff;letter-spacing:.06em}
 .tm-ataque.listo{animation:tm-listo 1s ease-in-out infinite}@keyframes tm-listo{50%{transform:scale(1.12);box-shadow:0 0 0 6px #ffd36b66}}.tm-no{animation:tm-no .4s}@keyframes tm-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .tm-vida-n{font-size:.9rem;margin:6px 0}.tm-golpes{background:#f7f3fb;border-radius:14px;padding:8px 10px;margin:10px 0;font-size:.82rem;text-align:left}.tm-golpes div{display:flex;gap:8px;padding:3px 0}.tm-golpes b{color:#e5484d}.tm-golpes b.mas{color:#1f9d6b}.tm-golpes.vacio{color:var(--muted);text-align:center}
 .tm-victoria{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle,#3b2a55ee,#1e1528f5);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:6px;animation:cp-entra .3s both;overflow:hidden}
