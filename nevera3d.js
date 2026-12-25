@@ -123,7 +123,8 @@ function filaHTML(items,max,top){
 }
 
 window.nevera3dHTML=function(){
-  const enNevera=S.nevera.filter(i=>i.lugar==="Nevera"), enCongelador=S.nevera.filter(i=>i.lugar==="Congelador");
+  const az=(a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||""),"es",{sensitivity:"base",numeric:true});
+  const enNevera=S.nevera.filter(i=>i.lugar==="Nevera").sort(az), enCongelador=S.nevera.filter(i=>i.lugar==="Congelador").sort(az);
   const cajon=enNevera.filter(i=>esFrutaVerdura(i.nombre));
   const puerta=enNevera.filter(i=>!esFrutaVerdura(i.nombre)&&esPuerta(i.nombre));
   const estantes=enNevera.filter(i=>!cajon.includes(i)&&!puerta.includes(i));
