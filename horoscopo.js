@@ -26,7 +26,7 @@ function contexto(){
 }
 async function cargar(otro){
   if(!SRV() || cargando) return; cargando = true;
-  try{ const r = await fetch(SRV()+"/horoscopo", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG(), fecha:hoy(), ctx:contexto(), otro: otro?1:0 }) });
+  try{ const r = await fetch(SRV()+"/horoscopo", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG(), fecha:hoy(), ctx:contexto(), otro: otro?1:0, aviso: S.horoAviso !== false }) });
     if(r.ok){ const j = await r.json(); if(j.mensaje){ H = j; localStorage.setItem(LS, JSON.stringify(j)); repintar(otro); } }
   }catch(e){}
   cargando = false;
@@ -51,14 +51,20 @@ window.HRver = () => { const h = H || leer(); if(!h) return; const y = (typeof y
     <div class="hr-dos">${[["Vale",h.vale,"#7c5cff"],["Achi",h.achi,"#f0508c"]].map(([q,t,c])=>`<div style="--c:${c}" class="${q===y?"yo":""}"><b>${q}${q===y?" (tú)":""}</b><p>${esc(t||"")}</p></div>`).join("")}</div>
     <div class="hr-datos"><span>💞 Compatibilidad hoy <b>${h.compat||90}%</b></span><span>🍀 Objeto de la suerte <b>${esc(h.suerte||"")}</b></span></div>
     <div class="hr-votos">${voto?`<small>${voto==="1"?"😂 Apuntado: más así":"😐 Apuntado: mañana otra cosa"}</small>`:`<button class="sec" onclick="HRvoto(1)">😂 Me ha hecho reír</button><button class="ghost" onclick="HRvoto(-1)">😐 Meh</button>`}</div>
+    <div class="hr-aviso"><span>🔔 Aviso cada día a las 9:00<small>Solo dice "los astros han hablado"; lo picante no sale en la pantalla bloqueada</small></span><button class="lp-sw${S.horoAviso!==false?" on":""}" onclick="HRaviso()"><i></i></button></div>
     <div class="row" style="gap:8px;margin-top:10px">${h.sinOtra?"":`<button class="ghost small" onclick="HRotro(this)">🔮 Otra lectura</button>`}<button class="ghost small" onclick="HRcompartir()">📤 Compartir</button><span class="grow"></span><button onclick="cerrar()">Cerrar</button></div></div>`);
 };
+window.HRaviso = () => { S.horoAviso = S.horoAviso === false; guardar(); HRver(); toast(S.horoAviso ? "🔔 Os aviso cada mañana a las 9:00" : "🔕 Sin aviso del horóscopo");
+  fetch(SRV()+"/horoscopo", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG(), fecha:hoy(), aviso: S.horoAviso }) }).catch(()=>{}); };
 window.HRvoto = v => { const h = H || leer(); if(!h) return; localStorage.setItem(LS+"-voto-"+h.fecha, String(v)); HRver();
   fetch(SRV()+"/horoscopo-voto", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG(), fecha:h.fecha, voto:v }) }).catch(()=>{}); };
 window.HRotro = btn => { if(btn){ btn.disabled = true; btn.textContent = "🔮 Leyendo las estrellas…"; } cargar(true); };
 window.HRcompartir = () => { const h = H || leer(); if(!h) return; const t = `🔮 ${h.signo}\n${h.mensaje}\n\nVale: ${h.vale}\nAchi: ${h.achi}\n🍀 ${h.suerte}`;
   if(navigator.share) navigator.share({ text:t }).catch(()=>{}); else { try{ navigator.clipboard.writeText(t); toast("📋 Copiado"); }catch(e){} } };
 
+/* desde el aviso de las 9:00: abre la lectura */
+window.addEventListener("load", ()=>{ if(!/[?&]horoscopo=1/.test(location.search)) return; history.replaceState(null, "", location.pathname + "?v=inicio");
+  let n = 0; const t = setInterval(()=>{ if(H || leer()){ clearInterval(t); HRver(); } else if(++n > 30) clearInterval(t); else if(n===1) cargar(); }, 500); });
 /* arriba en Inicio, encima de "¿Cómo estamos hoy?" */
 document.addEventListener("DOMContentLoaded", ()=>{ const b = window.animoHoyHTML; if(typeof b!=="function") return;
   window.animoHoyHTML = function(){ let x = ""; try{ x = tarjeta(); }catch(e){} return x + b.apply(this, arguments); }; });
@@ -84,6 +90,7 @@ const st = document.createElement("style"); st.textContent = `
 .hr-dos{display:grid;gap:8px}.hr-dos>div{border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--c) 9%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 25%,transparent)}
 .hr-dos>div.yo{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}.hr-dos b{color:var(--c);font-family:Fredoka,system-ui}.hr-dos p{margin:3px 0 0;font-size:.92rem}
 .hr-datos{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:.84rem}.hr-datos b{color:#7c5cff}
+.hr-aviso{display:flex;align-items:center;gap:10px;background:#fbf8fd;border-radius:14px;padding:8px 10px;margin-top:10px;font-size:.82rem;font-weight:700}.hr-aviso span{flex:1}.hr-aviso small{display:block;font-weight:500;font-size:.7rem;color:var(--muted)}
 .hr-votos{display:flex;gap:8px;justify-content:center;margin-top:12px}.hr-votos small{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.hr-rueda,.hr-bola,.hr-estrellas{animation:none}}
 `; document.head.appendChild(st);
