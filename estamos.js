@@ -18,7 +18,21 @@ const TAGS = [["sueno_mal","😴","Dormí mal"],["sueno_bien","🛌","Dormí bie
   ["estres","😵‍💫","Estrés"],["discusion","🌧️","Discusión"],["logro","🏆","Un logro"],["descanso","🛋️","Descanso"],["sol","☀️","Sol"],["gris","☔","Día gris"],
   ["comida","🍝","Comí rico"],["naturaleza","🌿","Naturaleza"]];
 const TAG = Object.fromEntries(TAGS.map(t=>[t[0],t]));
-const CAMPOS = ["v","e","st","tags","diario"];
+/* Achi (25 dic): check-in MÁS COMPLETO (no más rápido): emociones concretas, sueño, cuerpo, qué necesito hoy,
+   cómo me siento con nosotras, gratitud y una pregunta del día. Cada parte con su candado. */
+const EMOS = [["alegre","😄","Alegre"],["tranquila","😌","Tranquila"],["agradecida","🙏","Agradecida"],["ilusionada","🤩","Ilusionada"],["orgullosa","🦁","Orgullosa"],["enamorada","🥰","Enamorada"],
+  ["cansada","🥱","Cansada"],["ansiosa","😰","Ansiosa"],["abrumada","🌊","Abrumada"],["triste","😢","Triste"],["irritable","😤","Irritable"],["sola","🫥","Sola"],["nostalgica","🍂","Nostálgica"],["con_miedo","😨","Con miedo"],["aburrida","😑","Aburrida"],["insegura","🫣","Insegura"]];
+const EMO = Object.fromEntries(EMOS.map(t=>[t[0],t]));
+const EMO_BUENA = new Set(["alegre","tranquila","agradecida","ilusionada","orgullosa","enamorada"]);
+const SUENO = [["😫","Fatal"],["🥱","Mal"],["😐","Regular"],["😌","Bien"],["😴","Genial"]];
+const PAREJA = [["🌧️","Lejos"],["😕","Regular"],["🙂","Bien"],["🥰","Muy unidas"],["💞","De cine"]];
+const CUERPO = [["cabeza","🤕","Dolor de cabeza"],["tripa","🫃","Tripa"],["espalda","🦴","Espalda"],["tension","🪨","Tensión"],["regla","🩸","Regla"],["resfriada","🤧","Resfriada"],["hambre","🍽️","Hambre"],["inquieta","🦵","Inquieta"],["en_forma","🏋️‍♀️","En forma"],["ligera","🪶","Ligera"],["mimosa","🧸","Necesito contacto"]];
+const CUE = Object.fromEntries(CUERPO.map(t=>[t[0],t]));
+const NECES = [["mimos","🫂","Mimos y abrazos"],["hablar","🗣️","Hablar un rato"],["espacio","🌙","Un poco de espacio"],["ayuda","🧺","Ayuda con las tareas"],["plan","🎈","Un plan juntas"],["calma","🕯️","Calma y silencio"],["animo","📣","Que me animes"],["comida","🍜","Que alguien cocine"],["paseo","🚶‍♀️","Salir a tomar el aire"],["risas","😂","Reírnos"]];
+const NEC = Object.fromEntries(NECES.map(t=>[t[0],t]));
+const PREGUNTAS = ["¿Qué ha sido lo mejor de hoy, aunque sea pequeño?","¿Qué te ha costado más hoy?","¿De qué te sientes orgullosa esta semana?","¿Qué te gustaría que ${otra} supiera de tu día?","¿Qué te ha hecho reír hoy?","¿Qué necesitas soltar antes de dormir?","¿Qué harías mañana si todo saliera bien?","¿Qué momento con ${otra} recuerdas de esta semana?","¿Qué te da paz últimamente?","¿Qué pequeña cosa te cuidaría mañana?","¿Qué has aprendido de ti hoy?","¿Qué te preocupa y qué parte depende de ti?","¿A quién te gustaría dar las gracias?","¿Qué canción describiría tu día?"];
+const pregDe = (d, y) => { const n = [...d].reduce((a,c)=>a+c.charCodeAt(0),0) + (y==="Vale"?3:0); return PREGUNTAS[n % PREGUNTAS.length].replace(/\$\{otra\}/g, otra(y||"Vale")); };
+const CAMPOS = ["v","e","st","tags","diario","emo","sq","sh","cuerpo","nec","par","gotra","gra","pr"];
 const COLOR = { Vale:"#7c5cff", Achi:"#f0508c" };
 
 const leer = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) || d }catch(e){ return d } };
@@ -61,45 +75,95 @@ function racha(p, juntas){
   return n;
 }
 
-/* ---------- Check-in completo ---------- */
+/* ---------- Check-in completo (5 pasos) ---------- */
+let CK = { paso:0 };
+const PASOS = [["💗","Cómo estoy"],["🌙","Cuerpo y sueño"],["🧭","Mi día"],["💞","Nosotras"],["✍️","Para recordar"]];
 window.checkin = (vIni) => {
   const y = yoA(); if(!y){ elegirPersona(); return; }
   const r = reg(y, hoy()) || {}, pf = pref(), privHoy = new Set(r._priv || []);
   const lock = f => `<button type="button" class="es-lock${(r[f]!=null?privHoy.has(f):pf[f])?" priv":""}" data-f="${f}" onclick="this.classList.toggle('priv')"><span class="a">👀 Compartido</span><span class="b">🔒 Solo yo</span></button>`;
   const fila = (f, lista, val) => `<div class="es-opc" data-f="${f}">${lista.map(([e,t],i)=>`<button type="button" class="${val===i?"on":""}" onclick="ESsel(this,${i})"><span>${e}</span><small>${t}</small></button>`).join("")}</div>`;
-  const v = vIni!=null ? vIni : r.v;
-  abrir(`<div class="es-ck">
+  const chips = (cls, lista, sel) => `<div class="es-tags ${cls}">${lista.map(([k,e,t])=>`<button type="button" class="${(sel||[]).includes(k)?"on":""}" data-k="${k}" onclick="this.classList.toggle('on')">${e} ${t}</button>`).join("")}</div>`;
+  const v = vIni!=null ? vIni : r.v, o = otra(y), gra = r.gra || [], pq = pregDe(hoy(), y);
+  CK = { paso:0 };
+  abrir(`<div class="es-ck es-ck2">
     <div class="es-ck-top"><b>Mi check-in</b><span>${new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</span></div>
-    <div class="es-sec"><div class="es-h"><h4>¿Cómo te sientes?</h4>${lock("v")}</div>${fila("v",ANIMOS,v)}</div>
-    <div class="es-sec"><div class="es-h"><h4>Energía</h4>${lock("e")}</div>${fila("e",ENERGIA,r.e)}</div>
-    <div class="es-sec"><div class="es-h"><h4>Estrés</h4>${lock("st")}</div>${fila("st",ESTRES,r.st)}</div>
-    <div class="es-sec"><div class="es-h"><h4>¿Qué ha influido hoy?</h4>${lock("tags")}</div>
-      <div class="es-tags">${TAGS.map(([k,e,t])=>`<button type="button" class="${(r.tags||[]).includes(k)?"on":""}" data-k="${k}" onclick="this.classList.toggle('on')">${e} ${t}</button>`).join("")}</div></div>
-    <div class="es-sec"><div class="es-h"><h4>Una línea de hoy</h4>${lock("diario")}</div>
-      <textarea id="esDiario" rows="2" maxlength="280" placeholder="Hoy me ha hecho sonreír…">${esc(r.diario||"")}</textarea></div>
-    <div class="es-sec es-secreto"><div class="es-h"><h4>🔒 Solo para mí</h4><span class="es-solo">Nunca sale de este móvil</span></div>
-      <textarea id="esSecreto" rows="2" maxlength="1000" placeholder="Lo que quieras guardarte">${esc((priv()[hoy()]||{}).secreto||"")}</textarea></div>
-    <div class="row" style="gap:8px;margin-top:12px"><button class="ghost" onclick="cerrar()">Cancelar</button><span class="grow"></span><button onclick="guardarCheckin()">Guardar 💕</button></div>
+    <div class="es-pasos">${PASOS.map(([e,t],i)=>`<button type="button" class="${i?"":"on"}" onclick="ESpaso(${i})"><span>${e}</span><small>${t}</small></button>`).join("")}<i class="es-barra"><b></b></i></div>
+    <div class="es-pags">
+    <section class="es-pag on">
+      <div class="es-sec"><div class="es-h"><h4>¿Cómo te sientes?</h4>${lock("v")}</div>${fila("v",ANIMOS,v)}</div>
+      <div class="es-sec"><div class="es-h"><h4>Ponle nombre (las que quieras)</h4>${lock("emo")}</div>${chips("es-emo",EMOS,r.emo)}</div>
+      <div class="es-sec"><div class="es-h"><h4>Estrés</h4>${lock("st")}</div>${fila("st",ESTRES,r.st)}</div>
+    </section>
+    <section class="es-pag">
+      <div class="es-sec"><div class="es-h"><h4>¿Cómo has dormido?</h4>${lock("sq")}</div>${fila("sq",SUENO,r.sq)}
+        <div class="es-horas"><span>🛏️ Horas</span><input type="range" id="esSh" min="0" max="12" step="0.5" value="${r.sh!=null?r.sh:7}" oninput="this.nextElementSibling.textContent=(+this.value).toString().replace('.',',')+' h'" data-toc="${r.sh!=null?1:""}" onchange="this.dataset.toc=1"><b>${String(r.sh!=null?r.sh:7).replace(".",",")} h</b></div></div>
+      <div class="es-sec"><div class="es-h"><h4>Energía</h4>${lock("e")}</div>${fila("e",ENERGIA,r.e)}</div>
+      <div class="es-sec"><div class="es-h"><h4>Mi cuerpo hoy</h4>${lock("cuerpo")}</div>${chips("es-cue",CUERPO,r.cuerpo)}</div>
+    </section>
+    <section class="es-pag">
+      <div class="es-sec"><div class="es-h"><h4>¿Qué ha influido hoy?</h4>${lock("tags")}</div>${chips("es-tg1",TAGS,r.tags)}</div>
+      <div class="es-sec"><div class="es-h"><h4>¿Qué necesito hoy?</h4>${lock("nec")}</div>${chips("es-nec",NECES,r.nec)}
+        <small class="es-nota">Si lo compartes, a ${esc(o)} le llega un aviso con lo que necesitas.</small></div>
+    </section>
+    <section class="es-pag">
+      <div class="es-sec"><div class="es-h"><h4>¿Cómo me siento con nosotras?</h4>${lock("par")}</div>${fila("par",PAREJA,r.par)}</div>
+      <div class="es-sec"><div class="es-h"><h4>💌 Algo que agradezco a ${esc(o)}</h4>${lock("gotra")}</div>
+        <textarea id="esGotra" rows="2" maxlength="200" placeholder="Gracias por…">${esc(r.gotra||"")}</textarea></div>
+      <div class="es-sec"><div class="es-h"><h4>🙏 Tres cosas buenas de hoy</h4>${lock("gra")}</div>
+        ${[0,1,2].map(i=>`<input class="es-gra" maxlength="90" value="${esc(gra[i]||"")}" placeholder="${["Un café rico","Una llamada bonita","Terminar algo"][i]}">`).join("")}</div>
+    </section>
+    <section class="es-pag">
+      <div class="es-sec"><div class="es-h"><h4>❓ ${esc(pq)}</h4>${lock("pr")}</div>
+        <textarea id="esPr" rows="2" maxlength="300" placeholder="Lo que te salga">${esc(r.pr&&r.pr.q===pq?r.pr.r:"")}</textarea></div>
+      <div class="es-sec"><div class="es-h"><h4>Una línea de hoy</h4>${lock("diario")}</div>
+        <textarea id="esDiario" rows="2" maxlength="280" placeholder="Hoy me ha hecho sonreír…">${esc(r.diario||"")}</textarea></div>
+      <div class="es-sec es-secreto"><div class="es-h"><h4>🔒 Solo para mí</h4><span class="es-solo">Nunca sale de este móvil</span></div>
+        <textarea id="esSecreto" rows="2" maxlength="1000" placeholder="Lo que quieras guardarte">${esc((priv()[hoy()]||{}).secreto||"")}</textarea></div>
+    </section></div>
+    <div class="row es-nav" style="gap:8px;margin-top:12px"><button class="ghost" id="esAtras" onclick="ESpaso(CKp()-1)">Cancelar</button><span class="grow"></span><button class="sec" id="esYa" onclick="guardarCheckin()">Guardar ya</button><button id="esSig" onclick="ESpaso(CKp()+1)">Siguiente →</button></div>
   </div>`);
+  ESpaso(0);
+};
+window.CKp = () => CK.paso;
+window.ESpaso = i => { const d = document.getElementById("dlg"); if(!d) return;
+  if(i<0){ cerrar(); return; } if(i>=PASOS.length){ guardarCheckin(); return; }
+  CK.paso = i; d.querySelectorAll(".es-pag").forEach((p,k)=>{ p.classList.toggle("on", k===i); p.classList.toggle("antes", k<i); });
+  d.querySelectorAll(".es-pasos>button").forEach((b,k)=>{ b.classList.toggle("on", k===i); b.classList.toggle("ok", k<i); });
+  const ba = d.querySelector(".es-barra b"); if(ba) ba.style.width = ((i+1)/PASOS.length*100)+"%";
+  const at = document.getElementById("esAtras"), sg = document.getElementById("esSig"), ya = document.getElementById("esYa");
+  if(at) at.textContent = i ? "← Atrás" : "Cancelar"; if(sg) sg.textContent = i===PASOS.length-1 ? "Guardar 💕" : "Siguiente →"; if(ya) ya.style.display = i===PASOS.length-1 ? "none" : "";
+  try{ d.scrollTop = 0; d.querySelector(".es-ck2").scrollIntoView({block:"start"}); }catch(e){}
 };
 window.ESsel = (b, i) => { const p = b.parentNode, on = b.classList.contains("on"); p.querySelectorAll("button").forEach(x=>x.classList.remove("on")); if(!on) b.classList.add("on"); };
 window.guardarCheckin = () => {
   const y = yoA(), d = document.getElementById("dlg");
   const val = f => { const b = d.querySelector(`.es-opc[data-f="${f}"] .on`); return b ? [...b.parentNode.children].indexOf(b) : null; };
-  const campos = { v:val("v"), e:val("e"), st:val("st"), tags:[...d.querySelectorAll(".es-tags .on")].map(b=>b.dataset.k), diario:$("#esDiario").value.trim() };
+  const sel = c => [...d.querySelectorAll(`.${c} .on`)].map(b=>b.dataset.k);
+  const sh = $("#esSh"), pq = pregDe(hoy(), y), prR = $("#esPr").value.trim();
+  const campos = { v:val("v"), e:val("e"), st:val("st"), tags:sel("es-tg1"), diario:$("#esDiario").value.trim(),
+    emo:sel("es-emo"), sq:val("sq"), sh: sh && sh.dataset.toc ? +sh.value : null, cuerpo:sel("es-cue"), nec:sel("es-nec"), par:val("par"),
+    gotra:$("#esGotra").value.trim(), gra:[...d.querySelectorAll(".es-gra")].map(x=>x.value.trim()).filter(Boolean), pr: prR ? { q:pq, r:prR } : null };
   const privados = new Set([...d.querySelectorAll(".es-lock.priv")].map(b=>b.dataset.f));
   const pf = {}; CAMPOS.forEach(f=>pf[f] = privados.has(f)); localStorage.setItem(LPREF, JSON.stringify(pf));
   const ya = S.historial.some(h=>h.quien===y&&h.tipo==="cuidado"&&fechaLocal(new Date(h.fecha))===hoy());
+  const antes = reg(y, hoy()) || {};
   guardarHoy(campos, privados);
   const P = priv(), sec = $("#esSecreto").value.trim();
   if(sec){ (P[hoy()] = P[hoy()]||{}).secreto = sec; } else if(P[hoy()]) { delete P[hoy()].secreto; if(!Object.keys(P[hoy()]).length) delete P[hoy()]; }
   localStorage.setItem(LPRIV, JSON.stringify(P));
-  if(!ya && campos.v!=null) darPuntos(y, 2, "Se cuidó con su check-in 💗", "cuidado");
+  const completo = ["v","e","st","sq","par"].filter(f=>campos[f]!=null).length >= 4 && (campos.diario || campos.gra.length || campos.pr);
+  if(!ya && campos.v!=null) darPuntos(y, completo ? 4 : 2, completo ? "Check-in completo 💗" : "Se cuidó con su check-in 💗", "cuidado");
+  // avisos a la otra: lo que necesito y lo que le agradezco (solo si está compartido y es nuevo)
+  try{ const o = otra(y), nuevoNec = !privados.has("nec") && campos.nec.length && JSON.stringify(campos.nec)!==JSON.stringify(antes.nec||[]), nuevaGr = !privados.has("gotra") && campos.gotra && campos.gotra!==antes.gotra;
+    if(typeof avisarA==="function" && (nuevoNec || nuevaGr))
+      avisarA(o, nuevoNec ? `💗 ${y} ha hecho su check-in` : `💌 ${y} te da las gracias`, nuevoNec ? `Hoy necesita: ${campos.nec.map(k=>NEC[k][1]+" "+NEC[k][2].toLowerCase()).join(", ")}` : campos.gotra.slice(0,120), "./?v=estamos", "checkin"); }catch(e){}
   cerrar();
-  if(campos.v!=null && campos.v<=1 && !privados.has("v")){ guardar(); ORIG.ponerAnimo(campos.v); return; }
+  if(campos.v!=null && campos.v<=1 && !privados.has("v") && !campos.nec.length){ guardar(); ORIG.ponerAnimo(campos.v); return; }
   guardar();
   const n = racha(y);
-  toast(campos.v!=null && campos.v<=1 ? "Gracias por contármelo. Esto queda solo para ti 🔒🫂" : `Anotado 💕${n>1?` · 🔥 ${n} días cuidándote`:""}`, 3000);
+  toast(campos.v!=null && campos.v<=1 ? "Gracias por contármelo. Te mando un abrazo enorme 🫂" : `${completo?"Check-in completo ✨":"Anotado 💕"}${n>1?` · 🔥 ${n} días cuidándote`:""}`, 3000);
+  if(completo) try{ confeti(); }catch(e){}
 };
 
 /* Toque rápido desde el inicio (pensado para TDAH: un toque y listo) */
@@ -132,15 +196,21 @@ window.animoHoyHTML = () => {
         <div class="grow"><b>${p}</b><small>${v!==null?ANIMOS[v][1]:oculto?"Se lo guarda hoy":"Sin registrar"}</small>${barras(r)}</div></div>`; }).join("")}</div>
     ${PERSONAS.map(p=>{ const r = reg(p, hoy()); return r&&r.diario ? `<div class="es-linea"><b style="color:${COLOR[p]}">${p}:</b> ${esc(r.diario)}</div>` : ""; }).join("")}
     ${necesitaHTML(a)}
+    ${(()=>{ const o = y && otra(y), r = o && reg(o, hoy()); if(!r) return ""; let h = "";
+      if((r.nec||[]).length) h += `<div class="es-necO"><b>💗 Hoy ${esc(o)} necesita</b><div>${r.nec.map(k=>NEC[k]?`<span>${NEC[k][1]} ${NEC[k][2]}</span>`:"").join("")}</div>${r.necAt?`<small>✅ ${esc(r.necAt)} se encarga</small>`:`<button class="small" onclick="ESmeEncargo()">Me encargo 💗</button>`}</div>`;
+      if(r.gotra) h += `<div class="es-grO">💌 <b>${esc(o)} te agradece:</b> ${esc(r.gotra)}</div>`;
+      return h; })()}
     ${y?`<div class="es-rapido">${ANIMOS.map(([e,t],i)=>`<button class="${mio&&mio.v===i?"on":""}" title="${t}" onclick="ponerAnimo(${i})">${e}</button>`).join("")}</div>
     <div class="row" style="gap:8px;margin-top:10px"><button class="sec small grow" onclick="checkin()">✍️ Check-in</button><button class="sec small grow" onclick="ir('estamos')">📈 Seguimiento</button></div>`:""}</div>`;
 };
 
+window.ESmeEncargo = () => { const y = yoA(), o = otra(y), r = ((S.animo||{})[hoy()]||{})[o]; if(!r) return; r.necAt = y; guardar(); pintar();
+  try{ avisarA(o, `💗 ${y} se encarga`, `Ha visto lo que necesitas hoy y va a por ello`, "./?v=estamos", "checkin"); }catch(e){} toast(`💗 ${o} lo sabrá`); };
 /* ---------- Gráfica de dos líneas ---------- */
 function grafica(campo, dias){
   const W = 340, H = 150, L = 26, R = 8, T = 10, B = 22, n = dias.length;
   const x = i => L + (n<2?0:i*(W-L-R)/(n-1)), yv = v => T + (4-v)*(H-T-B)/4;
-  const ic = campo==="v"?ANIMOS:campo==="e"?ENERGIA:ESTRES;
+  const ic = campo==="v"?ANIMOS:campo==="e"?ENERGIA:campo==="sq"?SUENO:campo==="par"?PAREJA:ESTRES;
   const lineas = PERSONAS.map(p=>{
     const pts = dias.map((d,i)=>{ const r = reg(p,d); return r && r[campo]!=null ? [x(i), yv(r[campo])] : null; });
     let d = "", prev = null;
@@ -199,6 +269,40 @@ function frasePatron(p, x){
   return `${cuando} ${tu?"tu":"su"} energía ${x.de>0?"sube ⚡":"baja 🪫"}`;
 }
 
+/* ---------- Conclusiones: lo que dicen vuestros datos (30 días) ---------- */
+function conclusiones(p){
+  const rs = [...Array(30)].map((_,i)=>reg(p, dia(-i))).filter(tiene); if(rs.length < 4) return [];
+  const media = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null, f1 = x => x.toFixed(1).replace(".",","), tu = p===yoA(), out = [];
+  const conV = rs.filter(r=>r.v!=null);
+  // sueño → ánimo
+  const bienD = conV.filter(r=>r.sq!=null && r.sq>=3), malD = conV.filter(r=>r.sq!=null && r.sq<=1);
+  if(bienD.length>=2 && malD.length>=2){ const dv = media(bienD.map(r=>r.v)) - media(malD.map(r=>r.v)); if(Math.abs(dv)>=.4) out.push(["🌙", dv>0 ? `Dormir bien ${tu?"te":"le"} sube el ánimo +${f1(dv)}. ${tu?"El sueño es tu superpoder":"Cuidar su descanso es cuidarla"} 😴` : `Curioso: ${tu?"tu":"su"} ánimo no depende mucho del sueño`]); }
+  const hs = rs.filter(r=>r.sh!=null).map(r=>r.sh); if(hs.length>=3){ const m = media(hs); out.push(["🛏️", `Media de ${f1(m)} h de sueño${m<6.5?` · ${tu?"intenta":"le vendría bien"} acostarse un poco antes 💛`:m>=7.5?" · ¡muy bien descansada!":""}`]); }
+  // emociones más frecuentes
+  const ce = {}; rs.forEach(r=>(r.emo||[]).forEach(k=>ce[k]=(ce[k]||0)+1)); const top = Object.entries(ce).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(top.length){ const buenas = Object.entries(ce).filter(([k])=>EMO_BUENA.has(k)).reduce((s,[,n])=>s+n,0), tot = Object.values(ce).reduce((s,n)=>s+n,0);
+    out.push(["🎨", `${tu?"Te has sentido":"Se ha sentido"} sobre todo ${top.map(([k])=>EMO[k]?EMO[k][1]+" "+EMO[k][2].toLowerCase():"").join(", ")} · ${Math.round(buenas/tot*100)}% emociones agradables`]); }
+  // cuerpo
+  const cc = {}; rs.forEach(r=>(r.cuerpo||[]).forEach(k=>cc[k]=(cc[k]||0)+1)); const tc = Object.entries(cc).filter(([k,n])=>n>=3 && !["en_forma","ligera"].includes(k)).sort((a,b)=>b[1]-a[1])[0];
+  if(tc) out.push(["🩺", `${CUE[tc[0]][1]} ${CUE[tc[0]][2]} ha salido ${tc[1]} veces este mes. ${tu?"Si sigue, quizá merece una consulta":"Un mimo extra esos días"} 💛`]);
+  // estrés por día de la semana
+  const porDia = {}; [...Array(30)].forEach((_,i)=>{ const d = dia(-i), r = reg(p,d); if(r && r.st!=null){ const w = new Date(d+"T12:00").getDay(); (porDia[w] = porDia[w]||[]).push(r.st); } });
+  const peor = Object.entries(porDia).filter(([,a])=>a.length>=2).map(([w,a])=>[+w, media(a)]).sort((a,b)=>b[1]-a[1])[0];
+  if(peor && peor[1]>=2.5) out.push(["🌀", `Los ${["domingos","lunes","martes","miércoles","jueves","viernes","sábados"][peor[0]]} son ${tu?"tu":"su"} día más estresante. ${tu?"Ese día, prepara algo que te guste para la noche":"Ese día, un detalle le vendrá genial"} 🕯️`]);
+  // pareja
+  const pa = rs.filter(r=>r.par!=null).map(r=>r.par); if(pa.length>=3){ const m = media(pa); out.push(["💞", m>=3 ? `${tu?"Te sientes":"Se siente"} muy unida a ${tu?otra(p):"ti"} (${PAREJA[Math.round(m)][0]})` : m>=2 ? `La conexión va bien. Un plan juntas la subiría todavía más 🎈` : `${tu?"Te has sentido":"Se ha sentido"} algo lejos estos días. Quizá toca un rato solo para vosotras 🫂`]); }
+  // necesidades
+  const cn = {}; rs.forEach(r=>(r.nec||[]).forEach(k=>cn[k]=(cn[k]||0)+1)); const tn = Object.entries(cn).sort((a,b)=>b[1]-a[1])[0];
+  if(tn && tn[1]>=2) out.push(["💗", `Lo que más ${tu?"has necesitado":"ha necesitado"}: ${NEC[tn[0]][1]} ${NEC[tn[0]][2].toLowerCase()} (${tn[1]} veces)`]);
+  const gr = rs.reduce((s,r)=>s+(r.gra||[]).length,0); if(gr>=3) out.push(["🙏", `${gr} cosas buenas apuntadas este mes. Eso también cuenta ✨`]);
+  return out;
+}
+function conclusionesHTML(){
+  const cs = PERSONAS.map(p=>[p, conclusiones(p)]);
+  return `<div class="card es-conc"><h2>🔎 Lo que dicen vuestros datos</h2><small class="muted">Últimos 30 días. Cada una ve lo suyo con lo privado incluido; de la otra, solo lo compartido.</small>
+    ${cs.some(([,c])=>c.length) ? cs.map(([p,c])=>c.length?`<div class="es-conc-p" style="--c:${COLOR[p]}"><b>${p}</b>${c.map(([e,t])=>`<div class="es-conc-i"><span>${e}</span><p>${t}</p></div>`).join("")}</div>`:"").join("")
+      : `<div class="empty">Con unos días de check-ins completos (sueño, emociones, cuerpo…) aquí aparecerán vuestras conclusiones 🌱</div>`}</div>`;
+}
 /* ---------- Resumen emocional de la semana ---------- */
 function resumenSemana(){
   const lun = lunesDe(), dias = [...Array(7)].map((_,i)=>dia(i, lun)).filter(d=>diasHasta(d)<=0);
@@ -228,6 +332,14 @@ window.verDiaEs = d => {
         <div>${r.v!=null?`${ANIMOS[r.v][0]} ${ANIMOS[r.v][1]}${l("v")}`:p!==y?"🔒 Se lo guardó":""}
         ${r.e!=null?` · ${ENERGIA[r.e][0]} ${ENERGIA[r.e][1]}${l("e")}`:""}${r.st!=null?` · ${ESTRES[r.st][0]} estrés ${ESTRES[r.st][1].toLowerCase()}${l("st")}`:""}</div>
         ${(r.tags||[]).length?`<div class="es-tg">${r.tags.map(k=>TAG[k]?`<span>${TAG[k][1]} ${TAG[k][2]}</span>`:"").join("")}${l("tags")}</div>`:""}
+        ${(r.emo||[]).length?`<div class="es-tg">${r.emo.map(k=>EMO[k]?`<span>${EMO[k][1]} ${EMO[k][2]}</span>`:"").join("")}${l("emo")}</div>`:""}
+        ${r.sq!=null||r.sh!=null?`<div>🌙 ${r.sq!=null?SUENO[r.sq][0]+" "+SUENO[r.sq][1]:""}${r.sh!=null?` · ${String(r.sh).replace(".",",")} h`:""}${l("sq")}</div>`:""}
+        ${(r.cuerpo||[]).length?`<div class="es-tg">${r.cuerpo.map(k=>CUE[k]?`<span>${CUE[k][1]} ${CUE[k][2]}</span>`:"").join("")}${l("cuerpo")}</div>`:""}
+        ${(r.nec||[]).length?`<div>💗 Necesitaba: ${r.nec.map(k=>NEC[k]?NEC[k][1]+" "+NEC[k][2].toLowerCase():"").join(", ")}${l("nec")}</div>`:""}
+        ${r.par!=null?`<div>💞 Nosotras: ${PAREJA[r.par][0]} ${PAREJA[r.par][1]}${l("par")}</div>`:""}
+        ${r.gotra?`<p class="es-d">💌 ${esc(r.gotra)}${l("gotra")}</p>`:""}
+        ${(r.gra||[]).length?`<div class="es-gr">${r.gra.map(g=>`<span>🙏 ${esc(g)}</span>`).join("")}${l("gra")}</div>`:""}
+        ${r.pr?`<p class="es-d"><small>❓ ${esc(r.pr.q)}</small><br>${esc(r.pr.r)}${l("pr")}</p>`:""}
         ${r.diario?`<p class="es-d">${esc(r.diario)}${l("diario")}</p>`:""}
         ${p===y&&r.secreto?`<p class="es-d es-sec2">🔒 ${esc(r.secreto)}</p>`:""}</div>`; }).join("")}
     <div class="row" style="margin-top:12px"><span class="grow"></span>${d===hoy()&&y?`<button class="sec" onclick="cerrar();checkin()">✍️ ${tiene(reg(y,d))?"Editar":"Hacer"} mi check-in</button>`:""}<button class="ghost" onclick="cerrar()">Cerrar</button></div>`);
@@ -248,10 +360,11 @@ V.estamos = () => {
   ${y?`<button class="es-cta" onclick="checkin()">${tiene(reg(y,hoy()))?"✍️ Editar mi check-in de hoy":"✨ Hacer mi check-in de hoy"}</button>`:""}
   <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h2 class="grow" style="margin:0">Cómo vamos</h2>
     <div class="es-seg">${[["semana","Semana"],["mes","Mes"]].map(([k,t])=>`<button class="${grafModo===k?"on":""}" onclick="ESgraf('${k}')">${t}</button>`).join("")}</div></div>
-    <div class="es-seg es-seg2">${[["v","Ánimo"],["e","Energía"],["st","Estrés"]].map(([k,t])=>`<button class="${grafCampo===k?"on":""}" onclick="ESgraf(null,'${k}')">${t}</button>`).join("")}</div>
+    <div class="es-seg es-seg2">${[["v","Ánimo"],["e","Energía"],["st","Estrés"],["sq","Sueño"],["par","Nosotras"]].map(([k,t])=>`<button class="${grafCampo===k?"on":""}" onclick="ESgraf(null,'${k}')">${t}</button>`).join("")}</div>
     ${grafica(grafCampo, dias)}
     <div class="es-ley"><span><i class="pt" style="background:${COLOR.Vale}"></i>Vale</span><span><i class="pt" style="background:${COLOR.Achi}"></i>Achi</span></div></div>
   ${mosaico()}
+  ${conclusionesHTML()}
   <div class="card"><h2>Lo que nos influye</h2>
     ${pats.some(([,x])=>x.length) ? pats.map(([p,x])=>x.length?`<div class="es-pat-p" style="--c:${COLOR[p]}"><b>${p}</b>${x.map(z=>`<p>${frasePatron(p,z)}</p>`).join("")}</div>`:"").join("")
       : `<div class="empty">Cuando tengáis unos días con etiquetas, aquí aparecerán vuestros patrones: qué os sube el ánimo y qué os lo pone difícil 🌱</div>`}
@@ -339,5 +452,29 @@ const st = document.createElement("style"); st.textContent = `
 .es-candado{font-size:.75rem}
 .es-privacidad{background:#fbf8fd;font-size:.84rem}.es-privacidad p{margin:6px 0 0;color:var(--ink2)}
 .es-bateria{background:linear-gradient(160deg,#fff7e8,#fff);border:1.5px solid #ffe2b0}
+
+.es-ck2{position:relative}
+.es-pasos{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 12px;padding-bottom:8px}
+.es-pasos>button{background:none;box-shadow:none;border:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);opacity:.65;transition:opacity .2s,transform .2s}
+.es-pasos>button span{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:1.1rem;background:#f5f0fa;transition:background .25s,transform .25s}
+.es-pasos>button small{font-size:.6rem;font-weight:700;line-height:1.1;text-align:center}
+.es-pasos>button.on{opacity:1;color:var(--ink)}.es-pasos>button.on span{background:linear-gradient(135deg,#ff7a8a,#7c5cff);transform:scale(1.12);box-shadow:0 6px 14px #7c5cff44}
+.es-pasos>button.ok{opacity:1}.es-pasos>button.ok span{background:#e3f7ee}
+.es-barra{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:9px;background:#f1ecf6;overflow:hidden}.es-barra b{display:block;height:100%;width:20%;background:linear-gradient(90deg,#ff7a8a,#7c5cff);transition:width .45s cubic-bezier(.3,1.3,.5,1)}
+.es-pags{display:grid}.es-pag{grid-area:1/1;opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1),visibility 0s .35s;pointer-events:none}
+.es-pag.antes{transform:translateX(-30px)}.es-pag.on{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1);pointer-events:auto}
+.es-tags.es-emo button,.es-tags.es-cue button,.es-tags.es-nec button{transition:transform .15s,background .2s}.es-tags button.on{animation:es-pop .25s}@keyframes es-pop{50%{transform:scale(1.1)}}
+.es-horas{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.85rem;font-weight:700}.es-horas input{flex:1;accent-color:#7c5cff}.es-horas b{min-width:46px;text-align:right;font-family:Fredoka,system-ui;color:#7c5cff}
+.es-nota{display:block;color:var(--muted);font-size:.74rem;margin-top:6px}
+.es-gra{width:100%;box-sizing:border-box;margin-top:6px}
+.es-necO{margin-top:10px;border-radius:16px;padding:10px 12px;background:linear-gradient(135deg,#fff0f5,#f1ecff);border:1.5px solid #f6d3e1}.es-necO b{display:block;font-size:.9rem}
+.es-necO div{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.es-necO span{background:#fff;border-radius:999px;padding:3px 9px;font-size:.78rem;font-weight:700}.es-necO small{color:#127a52;font-weight:700}
+.es-grO{margin-top:8px;font-family:Caveat,cursive;font-size:1.2rem;line-height:1.2;background:#fffaf0;border-radius:14px;padding:8px 10px}
+.es-gr{display:flex;flex-direction:column;gap:2px;font-size:.85rem;margin-top:4px}
+.es-conc-p{border-left:4px solid var(--c);padding-left:10px;margin-top:12px}.es-conc-p>b{font-family:Fredoka,system-ui;color:var(--c)}
+.es-conc-i{display:flex;gap:10px;align-items:flex-start;margin-top:6px;animation:es-entra .4s both}.es-conc-i span{font-size:1.2rem;width:34px;height:34px;border-radius:12px;background:#f6f1fb;display:grid;place-items:center;flex:none}.es-conc-i p{margin:0;font-size:.86rem;line-height:1.35}
+.es-conc-i:nth-child(3){animation-delay:.06s}.es-conc-i:nth-child(4){animation-delay:.12s}.es-conc-i:nth-child(5){animation-delay:.18s}@keyframes es-entra{from{opacity:0;transform:translateY(8px)}}
+.es-seg2{flex-wrap:wrap}
+.es-ck2 .es-nav{position:sticky;bottom:-22px;margin:12px -22px -22px!important;padding:10px 22px 16px;background:linear-gradient(transparent,var(--card,#fff) 30%);z-index:3}.es-ck2 .es-nav button{white-space:nowrap;padding:10px 13px;font-size:.9rem}
 `; document.head.appendChild(st);
 })();
