@@ -172,3 +172,142 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 @media (prefers-reduced-motion:reduce){.jf-peste path,.jf-moscas g,.jf-motas circle,.jf-sobres g,.jf-tapa,.jf-rama{animation:none}}
 </style>`);
 })();
+
+/* =====================================================================
+   Animaciones de jefe "de verdad" (Achi, 25 dic: "más profesional").
+   - Entrada cinemática: si el de la semana pasada se escapó, primero huye
+     dejando polvo; luego bandas de aviso, foco, el jefe cae con aplastamiento,
+     nube de polvo, temblor de cámara y su ficha (vida, rango, días).
+   - Golpe: congelado de impacto, destello blanco, retroceso, tajo, chispas,
+     número de daño en arco, temblor y barra de vida con estela roja.
+   - En reposo: respira, flota con su sombra y, con poca vida, tiembla y suda.
+   - Derrota: destello y temblor en el KO de la batalla final.
+   Todo con CSS/SVG (sin librerías) y respetando "reducir movimiento".
+   ===================================================================== */
+(function(){
+const quieto = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const capa = () => document.querySelector("dialog[open]") || document.body;
+const son = t => { try{ window.VSonido && VSonido(t); }catch(e){} };
+const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+
+/* ---------- Entrada ---------- */
+window.JFentrada = ({ t, svg, svgVivo, nombre, vida, dias, vuelve, escapado, escapadoSVG, fin }) => {
+  const ov = document.createElement("div"); ov.className = "jfe" + (quieto() ? " jfe-q" : "");
+  const banda = txt => `<div class="jfe-banda"><div>${(txt+" · ").repeat(14)}</div></div>`;
+  ov.innerHTML = `<div class="jfe-fondo"></div>
+    ${escapado ? `<div class="jfe-huye"><div class="jfe-huye-b">${escapadoSVG||""}</div><div class="jfe-polvo">${[0,1,2,3,4].map(i=>`<i style="--i:${i}"></i>`).join("")}</div>
+      <div class="jfe-huye-t">💨 «${esc(escapado.titulo)}» se escapó<small>con un ${escapado.vida}% de vida · sin castigo… por ahora</small></div></div>` : ""}
+    <div class="jfe-esc" style="--d:${escapado?2.1:0}s">
+      <div class="jfe-top">${banda(vuelve ? "⚠ HA VUELTO" : "⚠ NUEVO JEFE")}</div><div class="jfe-bot">${banda("JEFE DE LA SEMANA")}</div>
+      <div class="jfe-foco"></div>
+      <div class="jfe-boss"><div class="jfe-cae">${svgVivo||svg}</div><div class="jfe-sombra"></div><div class="jfe-nube">${[0,1,2,3,4,5,6,7].map(i=>`<i style="--a:${i*45}deg"></i>`).join("")}</div></div>
+      <div class="jfe-ficha"><small>${vuelve ? "😤 ¡HA VUELTO CON REVANCHA!" : "👾 JEFE DE LA SEMANA"}</small><b>${nombre}</b><p>${esc(t.titulo)}</p>
+        <div class="jfe-stats"><span>❤️ ${vida} de vida</span><span>⏳ ${dias}</span></div>
+        <button>¡A por él! ⚔️</button><a href="#" class="jfe-salta">Saltar</a></div></div>`;
+  document.body.appendChild(ov);
+  const d = escapado ? 2100 : 0;
+  if(escapado) setTimeout(()=>son("toque"), 300);
+  setTimeout(()=>{ son("jefe"); vib([40,30,120]); ov.classList.add("jfe-tiembla"); setTimeout(()=>ov.classList.remove("jfe-tiembla"), 500); }, d + 1150);
+  const cerrarlo = e => { if(e) e.preventDefault(); ov.classList.add("fuera"); setTimeout(()=>{ ov.remove(); fin && fin(); }, 380); };
+  ov.querySelector(".jfe-ficha button").onclick = cerrarlo; ov.querySelector(".jfe-salta").onclick = cerrarlo;
+};
+
+/* ---------- Golpe ---------- */
+function chispas(x, y, n, col){ for(let i=0;i<n;i++){ const s = document.createElement("i"), a = Math.random()*Math.PI*2, r = 50 + Math.random()*70;
+  s.className = "jfg-chispa"; s.style.cssText = `left:${x}px;top:${y}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;--c:${col[i%col.length]};--s:${.5+Math.random()*.9}`;
+  capa().appendChild(s); setTimeout(()=>s.remove(), 700); } }
+window.JFgolpe = (dano, vidaAntes, vidaDespues) => {
+  const enDlg = document.querySelector("dialog[open] #tmJefeDlg .tm-bicho-w"), cajas = enDlg ? [enDlg] : [...document.querySelectorAll(".tm-jefe-izq")].filter(e=>e.offsetParent);
+  cajas.forEach(c => { c.classList.remove("jfg-hit"); void c.offsetWidth; c.classList.add("jfg-hit");
+    const r = c.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height*.45;
+    if(!quieto()){ chispas(x, y, 14, ["#ffd36b","#fff","#ff5a6e","#7c5cff"]);
+      const tj = document.createElement("div"); tj.className = "jfg-tajo"; tj.style.left = x+"px"; tj.style.top = y+"px"; tj.style.setProperty("--w", r.width*1.3+"px"); capa().appendChild(tj); setTimeout(()=>tj.remove(), 500); }
+    const n = document.createElement("div"); n.className = "jfg-num" + (dano >= 10 ? " grande" : ""); n.innerHTML = `-${dano}<small>${vidaDespues<=.35 && vidaDespues>0 ? "¡CASI!" : dano>=10 ? "¡CRÍTICO!" : ""}</small>`;
+    n.style.left = (x + (Math.random()*30-15))+"px"; n.style.top = (r.top + r.height*.28)+"px"; capa().appendChild(n); setTimeout(()=>n.remove(), 1200);
+  });
+  const dlg = document.getElementById("tmJefeDlg"); if(dlg && !quieto()){ dlg.classList.remove("jfg-cam"); void dlg.offsetWidth; dlg.classList.add("jfg-cam"); }
+  // estela roja de la vida que se pierde
+  document.querySelectorAll("#tmVida, .tm-jefe .tm-vida i").forEach(b => { const p = b.parentElement; if(!p) return; p.style.position = "relative";
+    let g = p.querySelector(".jfg-estela"); if(!g){ g = document.createElement("b"); g.className = "jfg-estela"; p.insertBefore(g, b); }
+    g.style.transition = "none"; g.style.width = (vidaAntes*100)+"%"; void g.offsetWidth; g.style.transition = "width .7s .35s ease-in"; g.style.width = (vidaDespues*100)+"%"; });
+  document.querySelectorAll(".tm-jefe .tm-vida i").forEach(b => b.style.width = (vidaDespues*100).toFixed(0)+"%");
+  document.querySelectorAll(".tm-jefe-izq, #tmJefeDlg .tm-bicho-w").forEach(c => c.classList.toggle("jf-debil", vidaDespues>0 && vidaDespues<=.35));
+};
+document.addEventListener("DOMContentLoaded", ()=>{
+  const g0 = window.TMgolpe; if(typeof g0==="function") window.TMgolpe = function(id){
+    const antes = S.jefeDano && S.jefeDano.id===id ? (S.jefeDano.n||0) : 0, t = (S.tareas||[]).find(x=>x.id===id);
+    const r = g0.apply(this, arguments);
+    try{ const desp = S.jefeDano && S.jefeDano.id===id ? (S.jefeDano.n||0) : antes; if(t && desp>antes){ const max = Math.max(10, Math.round(t.puntos*3*(window.jefeMult?jefeMult():1)));
+      JFgolpe(desp-antes, 1-antes/max, Math.max(0, 1-desp/max)); } }catch(e){}
+    return r; };
+  // con poca vida, tiembla y suda también en la tarjeta
+  const marcar = () => { try{ const id = S.jefeId, t = id && (S.tareas||[]).find(x=>x.id===id); if(!t) return; const max = Math.max(10, Math.round(t.puntos*3*(window.jefeMult?jefeMult():1)));
+    const v = 1 - ((S.jefeDano && S.jefeDano.id===id) ? (S.jefeDano.n||0) : 0)/max; document.querySelectorAll(".tm-jefe-izq").forEach(c=>c.classList.toggle("jf-debil", v>0 && v<=.35)); }catch(e){} };
+  new MutationObserver(()=>{ if(document.querySelector(".tm-jefe-izq:not(.jf-marcado)")){ document.querySelectorAll(".tm-jefe-izq").forEach(c=>c.classList.add("jf-marcado")); marcar(); } }).observe(document.body, { childList:true, subtree:true });
+  // KO de la batalla final: destello y temblor
+  const d0 = window.TMderrotar; if(typeof d0==="function") window.TMderrotar = function(){ const r = d0.apply(this, arguments);
+    if(!quieto()) setTimeout(()=>{ const ov = document.querySelector(".tm-victoria"); if(!ov) return; ov.classList.add("jf-koflash"); vib([80,40,200]); setTimeout(()=>ov.classList.remove("jf-koflash"), 700); }, 2800);
+    return r; };
+});
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+/* reposo */
+.tm-jefe-izq,.tm-bicho-w{position:relative}
+.tm-jefe-izq>svg,.tm-bicho-w>svg{animation:jf-flota 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 0 #1e152822)}
+@keyframes jf-flota{50%{transform:translateY(-4px)}}
+.jf-debil>svg{animation:jf-tiembla .18s linear infinite!important}
+@keyframes jf-tiembla{25%{transform:translate(-1.5px,0) rotate(-1deg)}75%{transform:translate(1.5px,0) rotate(1deg)}}
+.jf-debil::after{content:"💧";position:absolute;right:8%;top:6%;font-size:14px;animation:jf-sudor 1.1s ease-in infinite}
+@keyframes jf-sudor{0%{opacity:0;transform:translateY(-4px)}30%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+/* golpe */
+.jfg-hit>svg{animation:jfg-hit .55s cubic-bezier(.2,.8,.3,1)!important}
+@keyframes jfg-hit{0%{transform:none;filter:brightness(1)}6%,16%{transform:scale(1.04,.94);filter:brightness(0) invert(1)}22%{transform:translateX(14px) rotate(7deg) scale(.96,1.05);filter:brightness(1.4)}48%{transform:translateX(-6px) rotate(-3deg)}72%{transform:translateX(2px)}100%{transform:none;filter:none}}
+.jfg-chispa{position:fixed;width:9px;height:9px;border-radius:2px;background:var(--c);z-index:10002;pointer-events:none;transform:translate(-50%,-50%) rotate(45deg) scale(var(--s));animation:jfg-chispa .6s cubic-bezier(.1,.7,.3,1) forwards;box-shadow:0 0 6px var(--c)}
+@keyframes jfg-chispa{to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(225deg) scale(0);opacity:0}}
+.jfg-tajo{position:fixed;height:5px;width:var(--w);z-index:10002;pointer-events:none;border-radius:5px;background:linear-gradient(90deg,transparent,#fff 40%,#ffd36b 60%,transparent);box-shadow:0 0 14px #fff;transform:translate(-50%,-50%) rotate(-28deg) scaleX(0);animation:jfg-tajo .42s ease-out forwards}
+@keyframes jfg-tajo{30%{transform:translate(-50%,-50%) rotate(-28deg) scaleX(1);opacity:1}100%{transform:translate(-50%,-50%) rotate(-28deg) scaleX(1.1);opacity:0}}
+.jfg-num{position:fixed;z-index:10003;pointer-events:none;transform:translateX(-50%);font-family:Fredoka,system-ui;font-weight:800;font-size:30px;color:#fff;-webkit-text-stroke:2px #1e1528;paint-order:stroke;text-shadow:0 3px 0 #1e1528;animation:jfg-num 1.1s cubic-bezier(.2,.9,.3,1) forwards;text-align:center;line-height:1}
+.jfg-num.grande{font-size:40px;color:#ffd36b}.jfg-num small{display:block;margin-top:3px;font-size:12px;letter-spacing:.08em;color:#ff5a6e;-webkit-text-stroke:1px #1e1528}
+@keyframes jfg-num{0%{opacity:0;transform:translate(-50%,10px) scale(.3)}18%{opacity:1;transform:translate(-50%,-18px) scale(1.25)}35%{transform:translate(-20%,-26px) scale(1)}100%{opacity:0;transform:translate(20%,-48px) scale(.9)}}
+.jfg-cam{animation:jfg-cam .35s}@keyframes jfg-cam{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+.jfg-estela{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:#ff5a6e;opacity:.85}
+.tm-vida i{position:relative;z-index:1}
+.jf-koflash::after{content:"";position:fixed;inset:0;background:#fff;z-index:5;pointer-events:none;animation:jf-flash .6s ease-out forwards}.jf-koflash{animation:jfg-cam .4s 2}
+@keyframes jf-flash{0%{opacity:.95}100%{opacity:0}}
+/* entrada */
+.jfe{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:"Plus Jakarta Sans",system-ui;transition:opacity .35s}
+.jfe.fuera{opacity:0}
+.jfe-fondo{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#3b2470 0%,#1e1528 55%,#0d0914 100%);animation:jf-on .4s both}
+.jfe-huye{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:jfe-off .3s 1.9s forwards}
+.jfe-huye-b{width:150px;animation:jfe-huye 1.6s .35s cubic-bezier(.6,-.3,.8,.6) forwards}.jfe-huye-b svg{width:100%;filter:grayscale(.3)}
+@keyframes jfe-huye{0%{transform:none}15%{transform:translateX(-14px) scale(1.05,.92)}30%{transform:translateX(0) rotate(-6deg)}100%{transform:translateX(120vw) rotate(-12deg)}}
+.jfe-polvo{position:relative;height:0}.jfe-polvo i{position:absolute;left:calc(-60px + var(--i)*24px);top:-20px;width:30px;height:30px;border-radius:50%;background:#cbb8ef55;opacity:0;animation:jfe-polvo .9s calc(.6s + var(--i)*.12s) ease-out forwards}
+@keyframes jfe-polvo{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:translate(-30px,-10px) scale(1.8)}}
+.jfe-huye-t{color:#fff;text-align:center;margin-top:30px;font-family:Fredoka,system-ui;font-weight:700;font-size:20px;animation:j2-mano .5s .5s both}.jfe-huye-t small{display:block;font:600 13px "Plus Jakarta Sans",system-ui;color:#cbb8ef;margin-top:4px}
+@keyframes jfe-off{to{opacity:0;visibility:hidden}}
+.jfe-esc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.jfe-top,.jfe-bot,.jfe-foco,.jfe-cae,.jfe-sombra,.jfe-ficha{animation-delay:calc(var(--d) + var(--o,0s))!important}
+.jfe-top,.jfe-bot{position:absolute;left:-10%;right:-10%;height:34px;background:#ffd36b;overflow:hidden;transform:rotate(-4deg);box-shadow:0 4px 0 #1e1528;animation:jfe-banda .5s cubic-bezier(.2,1.3,.4,1) both}
+.jfe-top{top:9%}.jfe-bot{bottom:8%;--o:.1s;transform:rotate(-4deg)}
+@keyframes jfe-banda{from{transform:rotate(-4deg) translateX(-110%)}}
+.jfe-banda div{white-space:nowrap;font:800 15px/34px Fredoka,system-ui;letter-spacing:.12em;color:#1e1528;animation:jfe-cinta 8s linear infinite}.jfe-bot .jfe-banda div{animation-direction:reverse}
+@keyframes jfe-cinta{to{transform:translateX(-50%)}}
+.jfe-foco{position:absolute;top:-10%;left:50%;width:340px;height:70%;transform:translateX(-50%);background:linear-gradient(#ffffff26,transparent 90%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);--o:.3s;animation:jf-on .5s both}
+.jfe-boss{position:relative;width:190px;height:200px;margin-top:-40px}
+.jfe-cae{position:absolute;inset:0;--o:.6s;animation:jfe-cae .7s cubic-bezier(.55,0,.9,.5) both;transform-origin:50% 100%}
+.jfe-cae svg{width:100%;height:100%;overflow:visible}
+@keyframes jfe-cae{0%{transform:translateY(-120vh) scale(.9,1.2)}78%{transform:translateY(0) scale(.92,1.12)}86%{transform:translateY(6px) scale(1.25,.72)}94%{transform:translateY(-8px) scale(.95,1.06)}100%{transform:none}}
+.jfe-sombra{position:absolute;left:15%;right:15%;bottom:-4px;height:16px;border-radius:50%;background:#000a;--o:.6s;animation:jfe-sombra .7s ease-in both}@keyframes jfe-sombra{from{transform:scale(.1);opacity:0}}
+.jfe-nube i{position:absolute;left:50%;bottom:0;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#e9defb;opacity:0;--o:1.15s;animation:jfe-nube .8s ease-out both;animation-delay:calc(var(--d) + 1.15s)}
+@keyframes jfe-nube{0%{opacity:0;transform:rotate(var(--a)) translateX(10px) scale(.4)}5%{opacity:.95}100%{opacity:0;transform:rotate(var(--a)) translateX(120px) scale(1.6)}}
+.jfe-ficha{position:relative;margin-top:22px;width:min(86vw,330px);background:#fff;border:3px solid #1e1528;border-radius:22px;box-shadow:0 7px 0 #1e1528;padding:14px 16px 12px;text-align:center;--o:1.45s;animation:jfe-ficha .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes jfe-ficha{from{opacity:0;transform:translateY(40px) scale(.7) rotate(4deg)}}
+.jfe-ficha small{font-weight:800;color:#f0508c;letter-spacing:.08em;font-size:11.5px}.jfe-ficha b{display:block;font:800 19px Fredoka,system-ui;color:#7c5cff;margin:2px 0}
+.jfe-ficha p{margin:0 0 8px;font-weight:700;color:#1e1528}.jfe-stats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}.jfe-stats span{background:#f1ecff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.jfe-ficha button{width:100%;background:linear-gradient(135deg,#e5484d,#f0508c);border:2.5px solid #1e1528;box-shadow:0 4px 0 #1e1528;font-size:1.05rem}
+.jfe-salta{position:absolute;top:-34px;right:4px;color:#cbb8ef;font-size:12px;text-decoration:none}
+.jfe-tiembla .jfe-esc{animation:jfg-cam .45s}
+.jfe-q *{animation-duration:.01s!important;animation-delay:0s!important}.jfe-q .jfe-huye{display:none}
+@media (prefers-reduced-motion:reduce){.tm-jefe-izq>svg,.tm-bicho-w>svg,.jf-debil>svg,.jf-debil::after{animation:none!important}}
+</style>`);
+})();
