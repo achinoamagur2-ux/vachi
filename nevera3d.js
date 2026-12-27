@@ -70,8 +70,8 @@ const css = `
 #app.quieto .prod{animation-delay:-60s!important}
 @media (prefers-reduced-motion:reduce){.prod .pe,.nv-olor,.abierta-n .prod,.abierta-c .prod{animation:none!important}}
 .prod .sem{position:absolute;right:-1px;top:-2px;width:9px;height:9px;border-radius:50%;border:1.5px solid #fff}
-.prod .sem.ok{background:#3fbf7f}.prod .sem.warn{background:#ffbf3c}.prod .sem.bad{background:#ff5c5c;animation:latido 1s infinite}
-@keyframes latido{50%{transform:scale(1.35)}}
+.prod .sem.ok{background:#3fbf7f}.prod .sem.warn{background:#ffbf3c}.prod .sem.bad{background:#ff5c5c;animation:nv-latido 1s infinite}
+@keyframes nv-latido{50%{transform:scale(1.35)}}
 .prod.sacando{transform:translateZ(260px) translateY(-30px) scale(1.4)!important;filter:drop-shadow(0 20px 14px #0004);z-index:9}
 .mas{font-size:12px;font-weight:800;color:#6b8aa0;background:#fff;border-radius:10px;padding:2px 6px;align-self:center}
 /* puertas */
@@ -242,7 +242,8 @@ window.sacarProducto=function(id,el){
       <div style="margin:10px 0"><span class="dot ${s}" style="display:inline-block;vertical-align:middle"></span> <b>${t}</b>${i.caduca?` <span class="muted">(${esc(i.caduca)})</span>`:""}</div>
       <div class="row wrap" style="justify-content:center">
         ${!isNaN(num)&&num>1?`<button onclick="usarUno('${i.id}')">Usé uno 😋</button>`:""}
-        <button class="sec" onclick="cerrar();seAcabo('${i.id}')">Se acabó 🛒</button>
+        <button class="sec" onclick="cerrar();requiereComprar('${i.id}')">${quedaEnLista(i)?"Quitar de la lista ↩️":"Requiere comprar 🛒"}</button>
+        <button class="sec" onclick="cerrar();seAcabo('${i.id}')">Se acabó 🔴</button>
         <button class="sec" onclick="cerrar();editarProducto('${i.id}')">Editar ✏️</button>
       </div>
       <button class="ghost" style="margin-top:8px" onclick="cerrar()">Devolver a la nevera</button></div>`);

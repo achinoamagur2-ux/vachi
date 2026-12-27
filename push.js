@@ -28,11 +28,19 @@ const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone
 async function suscribir(forzar){
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
+  // Si al pulsar «Activar» la suscripción es de otra clave (servidor nuevo), no sirve: se hace otra
+  if(sub && forzar){
+    try{
+      const {clave} = await (await fetch(SERVIDOR+"/clave")).json(), k = sub.options && sub.options.applicationServerKey;
+      if(clave && k){ const a = new Uint8Array(k), b = b64aBytes(clave); if(a.length!==b.length || a.some((x,i)=>x!==b[i])){ await sub.unsubscribe(); sub = null; } }
+    }catch(e){}
+  }
   if(!sub){
     const {clave} = await (await fetch(SERVIDOR+"/clave")).json();
     sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64aBytes(clave)});
   }
-  const marca = sub.endpoint+"|"+yo+"|"+HOGAR;
+  // con la fecha dentro se reenvía una vez al día: si el servidor perdió el móvil, los avisos vuelven solos
+  const marca = sub.endpoint+"|"+yo+"|"+HOGAR+"|"+hoy();
   if(forzar || localStorage.getItem("vachi-push")!==marca){
     const r = await fetch(SERVIDOR+"/suscribir",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hogar:HOGAR,quien:yo,sub:sub.toJSON(),tz:tz()})});
     if(!r.ok) throw new Error("servidor "+r.status);
@@ -62,7 +70,13 @@ window.probarNotificacion = async function(){
   try{
     await suscribir(false);
     const r = await (await fetch(SERVIDOR+"/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hogar:HOGAR,para:yo,titulo:"💕 Prueba de Vachi",cuerpo:"Si ves esto, las notificaciones funcionan",tag:"vachi-prueba"})})).json();
-    toast(r.enviados?"📨 Enviada. Debería llegarte en unos segundos":"No encontré tu móvil. Pulsa «Activar» otra vez",4000);
+    if(!r.enviados){
+      // el servidor no tiene este móvil (o su suscripción caducó): se apunta de nuevo y se prueba otra vez
+      await suscribir(true);
+      const r2 = await (await fetch(SERVIDOR+"/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hogar:HOGAR,para:yo,titulo:"💕 Prueba de Vachi",cuerpo:"Si ves esto, las notificaciones funcionan",tag:"vachi-prueba"})})).json();
+      toast(r2.enviados?"📨 Arreglado y enviada. Debería llegarte en unos segundos":r2.moviles===0?"El servidor aún no ve tu móvil. Prueba en un minuto":"El envío ha fallado. Prueba otra vez en un rato",4500); return;
+    }
+    toast("📨 Enviada. Debería llegarte en unos segundos",4000);
   }catch(e){ toast("No pude conectar con el servidor de avisos",3500); }
 };
 
@@ -124,7 +138,7 @@ envolver("ayudar", ([id])=>{ const a=(S.ayudas||[]).find(x=>x.id===id); if(!a) r
 envolver("enviarNota", (args,antes)=>{ const n=(S.notas||[])[0];
   if(n&&n.de===yo&&(S.notas||[]).length>antes.n) avisar(otra(yo),`💌 Notita de ${yo}`, n.texto,"./","nota"); });
 envolver("elegirModo", ()=>{ if(!yo) return; const c=citaActual(); if(!c[yo]) return;
-  if(c[otra(yo)]) avisar(otra(yo),"✨ ¡Ya eligieron las dos!","Entra y tiren los dados de la noche de cita 🎲","./?v=cita","cita");
+  if(c[otra(yo)]) avisar(otra(yo),"✨ ¡Ya habéis elegido las dos!","Entrad y tirad los dados de la noche de cita 🎲","./?v=cita","cita");
   else avisar(otra(yo),`💘 ${yo} ya eligió su modo`,"Te toca elegir el tuyo para la noche de cita","./?v=cita","cita"); });
 envolver("tirarDados", ()=>{ const c=citaActual(); if(!c.res||!ahora(c.res.en)) return;
   avisar(otra(yo),"🎲 ¡Ya tenemos plan de cita!", IDEAS_CITA[c.res.idea].t,"./?v=cita","cita-plan"); });

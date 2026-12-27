@@ -199,6 +199,7 @@ window.animoHoyHTML = () => {
     ${(()=>{ const o = y && otra(y), r = o && reg(o, hoy()); if(!r) return ""; let h = "";
       if((r.nec||[]).length) h += `<div class="es-necO"><b>💗 Hoy ${esc(o)} necesita</b><div>${r.nec.map(k=>NEC[k]?`<span>${NEC[k][1]} ${NEC[k][2]}</span>`:"").join("")}</div>${r.necAt?`<small>✅ ${esc(r.necAt)} se encarga</small>`:`<button class="small" onclick="ESmeEncargo()">Me encargo 💗</button>`}</div>`;
       if(r.gotra) h += `<div class="es-grO">💌 <b>${esc(o)} te agradece:</b> ${esc(r.gotra)}</div>`;
+      if(compartido(r)) h += `<button class="es-verO" onclick="esVerHoy()">💌 Ver todo lo que ha compartido ${esc(o)} hoy ›</button>`;
       return h; })()}
     ${y?`<div class="es-rapido">${ANIMOS.map(([e,t],i)=>`<button class="${mio&&mio.v===i?"on":""}" title="${t}" onclick="ponerAnimo(${i})">${e}</button>`).join("")}</div>
     <div class="row" style="gap:8px;margin-top:10px"><button class="sec small grow" onclick="checkin()">✍️ Check-in</button><button class="sec small grow" onclick="ir('estamos')">📈 Seguimiento</button></div>`:""}</div>`;
@@ -322,13 +323,10 @@ function resumenSemana(){
   return `<div class="card es-resumen${new Date().getDay()===0?" domingo":""}"><h2>${new Date().getDay()===0?"🌙 Resumen del domingo":"Esta semana"}</h2>${filas}<p class="es-msg">${msg}</p></div>`;
 }
 
-/* ---------- Día concreto ---------- */
-window.verDiaEs = d => {
-  const y = yoA();
-  abrir(`<h3 style="margin-top:0;text-transform:capitalize">${new Date(d+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</h3>
-    ${PERSONAS.map(p=>{ const r = reg(p,d); if(!tiene(r)) return `<div class="es-dia"><b style="color:${COLOR[p]}">${p}</b><span class="muted">Sin check-in</span></div>`;
-      const pv = new Set(r._priv||[]), l = f => pv.has(f) ? ` <span class="es-candado">🔒</span>` : "";
-      return `<div class="es-dia"><b style="color:${COLOR[p]}">${p}</b>
+/* Lo que ha apuntado una persona un día (de la otra solo llega lo compartido) */
+function detalleReg(p, r, y){
+  const pv = new Set(r._priv||[]), l = f => pv.has(f) ? ` <span class="es-candado">🔒</span>` : "";
+      return `<div class="es-dia" style="--c:${COLOR[p]}"><b style="color:${COLOR[p]}">${p}</b>
         <div>${r.v!=null?`${ANIMOS[r.v][0]} ${ANIMOS[r.v][1]}${l("v")}`:p!==y?"🔒 Se lo guardó":""}
         ${r.e!=null?` · ${ENERGIA[r.e][0]} ${ENERGIA[r.e][1]}${l("e")}`:""}${r.st!=null?` · ${ESTRES[r.st][0]} estrés ${ESTRES[r.st][1].toLowerCase()}${l("st")}`:""}</div>
         ${(r.tags||[]).length?`<div class="es-tg">${r.tags.map(k=>TAG[k]?`<span>${TAG[k][1]} ${TAG[k][2]}</span>`:"").join("")}${l("tags")}</div>`:""}
@@ -341,7 +339,33 @@ window.verDiaEs = d => {
         ${(r.gra||[]).length?`<div class="es-gr">${r.gra.map(g=>`<span>🙏 ${esc(g)}</span>`).join("")}${l("gra")}</div>`:""}
         ${r.pr?`<p class="es-d"><small>❓ ${esc(r.pr.q)}</small><br>${esc(r.pr.r)}${l("pr")}</p>`:""}
         ${r.diario?`<p class="es-d">${esc(r.diario)}${l("diario")}</p>`:""}
-        ${p===y&&r.secreto?`<p class="es-d es-sec2">🔒 ${esc(r.secreto)}</p>`:""}</div>`; }).join("")}
+        ${p===y&&r.secreto?`<p class="es-d es-sec2">🔒 ${esc(r.secreto)}</p>`:""}</div>`;
+}
+
+/* Tarjeta "Lo que habéis compartido": las respuestas de las dos, día a día */
+let esVer = 0;
+window.esVerHoy = () => { esVer = 0; ir("estamos"); setTimeout(()=>{ const c = document.querySelector(".es-compartido"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); }, 350); };
+window.ESver = n => { esVer = Math.max(-60, Math.min(0, esVer + n)); pintar(); };
+const compartido = r => r && Object.keys(r).some(k => !["hecho","_priv","necAt","secreto"].includes(k));
+function compartidoHTML(){
+  const y = yoA(), d = dia(esVer), o = y ? otra(y) : null;
+  const orden = y ? [o, y] : PERSONAS;
+  const fechaT = esVer===0 ? "Hoy" : esVer===-1 ? "Ayer" : new Date(d+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"short"});
+  const bloque = p => { const r = reg(p, d);
+    if(!tiene(r)) return `<div class="es-dia es-vacio" style="--c:${COLOR[p]}"><b style="color:${COLOR[p]}">${p}</b><span class="muted">${p===y?(esVer===0?"Aún no has hecho tu check-in":"No hiciste check-in"):(esVer===0?"Aún no ha hecho su check-in de hoy":"Ese día no hizo check-in")}</span></div>`;
+    if(p!==y && !compartido(r)) return `<div class="es-dia es-vacio" style="--c:${COLOR[p]}"><b style="color:${COLOR[p]}">${p}</b><span class="muted">🔒 Ese día se lo guardó todo para ella</span></div>`;
+    return detalleReg(p, r, y); };
+  return `<div class="card es-compartido"><div class="row"><h2 class="grow" style="margin:0">💌 Lo que habéis compartido</h2></div>
+    <div class="es-nav-dia"><button class="ghost" onclick="ESver(-1)" ${esVer<=-60?"disabled":""}>‹</button><b class="es-may">${fechaT}</b><button class="ghost" onclick="ESver(1)" ${esVer>=0?"disabled":""}>›</button></div>
+    ${orden.map(bloque).join("")}
+    <small class="muted">Aquí ves todo lo que la otra marca como 👀 Compartido. Lo de "Solo yo" 🔒 nunca sale de su móvil.</small></div>`;
+}
+
+/* ---------- Día concreto ---------- */
+window.verDiaEs = d => {
+  const y = yoA();
+  abrir(`<h3 style="margin-top:0;" class="es-may">${new Date(d+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</h3>
+    ${PERSONAS.map(p=>{ const r = reg(p,d); if(!tiene(r)) return `<div class="es-dia"><b style="color:${COLOR[p]}">${p}</b><span class="muted">Sin check-in</span></div>`; return detalleReg(p, r, y); }).join("")}
     <div class="row" style="margin-top:12px"><span class="grow"></span>${d===hoy()&&y?`<button class="sec" onclick="cerrar();checkin()">✍️ ${tiene(reg(y,d))?"Editar":"Hacer"} mi check-in</button>`:""}<button class="ghost" onclick="cerrar()">Cerrar</button></div>`);
 };
 
@@ -358,6 +382,7 @@ V.estamos = () => {
     <div class="es-rachas"><div><b>🔥 ${y==="Achi"?nA:nV}</b><small>días cuidándote</small></div><div><b>💞 ${nJ}</b><small>días juntas</small></div></div>
   </div>
   ${y?`<button class="es-cta" onclick="checkin()">${tiene(reg(y,hoy()))?"✍️ Editar mi check-in de hoy":"✨ Hacer mi check-in de hoy"}</button>`:""}
+  ${compartidoHTML()}
   <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h2 class="grow" style="margin:0">Cómo vamos</h2>
     <div class="es-seg">${[["semana","Semana"],["mes","Mes"]].map(([k,t])=>`<button class="${grafModo===k?"on":""}" onclick="ESgraf('${k}')">${t}</button>`).join("")}</div></div>
     <div class="es-seg es-seg2">${[["v","Ánimo"],["e","Energía"],["st","Estrés"],["sq","Sueño"],["par","Nosotras"]].map(([k,t])=>`<button class="${grafCampo===k?"on":""}" onclick="ESgraf(null,'${k}')">${t}</button>`).join("")}</div>
@@ -406,10 +431,10 @@ const st = document.createElement("style"); st.textContent = `
 .es-rapido{display:flex;justify-content:space-between;margin-top:12px;gap:6px}
 .es-rapido button{flex:1;font-size:1.5rem;padding:8px 0;background:#fff;border:2px solid #f1ecf5;box-shadow:none;border-radius:14px;transition:transform .15s}
 .es-rapido button.on{border-color:#f0508c;background:#fff0f5;transform:scale(1.08)}
-.es-ck-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.es-ck-top b{font-family:Fredoka,system-ui;font-size:1.3rem}.es-ck-top span{color:var(--muted);font-size:.8rem;text-transform:capitalize}
+.es-may{display:inline-block}.es-may::first-letter,.es-ck-top span::first-letter{text-transform:uppercase}.es-ck-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.es-ck-top b{font-family:Fredoka,system-ui;font-size:1.3rem}.es-ck-top span{color:var(--muted);font-size:.8rem;display:inline-block}
 .es-sec{padding:10px 0;border-bottom:1px solid #f3edf6}.es-sec:last-of-type{border:0}
 .es-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.es-h h4{margin:0;font-size:.92rem}
-.es-lock{font-size:.72rem;padding:4px 10px;border-radius:999px;background:#eefaf3;color:#127a52;box-shadow:none;border:1px solid #c8eed9;white-space:nowrap}
+.es-lock{flex:none;font-size:.72rem;padding:4px 10px;border-radius:999px;background:#eefaf3;color:#127a52;box-shadow:none;border:1px solid #c8eed9;white-space:nowrap}
 .es-lock .b{display:none}.es-lock.priv{background:#1e1528;color:#fff;border-color:#1e1528}.es-lock.priv .a{display:none}.es-lock.priv .b{display:inline}
 .es-solo{font-size:.72rem;color:var(--muted)}
 .es-opc{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
@@ -450,6 +475,13 @@ const st = document.createElement("style"); st.textContent = `
 .es-dia{padding:10px 0;border-bottom:1px solid #f3edf6}.es-dia b{display:block;margin-bottom:3px}.es-d{margin:6px 0 0;font-family:Caveat,cursive;font-size:1.25rem}
 .es-tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.es-tg span{font-size:.74rem;background:#f4eff8;border-radius:999px;padding:2px 8px}
 .es-candado{font-size:.75rem}
+.es-compartido .es-dia{border-left:4px solid var(--c,#eee);padding:10px 12px;margin:10px 0;background:var(--bg);border-radius:14px}
+.es-compartido .es-dia>div{font-size:.9rem;margin:3px 0}
+.es-compartido .es-vacio{display:flex;flex-direction:column;gap:2px}
+.es-nav-dia{display:flex;align-items:center;justify-content:space-between;margin:10px 0 2px;background:var(--bg);border-radius:12px;padding:2px}
+.es-nav-dia button{font-size:1.3rem;padding:4px 14px}.es-nav-dia button:disabled{opacity:.3}
+.es-verO{width:100%;margin-top:8px;background:#fff0f5;color:var(--pink-d);box-shadow:none;border:1px solid #ffd1e0;font-size:.85rem;padding:9px 12px;text-align:left}
+html.oscuro .es-verO{background:#3a1d2b;border-color:#5a2d42;color:#ffb3cc}
 .es-privacidad{background:#fbf8fd;font-size:.84rem}.es-privacidad p{margin:6px 0 0;color:var(--ink2)}
 .es-bateria{background:linear-gradient(160deg,#fff7e8,#fff);border:1.5px solid #ffe2b0}
 
@@ -461,7 +493,7 @@ const st = document.createElement("style"); st.textContent = `
 .es-pasos>button.on{opacity:1;color:var(--ink)}.es-pasos>button.on span{background:linear-gradient(135deg,#ff7a8a,#7c5cff);transform:scale(1.12);box-shadow:0 6px 14px #7c5cff44}
 .es-pasos>button.ok{opacity:1}.es-pasos>button.ok span{background:#e3f7ee}
 .es-barra{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:9px;background:#f1ecf6;overflow:hidden}.es-barra b{display:block;height:100%;width:20%;background:linear-gradient(90deg,#ff7a8a,#7c5cff);transition:width .45s cubic-bezier(.3,1.3,.5,1)}
-.es-pags{display:grid}.es-pag{grid-area:1/1;opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1),visibility 0s .35s;pointer-events:none}
+.es-pags{display:grid;grid-template-columns:minmax(0,1fr);overflow-x:clip}.es-pag{grid-area:1/1;opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1),visibility 0s .35s;pointer-events:none}
 .es-pag.antes{transform:translateX(-30px)}.es-pag.on{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1);pointer-events:auto}
 .es-tags.es-emo button,.es-tags.es-cue button,.es-tags.es-nec button{transition:transform .15s,background .2s}.es-tags button.on{animation:es-pop .25s}@keyframes es-pop{50%{transform:scale(1.1)}}
 .es-horas{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.85rem;font-weight:700}.es-horas input{flex:1;accent-color:#7c5cff}.es-horas b{min-width:46px;text-align:right;font-family:Fredoka,system-ui;color:#7c5cff}
@@ -475,6 +507,6 @@ const st = document.createElement("style"); st.textContent = `
 .es-conc-i{display:flex;gap:10px;align-items:flex-start;margin-top:6px;animation:es-entra .4s both}.es-conc-i span{font-size:1.2rem;width:34px;height:34px;border-radius:12px;background:#f6f1fb;display:grid;place-items:center;flex:none}.es-conc-i p{margin:0;font-size:.86rem;line-height:1.35}
 .es-conc-i:nth-child(3){animation-delay:.06s}.es-conc-i:nth-child(4){animation-delay:.12s}.es-conc-i:nth-child(5){animation-delay:.18s}@keyframes es-entra{from{opacity:0;transform:translateY(8px)}}
 .es-seg2{flex-wrap:wrap}
-.es-ck2 .es-nav{position:sticky;bottom:-22px;margin:12px -22px -22px!important;padding:10px 22px 16px;background:linear-gradient(transparent,var(--card,#fff) 30%);z-index:3}.es-ck2 .es-nav button{white-space:nowrap;padding:10px 13px;font-size:.9rem}
+.es-ck2 .es-nav{position:sticky;bottom:-22px;margin:12px -22px -22px!important;padding:10px 22px 16px;background:linear-gradient(transparent,var(--card,#fff) 30%);z-index:3}.es-ck2 .es-nav button{white-space:nowrap;padding:10px 11px;font-size:.86rem;flex:none}
 `; document.head.appendChild(st);
 })();

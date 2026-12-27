@@ -42,11 +42,11 @@ function modosHoy(){ const c = C(); return c.res ? [c.res.mV, c.res.mA] : PERS.m
 function detallesHTML(){
   const q = yoQ(); if(!q) return ""; const d = det(q) || {}, o = det(otraQ(q));
   const chips = (arr, sel, fn) => arr.map(([k,e,t])=>`<button class="chip${(Array.isArray(sel)?sel.includes(k):sel===k)?" on":""}" onclick="${fn}('${k}')">${e} ${t}</button>`).join("");
-  return `<div class="card cp-det"><h2>🤫 Tus detalles secretos</h2><div class="muted" style="font-size:13px">${otraQ(q)} no los ve: solo los usa Vachi para montar la cita.</div>
-    <label>¿Qué te apetece comer?</label><div class="cp-ch">${chips(ANTOJOS, d.antojo||"igual", "CPantojo")}</div>
-    <label>¿Cuánto te apetece gastar (por persona)?</label><div class="cp-ch">${PRES.map(([v,t])=>`<button class="chip${d.presu===v?" on":""}" onclick="CPpresu(${v})">${t}</button>`).join("")}</div>
-    <label>Esta vez, nada de…</label><div class="cp-ch">${chips(NADA, d.no||[], "CPno")}</div>
-    <div class="cp-o">${o ? `✅ ${otraQ(q)} ya ha puesto sus detalles` : `⏳ ${otraQ(q)} aún no ha puesto los suyos`}</div></div>`;
+  return `<div class="card cit-det"><h2>🤫 Tus detalles secretos</h2><div class="muted" style="font-size:13px">${otraQ(q)} no los ve: solo los usa Vachi para montar la cita.</div>
+    <label>¿Qué te apetece comer?</label><div class="cit-ch">${chips(ANTOJOS, d.antojo||"igual", "CPantojo")}</div>
+    <label>¿Cuánto te apetece gastar (por persona)?</label><div class="cit-ch">${PRES.map(([v,t])=>`<button class="chip${d.presu===v?" on":""}" onclick="CPpresu(${v})">${t}</button>`).join("")}</div>
+    <label>Esta vez, nada de…</label><div class="cit-ch">${chips(NADA, d.no||[], "CPno")}</div>
+    <div class="cit-o">${o ? `✅ ${otraQ(q)} ya ha puesto sus detalles` : `⏳ ${otraQ(q)} aún no ha puesto los suyos`}</div></div>`;
 }
 function setDet(f){ const q = yoQ(); if(!q) return; const c = C(); c.det = c.det || {}; const d = { ...(c.det[q]||{antojo:"igual",no:[]}) }; f(d); d.en = Date.now(); c.det[q] = d; guardar(); }
 window.CPantojo = k => setDet(d=>{ d.antojo = k; });
@@ -110,10 +110,10 @@ window.CPcasa = () => {
   else { pasos.push([t, juego[0], `Jugar a ${juego[1]}`, juego[2], "ir('juegos')"]); t += .5; }
   pasos.push([t, ms.includes("romantica")||ms.includes("chill") ? "💆" : "💋", ms.includes("romantica")||ms.includes("chill") ? "Masaje por turnos" : "Ruleta de besos para cerrar", "sin móviles"]);
   const ropa = ROPA[ms.find(m=>ROPA[m])] || ROPA.chill;
-  abrir(`<div class="cp-casa"><small>🏠 Cita en casa · ${esc(new Date(fechaC()+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric"}))}</small><h3>${ms.map(m=>(MODOSN[m]||["💘"])[0]).join("")} Vuestra noche en casa</h3>
-    <div class="cp-ropa">👗 Dress code: <b>${esc(ropa)}</b>${j.presu===0?" · 🆓 sin gastar":""}</div>
-    <div class="cp-tl">${pasos.map(([h,e,t1,t2,acc])=>`<div class="cp-st"><span class="cp-h">${hhmm(h)}</span><span class="cp-e">${e}</span><div><b>${esc(t1)}</b><small>${esc(t2||"")}</small>${acc?`<a href="#" onclick="cerrar();${acc};return false">Abrir →</a>`:""}</div></div>`).join("")}</div>
-    ${rec && rec.i?.length ? `<div class="cp-compra">🛒 Os falta: ${faltan(rec).map(esc).join(", ")||"¡nada! lo tenéis todo"}${faltan(rec).length?` <a href="#" onclick="CPcomprar();return false">Añadir a la compra</a>`:""}</div>`:""}
+  abrir(`<div class="cit-casa"><small>🏠 Cita en casa · ${esc(new Date(fechaC()+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric"}))}</small><h3>${ms.map(m=>(MODOSN[m]||["💘"])[0]).join("")} Vuestra noche en casa</h3>
+    <div class="cit-ropa">👗 Dress code: <b>${esc(ropa)}</b>${j.presu===0?" · 🆓 sin gastar":""}</div>
+    <div class="cit-tl">${pasos.map(([h,e,t1,t2,acc])=>`<div class="cit-st"><span class="cit-h">${hhmm(h)}</span><span class="cit-e">${e}</span><div><b>${esc(t1)}</b><small>${esc(t2||"")}</small>${acc?`<a href="#" onclick="cerrar();${acc};return false">Abrir →</a>`:""}</div></div>`).join("")}</div>
+    ${rec && rec.i?.length ? `<div class="cit-compra">🛒 Os falta: ${faltan(rec).map(esc).join(", ")||"¡nada! lo tenéis todo"}${faltan(rec).length?` <a href="#" onclick="CPcomprar();return false">Añadir a la compra</a>`:""}</div>`:""}
     <div class="row" style="gap:8px;margin-top:12px"><button class="grow" onclick="CPguardarCasa()">💾 Este es el plan</button><button class="sec" onclick="CPcasa()">🔄 Otra</button></div><button class="ghost" style="width:100%" onclick="cerrar()">Cerrar</button></div>`);
   window._cpCasa = { pasos: pasos.map(p=>[hhmm(p[0]),p[1],p[2]]), rec };
 };
@@ -139,18 +139,18 @@ window.CPrevelar = () => { const c = C(); if(c.sorpresa){ c.sorpresa = { ...c.so
 function sorpresaHTML(){
   const c = C(), s = c.sorpresa, q = yoQ(); if(!s || !q) return "";
   const hora = new Date(`${fechaC()}T${(c.hora||"20:00").padStart(5,"0")}`), ya = s.revelada || Date.now() >= hora.getTime();
-  if(s.por===q) return `<div class="card cp-sor mia"><h2>🎁 Tu sorpresa para ${otraQ(q)}</h2><p>${esc(s.plan)}</p><small>Ella ve: ${[s.pistas.ropa&&"👗 "+s.pistas.ropa, s.pistas.llevar&&"🎒 "+s.pistas.llevar, s.pistas.misterio&&"🔮 "+s.pistas.misterio].filter(Boolean).map(esc).join(" · ")||"sin pistas"}</small>
+  if(s.por===q) return `<div class="card cit-sor mia"><h2>🎁 Tu sorpresa para ${otraQ(q)}</h2><p>${esc(s.plan)}</p><small>Ella ve: ${[s.pistas.ropa&&"👗 "+s.pistas.ropa, s.pistas.llevar&&"🎒 "+s.pistas.llevar, s.pistas.misterio&&"🔮 "+s.pistas.misterio].filter(Boolean).map(esc).join(" · ")||"sin pistas"}</small>
     <div class="row" style="gap:8px;margin-top:8px"><button class="sec" onclick="CPsorpresa()">Editar</button>${!ya?`<button class="sec" onclick="CPrevelar()">Revelar ya</button>`:""}</div></div>`;
-  if(ya) return `<div class="card cp-sor abierta"><h2>🎁 ¡La sorpresa de ${esc(s.por)}!</h2><p class="cp-rev">${esc(s.plan)}</p></div>`;
+  if(ya) return `<div class="card cit-sor abierta"><h2>🎁 ¡La sorpresa de ${esc(s.por)}!</h2><p class="cit-rev">${esc(s.plan)}</p></div>`;
   const falta = hora.getTime() - Date.now(), dd = Math.floor(falta/864e5), hh = Math.floor(falta%864e5/36e5);
-  return `<div class="card cp-sor"><h2>🎁 ${esc(s.por)} te prepara una sorpresa</h2><div class="cp-caja">🎁</div><div class="cp-cuenta">Se abre en ${dd?dd+" d ":""}${hh} h</div>
-    <div class="cp-pis">${s.pistas.ropa?`<span>👗 ${esc(s.pistas.ropa)}</span>`:""}${s.pistas.llevar?`<span>🎒 ${esc(s.pistas.llevar)}</span>`:""}${s.pistas.misterio?`<span>🔮 ${esc(s.pistas.misterio)}</span>`:""}</div></div>`;
+  return `<div class="card cit-sor"><h2>🎁 ${esc(s.por)} te prepara una sorpresa</h2><div class="cit-caja">🎁</div><div class="cit-cuenta">Se abre en ${dd?dd+" d ":""}${hh} h</div>
+    <div class="cit-pis">${s.pistas.ropa?`<span>👗 ${esc(s.pistas.ropa)}</span>`:""}${s.pistas.llevar?`<span>🎒 ${esc(s.pistas.llevar)}</span>`:""}${s.pistas.misterio?`<span>🔮 ${esc(s.pistas.misterio)}</span>`:""}</div></div>`;
 }
 
 /* ---------- 5) cartas para la cita ---------- */
 window.CPcartas = (tipo) => { tipo = tipo || "ligeras"; const arr = CARTAS[tipo], i = Math.floor(Math.random()*arr.length);
-  abrir(`<div class="cp-carta-w"><div class="cp-tabs">${[["ligeras","😄 Ligeras"],["profundas","💭 Profundas"],["nosotras","💞 De nosotras"]].map(([k,t])=>`<button class="chip${k===tipo?" on":""}" onclick="CPcartas('${k}')">${t}</button>`).join("")}</div>
-    <div class="cp-carta ${tipo}"><small>${tipo==="ligeras"?"Para romper el hielo":tipo==="profundas"?"Para conoceros más":"Sobre vosotras"}</small><b>${esc(arr[i])}</b><span>💘</span></div>
+  abrir(`<div class="cit-carta-w"><div class="cit-tabs">${[["ligeras","😄 Ligeras"],["profundas","💭 Profundas"],["nosotras","💞 De nosotras"]].map(([k,t])=>`<button class="chip${k===tipo?" on":""}" onclick="CPcartas('${k}')">${t}</button>`).join("")}</div>
+    <div class="cit-carta ${tipo}"><small>${tipo==="ligeras"?"Para romper el hielo":tipo==="profundas"?"Para conoceros más":"Sobre vosotras"}</small><b>${esc(arr[i])}</b><span>💘</span></div>
     <div class="row" style="gap:8px;margin-top:12px"><button class="grow" onclick="CPcartas('${tipo}')">Otra carta</button><button class="ghost" onclick="cerrar()">Cerrar</button></div></div>`); };
 
 /* ---------- 6) recuerdo y aprender ---------- */
@@ -158,9 +158,9 @@ window.CPnota = (n) => { const q = yoQ(); if(!q) return; const c = C(); c.recuer
 window.CPfrase = () => { const q = yoQ(); if(!q) return; const v = (document.getElementById("cpFrase")?.value||"").trim().slice(0,200); if(!v) return; const c = C(); c.recuerdo = c.recuerdo || {}; c.recuerdo[q] = { ...(c.recuerdo[q]||{}), txt:v, en:Date.now() }; guardar(); toast("📸 Guardado en vuestros recuerdos"); };
 function recuerdoHTML(){
   const c = C(), q = yoQ(); if(!c.hecha || !q) return ""; const r = (c.recuerdo||{})[q] || {}, o = (c.recuerdo||{})[otraQ(q)];
-  return `<div class="card cp-rec"><h2>📸 ¿Qué tal la cita?</h2><div class="cp-est">${[1,2,3,4,5].map(n=>`<button class="${(r.n||0)>=n?"on":""}" onclick="CPnota(${n})">⭐</button>`).join("")}</div>
+  return `<div class="card cit-rec"><h2>📸 ¿Qué tal la cita?</h2><div class="cit-est">${[1,2,3,4,5].map(n=>`<button class="${(r.n||0)>=n?"on":""}" onclick="CPnota(${n})">⭐</button>`).join("")}</div>
     <div class="row" style="gap:6px"><input id="cpFrase" value="${esc(r.txt||"")}" placeholder="Lo mejor fue…" style="flex:1"><button onclick="CPfrase()">Guardar</button></div>
-    ${o&&o.txt&&r.txt?`<div class="cp-otra">💬 ${esc(otraQ(q))}: «${esc(o.txt)}» ${o.n?"⭐".repeat(o.n):""}</div>`:o?`<div class="muted" style="font-size:12px;margin-top:6px">${esc(otraQ(q))} ya contó lo suyo: lo verás cuando cuentes lo tuyo 😉</div>`:""}</div>`;
+    ${o&&o.txt&&r.txt?`<div class="cit-otra">💬 ${esc(otraQ(q))}: «${esc(o.txt)}» ${o.n?"⭐".repeat(o.n):""}</div>`:o?`<div class="muted" style="font-size:12px;margin-top:6px">${esc(otraQ(q))} ya contó lo suyo: lo verás cuando cuentes lo tuyo 😉</div>`:""}</div>`;
 }
 function stats(){
   const hechas = Object.entries(S.citas||{}).filter(([f,c])=>c.hecha && c.res).sort((a,b)=>a[0].localeCompare(b[0]));
@@ -178,19 +178,19 @@ function stats(){
 window.CP_mejoresModos = () => stats().mejores.map(x=>x[0]);
 function statsHTML(){
   const s = stats(); if(!s.total) return "";
-  return `<div class="card cp-stats"><h2>💘 Vuestras citas</h2><div class="cp-nums"><div><b>${s.total}</b><small>citas hechas</small></div><div><b>${s.racha}</b><small>semanas seguidas 🔥</small></div><div><b>${s.media?s.media.toFixed(1):"–"}</b><small>⭐ de media</small></div></div>
-    ${s.mejores.length?`<div class="cp-mej">Las que mejor os salen: ${s.mejores.map(([k,m])=>`<span>${(MODOSN[k]||["💘",k])[0]} ${(MODOSN[k]||["",k])[1]} · ${m.toFixed(1)}⭐</span>`).join("")}</div>`:""}
-    ${s.frases.length?`<div class="cp-fr">${s.frases.map(f=>`<div>«${esc(f.txt)}» <small>${esc(f.q)} · ${+f.f.slice(8)}/${+f.f.slice(5,7)}</small></div>`).join("")}</div>`:""}</div>`;
+  return `<div class="card cit-stats"><h2>💘 Vuestras citas</h2><div class="cit-nums"><div><b>${s.total}</b><small>citas hechas</small></div><div><b>${s.racha}</b><small>semanas seguidas 🔥</small></div><div><b>${s.media?s.media.toFixed(1):"–"}</b><small>⭐ de media</small></div></div>
+    ${s.mejores.length?`<div class="cit-mej">Las que mejor os salen: ${s.mejores.map(([k,m])=>`<span>${(MODOSN[k]||["💘",k])[0]} ${(MODOSN[k]||["",k])[1]} · ${m.toFixed(1)}⭐</span>`).join("")}</div>`:""}
+    ${s.frases.length?`<div class="cit-fr">${s.frases.map(f=>`<div>«${esc(f.txt)}» <small>${esc(f.q)} · ${+f.f.slice(8)}/${+f.f.slice(5,7)}</small></div>`).join("")}</div>`:""}</div>`;
 }
 
 /* ---------- la tarjeta "Montar la cita" ---------- */
 function montarHTML(){
   const c = C(), ms = modosHoy(); if(!yoQ()) return "";
   const j = juntos(), ropa = ROPA[ms.find(m=>ROPA[m])];
-  const plan = c.plan && c.plan.tipo==="casa" ? `<div class="cp-plan"><b>💾 Plan guardado (${esc(c.plan.por||"")})</b>${c.plan.pasos.map(([h,e,t])=>`<div><span>${esc(h)}</span> ${e} ${esc(t)}</div>`).join("")}</div>` : "";
-  return `<div class="card cp-montar"><h2>✨ Montar la cita completa</h2>
+  const plan = c.plan && c.plan.tipo==="casa" ? `<div class="cit-plan"><b>💾 Plan guardado (${esc(c.plan.por||"")})</b>${c.plan.pasos.map(([h,e,t])=>`<div><span>${esc(h)}</span> ${e} ${esc(t)}</div>`).join("")}</div>` : "";
+  return `<div class="card cit-montar"><h2>✨ Montar la cita completa</h2>
     <div class="muted" style="font-size:13px">${ms.length?`Con ${ms.map(m=>(MODOSN[m]||["💘"])[0]+" "+(MODOSN[m]||["",""])[1]).join(" + ")}`:"Con lo que elijáis"}${j.presu!=null?` · ${j.presu>=999?"ocasión especial":j.presu===0?"sin gastar":"≤"+j.presu+" € p.p."}`:""}${j.antojos.length?` · ${j.antojos.map(a=>ANTOJOS.find(x=>x[0]===a)[1]).join("")}`:""}${ropa?` · 👗 ${esc(ropa)}`:""}</div>
-    <div class="cp-ops">
+    <div class="cit-ops">
       <button onclick="CPfuera()"><span>🎟️</span><b>Salir</b><small>Planes reales de ese día + cena cerca + ruta</small></button>
       <button onclick="CPcasa()"><span>🏠</span><b>En casa</b><small>Receta, peli, juego y cartas</small></button>
       <button onclick="CPsorpresa()"><span>🎁</span><b>Sorpresa</b><small>La planeas tú en secreto</small></button>
@@ -202,7 +202,7 @@ function montarHTML(){
 document.addEventListener("DOMContentLoaded", ()=>{ const base = V.cita; if(!base) return;
   V.cita = () => { let h = base(); const c = C();
     const tras = '<div class="card">\n    <h2>Que no se nos olvide</h2>', i = h.indexOf(tras);
-    const extra = (c.res ? montarHTML() : detallesHTML() + (yoQ()?`<div class="card cp-pre"><button class="sec" onclick="CPcartas()">💬 Cartas para la cita</button><button class="sec" onclick="CPsorpresa()">🎁 Planear sorpresa</button></div>`:"")) + sorpresaHTML() + recuerdoHTML();
+    const extra = (c.res ? montarHTML() : detallesHTML() + (yoQ()?`<div class="card cit-pre"><button class="sec" onclick="CPcartas()">💬 Cartas para la cita</button><button class="sec" onclick="CPsorpresa()">🎁 Planear sorpresa</button></div>`:"")) + sorpresaHTML() + recuerdoHTML();
     h = i>0 ? h.slice(0,i) + extra + h.slice(i) : h + extra;
     return h + statsHTML(); }; });
 // Los dados aprenden: si una combinación os ha salido muy bien, la idea de ese modo pesa un poco más (sin quitar el azar)
@@ -212,29 +212,29 @@ document.addEventListener("DOMContentLoaded", ()=>{ const t = window.tirarDados;
       if(alt.length){ c.res.idea = alt[Math.floor(Math.random()*alt.length)][1]; c.res.aprende = true; guardar(); } } }catch(e){} return r; }; });
 
 const st = document.createElement("style"); st.textContent = `
-.cp-det label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}.cp-ch{display:flex;flex-wrap:wrap;gap:5px}.cp-o{font-size:12.5px;margin-top:10px;color:#6a5a7d}
-.cp-pre{display:flex;gap:8px;flex-wrap:wrap}.cp-pre button{flex:1}
-.cp-montar{background:linear-gradient(150deg,#fff0f5,#f1ecff)}
-.cp-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cp-ops button{background:#fff;color:#1e1528;border:1px solid #eee3f5;border-radius:18px;padding:12px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px #7c5cff14}
-.cp-ops span{font-size:26px}.cp-ops b{font-size:15px}.cp-ops small{font-size:11.5px;color:#7a6f86;font-weight:500;line-height:1.3}
-.cp-plan{background:#fff;border-radius:14px;padding:10px;margin-top:10px;font-size:13px}.cp-plan div{padding:2px 0}.cp-plan span{font-weight:800;color:#7c5cff;margin-right:4px}
-.cp-casa h3{margin:2px 0 6px}.cp-casa>small{color:#7a6f86}.cp-ropa{background:#fff4d6;border-radius:12px;padding:6px 10px;font-size:13px;margin-bottom:10px}
-.cp-tl{display:flex;flex-direction:column;gap:2px}.cp-st{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-left:3px solid #f0508c33;padding-left:8px;margin-left:30px;position:relative}
-.cp-h{position:absolute;left:-40px;top:8px;font-size:11px;font-weight:800;color:#7c5cff}.cp-e{font-size:22px}.cp-st b{display:block;font-size:14px}.cp-st small{display:block;color:#7a6f86;font-size:12px}.cp-st a{font-size:12px;font-weight:700;color:#7c5cff}
-.cp-compra{font-size:12.5px;background:#f3eef7;border-radius:12px;padding:8px 10px;margin-top:10px}.cp-compra a{color:#7c5cff;font-weight:700}
-.cp-sor{background:linear-gradient(150deg,#2a1840,#5b2f7d);color:#fff;text-align:center}.cp-sor h2{color:#fff}.cp-sor small{color:#e6dcf5}
-.cp-sor.mia{text-align:left}.cp-caja{font-size:64px;animation:cp-bote 1.6s infinite}@keyframes cp-bote{50%{transform:translateY(-8px) rotate(-6deg)}}
-.cp-cuenta{font-weight:800;font-size:18px;margin:4px 0 8px}.cp-pis{display:flex;flex-direction:column;gap:6px}.cp-pis span{background:#ffffff1c;border-radius:12px;padding:6px 10px;font-size:14px}
-.cp-rev{font-size:18px;font-weight:700}
-.cp-tabs{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
-.cp-carta{margin:14px auto 0;max-width:300px;min-height:220px;border-radius:24px;padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 14px 34px #7c5cff44;animation:cp-gira .5s}
-.cp-carta.ligeras{background:linear-gradient(150deg,#ffb347,#ff7a8a)}.cp-carta.profundas{background:linear-gradient(150deg,#7c5cff,#3a2160)}.cp-carta.nosotras{background:linear-gradient(150deg,#f0508c,#7c5cff)}
-.cp-carta small{opacity:.85;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px}.cp-carta b{font-family:"Instrument Serif",serif;font-size:25px;line-height:1.2;font-weight:400}.cp-carta span{align-self:flex-end;font-size:22px}
-@keyframes cp-gira{from{transform:rotateY(80deg) scale(.9);opacity:0}}
-.cp-est{display:flex;gap:4px;margin:6px 0 10px}.cp-est button{background:none;box-shadow:none;border:0;font-size:28px;padding:0 2px;filter:grayscale(1) opacity(.4)}.cp-est button.on{filter:none}
-.cp-otra{margin-top:8px;background:#f1ecff;border-radius:12px;padding:8px 10px;font-size:13.5px}
-.cp-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.cp-nums b{display:block;font:700 26px Fredoka,sans-serif;color:#f0508c}.cp-nums small{font-size:11.5px;color:#7a6f86}
-.cp-mej{margin-top:10px;font-size:13px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}.cp-mej span{background:#fff0f5;border-radius:999px;padding:3px 9px;font-weight:700;font-size:12px}
-.cp-fr{margin-top:10px;display:flex;flex-direction:column;gap:6px}.cp-fr div{font-family:Caveat,cursive;font-size:20px;line-height:1.2;color:#3a2160}.cp-fr small{font-family:"Plus Jakarta Sans",sans-serif;font-size:11px;color:#9a8fa8}
+.cit-det label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}.cit-ch{display:flex;flex-wrap:wrap;gap:5px}.cit-o{font-size:12.5px;margin-top:10px;color:var(--ink2)}
+.cit-pre{display:flex;gap:8px;flex-wrap:wrap}.cit-pre button{flex:1}
+.cit-montar{background:linear-gradient(150deg,#fff0f5,#f1ecff)}
+.cit-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cit-ops button{background:#fff;color:#1e1528;border:1px solid #eee3f5;border-radius:18px;padding:12px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px #7c5cff14}
+.cit-ops span{font-size:26px}.cit-ops b{font-size:15px}.cit-ops small{font-size:11.5px;color:#7a6f86;font-weight:500;line-height:1.3}
+.cit-plan{background:#fff;border-radius:14px;padding:10px;margin-top:10px;font-size:13px}.cit-plan div{padding:2px 0}.cit-plan span{font-weight:800;color:#7c5cff;margin-right:4px}
+.cit-casa h3{margin:2px 0 6px}.cit-casa>small{color:#7a6f86}.cit-ropa{background:#fff4d6;border-radius:12px;padding:6px 10px;font-size:13px;margin-bottom:10px}
+.cit-tl{display:flex;flex-direction:column;gap:2px}.cit-st{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-left:3px solid #f0508c33;padding-left:8px;margin-left:30px;position:relative}
+.cit-h{position:absolute;left:-40px;top:8px;font-size:11px;font-weight:800;color:#7c5cff}.cit-e{font-size:22px}.cit-st b{display:block;font-size:14px}.cit-st small{display:block;color:#7a6f86;font-size:12px}.cit-st a{font-size:12px;font-weight:700;color:#7c5cff}
+.cit-compra{font-size:12.5px;background:#f3eef7;border-radius:12px;padding:8px 10px;margin-top:10px}.cit-compra a{color:#7c5cff;font-weight:700}
+.cit-sor{background:linear-gradient(150deg,#2a1840,#5b2f7d);color:#fff;text-align:center}.cit-sor h2{color:#fff}.cit-sor small{color:#e6dcf5}
+.cit-sor.mia{text-align:left}.cit-caja{font-size:64px;animation:cit-bote 1.6s infinite}@keyframes cit-bote{50%{transform:translateY(-8px) rotate(-6deg)}}
+.cit-cuenta{font-weight:800;font-size:18px;margin:4px 0 8px}.cit-pis{display:flex;flex-direction:column;gap:6px}.cit-pis span{background:#ffffff1c;border-radius:12px;padding:6px 10px;font-size:14px}
+.cit-rev{font-size:18px;font-weight:700}
+.cit-tabs{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.cit-carta{margin:14px auto 0;max-width:300px;min-height:220px;border-radius:24px;padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 14px 34px #7c5cff44;animation:cit-gira .5s}
+.cit-carta.ligeras{background:linear-gradient(150deg,#ffb347,#ff7a8a)}.cit-carta.profundas{background:linear-gradient(150deg,#7c5cff,#3a2160)}.cit-carta.nosotras{background:linear-gradient(150deg,#f0508c,#7c5cff)}
+.cit-carta small{opacity:.85;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px}.cit-carta b{font-family:"Instrument Serif",serif;font-size:25px;line-height:1.2;font-weight:400}.cit-carta span{align-self:flex-end;font-size:22px}
+@keyframes cit-gira{from{transform:rotateY(80deg) scale(.9);opacity:0}}
+.cit-est{display:flex;gap:4px;margin:6px 0 10px}.cit-est button{background:none;box-shadow:none;border:0;font-size:28px;padding:0 2px;filter:grayscale(1) opacity(.4)}.cit-est button.on{filter:none}
+.cit-otra{margin-top:8px;background:#f1ecff;border-radius:12px;padding:8px 10px;font-size:13.5px}
+.cit-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.cit-nums b{display:block;font:700 26px Fredoka,sans-serif;color:#f0508c}.cit-nums small{font-size:11.5px;color:#7a6f86}
+.cit-mej{margin-top:10px;font-size:13px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}.cit-mej span{background:#fff0f5;border-radius:999px;padding:3px 9px;font-weight:700;font-size:12px}
+.cit-fr{margin-top:10px;display:flex;flex-direction:column;gap:6px}.cit-fr div{font-family:Caveat,cursive;font-size:20px;line-height:1.2;color:#3a2160}.cit-fr small{font-family:"Plus Jakarta Sans",sans-serif;font-size:11px;color:#9a8fa8}
 `; document.head.appendChild(st);
 })();

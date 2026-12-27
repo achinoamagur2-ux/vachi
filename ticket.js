@@ -45,7 +45,7 @@ const ABREV={
  "deterg":"detergente","suav":"suavizante","lavav":"lavavajillas","lejia":"lejía","papel hig":"papel higiénico","p.hig":"papel higiénico","champu":"champú","gel":"gel"
 };
 const NO_COMIDA=/detergente|suavizante|lavavajillas|lej[ií]a|papel|servillet|bolsa basura|champ[uú]|gel |desodor|pasta dent|cepillo|esponja|friegasuelos|limpiador|ambientador|compresa|tamp[oó]n|pa[ñn]al|toallit|maquinilla|crema facial|algod[oó]n|pilas|bombilla/i;
-const RUIDO=/total|subtotal|i\.?v\.?a|base imp|cuota|tarjeta|efectivo|cambio|entregad|importe|factura|n\.?i\.?f|c\.?i\.?f|tel[eé]f|gracias|devoluc|ticket|caja\b|cajer|fecha|hora\b|operaci|autoriz|visa|mastercard|contactless|descuento|\bdto\b|ahorr|cup[oó]n|puntos|bolsa|socio|club|www|\.com|\.es\b|calle|c\/|avda|avenida|s\.a\.|s\.l\.|mercadona|lidl|carrefour|alcampo|eroski|aldi|consum|supermercado|art[ií]culos|unidades|€\/kg|eur\/kg|p\.v\.p|precio|pago|copia|cliente|vuelva|horario|abierto|domingo|lunes|n[º°]|ref\b|terminal|comercio|aid:|arc:|pin|firma|redondeo|saldo|vale|promoci|gesamt|summe/i;
+const RUIDO=/total|subtotal|i\.?v\.?a|base imp|cuota|tarjeta|efectivo|cambio|entregad|importe|factura|n\.?i\.?f|c\.?i\.?f|tel[eé]f|gracias|devoluc|ticket|caja\b|cajer|fecha|hora\b|operaci|autoriz|visa|mastercard|contactless|descuento|\bdto\b|ahorr|cup[oó]n|puntos|bolsa(?!s? (de )?basura)|socio|club|www|\.com|\.es\b|calle|c\/|avda|avenida|s\.a\.|s\.l\.|mercadona|lidl|carrefour|alcampo|eroski|aldi|consum|supermercado|art[ií]culos|unidades|€\/kg|eur\/kg|p\.v\.p|precio|pago|copia|cliente|vuelva|horario|abierto|domingo|lunes|n[º°]|ref\b|terminal|comercio|aid:|arc:|pin|firma|redondeo|saldo|vale|promoci|gesamt|summe/i;
 function expandir(t){
   let s=" "+sinT(t).replace(/[^a-zñ0-9/. ]/g," ").replace(/\s+/g," ")+" ";
   for(const [k,v] of Object.entries(ABREV).sort((a,b)=>b[0].length-a[0].length)){s=s.replace(new RegExp(" "+k.replace(/[.\/]/g,"\\$&")+"\\.? ","g")," "+v+" ")}
@@ -101,6 +101,27 @@ async function enMovil(im,progreso){
   finally{w.terminate()}
 }
 
+/* ---------- Solo el total (Gastos de la casa) ---------- */
+function totalDeTexto(texto){
+  let mejor=0,nivel=0;
+  for(const l0 of String(texto||"").split(/\n/)){
+    const l=sinT(l0); if(/sub\s*-?total|articul|ahorr|descuent|\biva\b|i\.v\.a|base|cuota|puntos|entregad|cambio/.test(l)) continue;
+    const n=/total\s*(a pagar|eur|compra|€|\()|a pagar|importe total/.test(l)?3:/t[o0]tal/.test(l)?2:/importe|tarjeta|efectivo|visa|mastercard/.test(l)?1:0; if(!n) continue;
+    const ms=l.replace(/(\d)\s*([.,])\s*(\d{2})(?!\d)/g,"$1$2$3").match(/\d{1,3}(?:[.,]\d{3})*[.,]\d{2}(?!\d)|\d+[.,]\d{2}(?!\d)/g); if(!ms) continue;
+    const u=ms[ms.length-1],v=parseFloat(u.slice(0,-3).replace(/[.,]/g,"")+"."+u.slice(-2));
+    if(v>0&&(n>nivel||n===nivel&&v>mejor)){mejor=v;nivel=n}
+  }
+  return mejor;
+}
+window.TKtotalDeTexto=totalDeTexto;
+window.TKleerTotal=async function(file){
+  const im=await cargarImagen(file);let r=null;
+  try{r=await porIA(im);if(+r.total>0)return{total:+r.total,tienda:r.tienda||"",fecha:r.fecha||"",seguro:true}}catch(e){}
+  try{const m=await enMovil(im,()=>{}),t=totalDeTexto(m.texto);if(t)return{total:t,tienda:(r&&r.tienda)||"",fecha:(r&&r.fecha)||"",seguro:true}}catch(e){}
+  const s=r?Math.round((r.items||[]).reduce((a,x)=>a+(+x.precio||0),0)*100)/100:0;
+  return s?{total:s,tienda:r.tienda||"",fecha:r.fecha||"",seguro:false}:null;
+};
+
 /* ---------- Pantallas ---------- */
 window.escanearTicket=function(){
   abrir(`<div class="tk"><div class="tk-cab"><span>🧾</span><div><b>Escanear el ticket</b><small>Hazle una foto y lo meto en la nevera</small></div></div>
@@ -122,7 +143,7 @@ window.leerTicketFoto=async function(file){
     catch(e2){$("#dlg").innerHTML=`<div class="focus"><div style="font-size:2.4rem">📵</div><div class="task">No pude leer el ticket</div><div class="muted">${e2.message==="sin-internet"?"Hace falta internet la primera vez.":"Prueba con otra foto con más luz."}</div><div class="row" style="justify-content:center;margin-top:12px"><button onclick="escanearTicket()">Probar otra vez</button></div></div>`;return}
   }
   TK=(res.items||[]).map(x=>deducir({...x,ok:x.tipo!=="limpieza"&&x.tipo!=="higiene"&&x.tipo!=="otro"}));
-  TK_INFO={tienda:res.tienda||"",modelo:res.modelo||"",aviso,texto:res.texto||""};
+  TK_INFO={tienda:res.tienda||"",total:+res.total||totalDeTexto(res.texto),fecha:res.fecha||"",modelo:res.modelo||"",aviso,texto:res.texto||""};
   revisarTicket();
 };
 const optLugar=l=>["Nevera","Congelador","Despensa"].map(x=>`<option${x===l?" selected":""}>${x}</option>`).join("");
@@ -136,11 +157,13 @@ window.revisarTicket=function(){
        <div class="tk-fila"><span class="tk-u"><button class="ghost" onclick="TKu(${k},-1)">−</button><b>${x.unidades}</b><button class="ghost" onclick="TKu(${k},1)">+</button></span>
        <select onchange="TKset(${k},'lugar',this.value)">${optLugar(x.lugar)}</select>
        <input type="date" value="${fechaMas(x.dias)}" onchange="TKset(${k},'cad',this.value)" title="Caduca"></div></div></div>`).join("")}</div>
-   <button class="ghost" style="width:100%" onclick="TK.push({nombre:'',unidades:1,cantidad:'',lugar:'Nevera',dias:7,ok:true});revisarTicket()">➕ Añadir otro producto</button>
+   <button class="ghost" style="width:100%" onclick="TKotro()">➕ Añadir otro producto</button>
    <label class="tk-opc"><input type="checkbox" id="tkCompra" checked> Tachar de la lista de la compra lo que coincida</label>
+   ${window.GAticketHTML&&TK.length?GAticketHTML(TK_INFO,TK):""}
    <div class="row" style="gap:8px;margin-top:10px"><button class="sec" onclick="escanearTicket()">📸 Otra foto</button><button style="flex:1" onclick="meterTicket()" ${n?"":"disabled"}>Meter ${n} en casa 🏠</button></div></div>`;
 };
 window.TK=()=>TK;
+window.TKotro=()=>{ TK.push({nombre:"",unidades:1,cantidad:"",lugar:"Nevera",dias:7,ok:true}); revisarTicket(); };
 window.TKset=(k,c,v)=>{const x=TK[k];if(!x)return;if(c==="cad"){x.cad=v}else x[c]=v;if(c==="ok"){revisarTicket()}else if(c==="nombre"){const e=document.querySelectorAll(".tk-chk span")[k];if(e)e.textContent=emojiDe(v)}};
 window.TKu=(k,d)=>{TK[k].unidades=Math.max(1,TK[k].unidades+d);revisarTicket()};
 window.meterTicket=function(){
@@ -148,10 +171,11 @@ window.meterTicket=function(){
   sel.forEach(x=>{const c=x.unidades>1?`${x.unidades}${x.cantidad?" × "+x.cantidad:""}`:(x.cantidad||"1");
     S.nevera.push({id:uid(),nombre:x.nombre.trim(),lugar:x.lugar,cantidad:c,caduca:x.cad!==undefined?x.cad:fechaMas(x.dias),emoji:""})});
   if($("#tkCompra")&&$("#tkCompra").checked){
-    S.compras.filter(c=>!c.hecho).forEach(c=>{const a=sinT(c.nombre).split(" ")[0];if(a.length>=3&&sel.some(x=>sinT(x.nombre).split(" ").some(w=>w.startsWith(a)||a.startsWith(w)&&w.length>=4))){c.hecho=true;tachadas++}});
+    S.compras.filter(c=>!c.hecho).forEach(c=>{const a=sinT(c.nombre).split(" ")[0];if(a.length>=3&&sel.some(x=>sinT(x.nombre).split(" ").some(w=>w.startsWith(a)||a.startsWith(w)&&w.length>=4))){c.hecho=true;c.tk=1;tachadas++}});
   }
   if(typeof darPuntos==="function") darPuntos(yo,5,"Escaneó el ticket 🧾","ticket");
   S.tickets=(S.tickets||0)+1;
+  if(window.GAticketGuardar) GAticketGuardar(TK_INFO); // 💶 y a Gastos de la casa
   guardar();cerrar();toast(`🏠 ${sel.length} producto${sel.length!==1?"s":""} en casa${tachadas?` · ${tachadas} tachado${tachadas>1?"s":""} de la compra`:""} · +5⭐`,3200);
   if(typeof confeti==="function")confeti();
 };

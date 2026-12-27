@@ -56,7 +56,7 @@ V.juegos = () => {
   const activas = S.rondas.filter(r=>r.estado!=="cerrada");
   const cerradas = S.rondas.filter(r=>r.estado==="cerrada").slice(0,6);
   return `
-  <div class="card hero"><div style="font-size:2.4rem">🎲</div><div class="muted">Respondan por separado y descubran cuánto se conocen. Cada acierto da puntitos.</div></div>
+  <div class="card hero"><div style="font-size:2.4rem">🎲</div><div class="muted">Responded por separado y descubrid cuánto os conocéis.</div></div>
   <div class="grid2">
     <button class="tile" onclick="nuevaRonda('conoces')"><span>🧠</span><b>¿Cuánto me conoces?</b><small>Respondes sobre ti y ella adivina</small></button>
     <button class="tile" onclick="nuevaRonda('probable')"><span>🤔</span><b>¿Quién es más probable?</b><small>Votan sin ver y comparan</small></button>
@@ -163,7 +163,7 @@ function recetasPosibles(){
 }
 window.ruletaCena=function(){
   const rs=recetasPosibles();
-  if(!rs.length){abrir(`<div class="focus"><div style="font-size:3rem">🫙</div><div class="task">La nevera está muy vacía</div><div class="muted">Añadan cosas y les propongo cenas.</div><button onclick="cerrar()" style="margin-top:12px">Ok</button></div>`);return}
+  if(!rs.length){abrir(`<div class="focus"><div style="font-size:3rem">🫙</div><div class="task">La nevera está muy vacía</div><div class="muted">Añadid cosas y os propongo cenas.</div><button onclick="cerrar()" style="margin-top:12px">Ok</button></div>`);return}
   abrir(`<div class="focus"><div class="muted">¿Qué cenamos hoy?</div><div class="slot" id="slot">🍽️</div><div class="task" id="slotTxt">…</div><div id="slotInfo" class="muted"></div>
     <div class="row" style="justify-content:center"><button class="sec" onclick="ruletaCena()">Otra vez 🔄</button><button onclick="cerrar()">¡Esa! 😋</button></div>
     <details style="margin-top:14px;text-align:left"><summary class="muted">Ver todas las opciones (${rs.length})</summary>${rs.map(r=>`<div class="item"><span style="font-size:1.4rem">${r.e}</span><span class="grow">${esc(r.n)}${r.urgente?` <span class="pill pink">usa algo que caduca</span>`:""}</span><span class="muted">${r.faltan.length?"falta: "+esc(r.faltan.join(", ")):"¡todo!"}</span></div>`).join("")}</details></div>`);
@@ -187,7 +187,7 @@ V.gastos = () => {
   const totalMes=S.gastos.filter(g=>g.fecha.slice(0,7)===mes).reduce((a,g)=>a+g.monto,0);
   return `
   <div class="card hero" style="text-align:center"><div class="muted">Cuentas claras 💸</div>
-    <div style="font-size:1.4rem;font-weight:800;margin:6px 0">${Math.abs(b)<0.01?"¡Están a mano! 🤝":`${b>0?"Achi":"Vale"} le debe ${MONEDA(Math.abs(b))} a ${b>0?"Vale":"Achi"}`}</div>
+    <div style="font-size:1.4rem;font-weight:800;margin:6px 0">${Math.abs(b)<0.01?"¡Estáis en paz! 🤝":`${b>0?"Achi":"Vale"} le debe ${MONEDA(Math.abs(b))} a ${b>0?"Vale":"Achi"}`}</div>
     <div class="muted">Gastado este mes juntas: ${MONEDA(totalMes)}</div>
     ${Math.abs(b)>=0.01?`<button class="sec" style="margin-top:10px" onclick="saldar()">Marcar como saldado</button>`:""}</div>
   <div class="card"><h2>Nuevo gasto</h2>
@@ -208,8 +208,8 @@ V.calendario = () => {
   const futuros=ev.filter(e=>diasHasta(e.fecha)>=0), pasados=ev.filter(e=>diasHasta(e.fecha)<0).reverse().slice(0,5);
   return `
   <div class="card"><div class="row"><h2 class="grow" style="margin:0">Próximos planes</h2><button class="small" onclick="editarEvento()">+ Plan</button></div>
-    ${futuros.map(e=>{const d=diasHasta(e.fecha);return`<div class="evento" onclick="editarEvento('${e.id}')"><span class="emo">${esc(e.emoji||"📅")}</span><div class="grow"><b>${esc(e.titulo)}</b><div class="muted">${new Date(e.fecha+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</div></div><div class="cuenta"><b>${d===0?"¡Hoy!":d}</b>${d?`<small>${d===1?"día":"días"}</small>`:""}</div></div>`}).join("")||`<div class="empty">Añadan su próxima cita, aniversario o viaje ✈️</div>`}</div>
-  ${pasados.length?`<div class="card"><h2>Ya vividos</h2>${pasados.map(e=>`<div class="item"><span>${esc(e.emoji||"📅")}</span><span class="grow">${esc(e.titulo)}</span><span class="muted">${esc(e.fecha)}</span></div>`).join("")}</div>`:""}`;
+    ${futuros.map(e=>{const d=diasHasta(e.fecha);return`<div class="evento" onclick="editarEvento('${e.id}')"><span class="emo">${esc(e.emoji||"📅")}</span><div class="grow"><b>${esc(e.titulo)}</b><div class="muted">${new Date(e.fecha+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</div></div><div class="cuenta"><b>${d===0?"¡Hoy!":d}</b>${d?`<small>${d===1?"día":"días"}</small>`:""}</div></div>`}).join("")||`<div class="empty">Añadid vuestra próxima cita, aniversario o viaje ✈️</div>`}</div>
+  ${pasados.length?`<div class="card"><h2>Ya vividos</h2>${pasados.map(e=>`<div class="item"><span>${esc(e.emoji||"📅")}</span><span class="grow">${esc(e.titulo)}</span><span class="muted">${fechaCorta(e.fecha)}</span></div>`).join("")}</div>`:""}`;
 };
 window.editarEvento=function(id){
   const e=S.eventos.find(x=>x.id===id)||{titulo:"",fecha:sumarDias(7),emoji:"💃"};
@@ -332,11 +332,11 @@ function vocesHTML(){
 V.recuerdos = () => {
   const total=ganadoTotal();
   return `
-  <div class="card hero"><div class="muted">Guarda un recuerdo sorpresa que se abre cuando juntas lleguen a X puntitos ganados. Llevan ${total} ⭐ en total.</div>
+  <div class="card hero"><div class="muted">Guarda un recuerdo sorpresa que se abre cuando juntas lleguéis a X puntitos ganados. Lleváis ${total} ⭐ en total.</div>
     <button class="sec" style="margin-top:10px" onclick="nuevoRecuerdo()">+ Guardar recuerdo</button></div>
   <div class="album">${S.recuerdos.slice().sort((a,b)=>a.meta-b.meta).map(r=>{
     const abierto=total>=r.meta||r.de===yo;
-    return abierto?`<div class="foto-r" onclick="verRecuerdo('${r.id}')">${r.foto?`<img src="${r.foto}" alt="">`:`<div class="sin-foto">💕</div>`}<b>${esc(r.titulo)}</b>${total<r.meta?`<small>🔒 Para ${esc(otra(r.de))} se abre en ${r.meta}⭐</small>`:`<small>${esc(r.fecha)}</small>`}</div>`
+    return abierto?`<div class="foto-r" onclick="verRecuerdo('${r.id}')">${r.foto?`<img src="${r.foto}" alt="">`:`<div class="sin-foto">💕</div>`}<b>${esc(r.titulo)}</b>${total<r.meta?`<small>🔒 Para ${esc(otra(r.de))} se abre en ${r.meta}⭐</small>`:`<small>${fechaCorta(r.fecha)}</small>`}</div>`
       :`<div class="foto-r cerrado"><div class="sin-foto">🔒</div><b>Recuerdo sorpresa de ${esc(r.de)}</b><div class="bar" style="margin:6px 0"><i style="width:${total/r.meta*100}%"></i></div><small>Faltan ${r.meta-total}⭐</small></div>`;
   }).join("")||`<div class="empty" style="grid-column:1/-1">Todavía no hay recuerdos guardados</div>`}</div>`;
 };
@@ -362,7 +362,7 @@ window.guardarRecuerdo=async function(){
 window.verRecuerdo=function(id){
   const r=S.recuerdos.find(x=>x.id===id);
   abrir(`<div style="text-align:center">${r.foto?`<img src="${r.foto}" style="width:100%;border-radius:16px">`:`<div style="font-size:4rem">💕</div>`}
-    <h3 style="margin:12px 0 4px">${esc(r.titulo)}</h3><div class="muted">De ${esc(r.de)} · ${esc(r.fecha)}</div>
+    <h3 style="margin:12px 0 4px">${esc(r.titulo)}</h3><div class="muted">De ${esc(r.de)} · ${fechaCorta(r.fecha)}</div>
     ${r.texto?`<p class="quote">${esc(r.texto)}</p>`:""}
     <div class="row">${r.de===yo?`<button class="sec" onclick="borrar('recuerdos','${r.id}');cerrar()">Borrar</button>`:""}<span class="grow"></span><button onclick="cerrar()">Cerrar</button></div></div>`);
 };
@@ -407,7 +407,7 @@ V.resumen = () => {
     <div><b>${medSem}</b><small>medallas</small></div><div><b>${MONEDA(gasto)}</b><small>gastado</small></div></div></div>
   <div class="card"><h2>Ánimo de la semana</h2>${PERSONAS.map(p=>`<div class="row" style="margin:6px 0"><b style="width:46px">${p}</b>${dias.map(d=>{const a=(S.animo[d]||{})[p];return`<span class="dia-animo" title="${d}">${a&&a.v!=null?ANIMOS[a.v][0]:"·"}</span>`}).join("")}</div>`).join("")}
     <div class="row muted" style="margin-left:54px">${["L","M","X","J","V","S","D"].map(d=>`<span class="dia-animo" style="font-size:.7rem">${d}</span>`).join("")}</div></div>
-  <div class="card" style="text-align:center"><div class="quote">“${["Lo hicieron increíble esta semana. Una casa no se ordena sola, y ustedes lo lograron juntas.","Cada tarea pequeña cuenta. Estén orgullosas del equipo que son.","Semana a semana, construyendo su hogar. Las quiero ver celebrar 💕"][parseInt(lunesDe().slice(-2))%3]}”</div></div>`;
+  <div class="card" style="text-align:center"><div class="quote">“${["Lo habéis hecho increíble esta semana. Una casa no se ordena sola, y lo habéis logrado juntas.","Cada tarea pequeña cuenta. Estad orgullosas del equipo que sois.","Semana a semana, construyendo vuestro hogar. ¡Toca celebrarlo! 💕"][parseInt(lunesDe().slice(-2))%3]}”</div></div>`;
 };
 
 
@@ -418,7 +418,7 @@ V.deseos = () => {
   const lista=S.deseos.filter(d=>!d.cumplido&&(filtroDeseo==="Todos"||d.de===filtroDeseo||(filtroDeseo==="Juntas"&&d.de==="Juntas")));
   const cumplidos=S.deseos.filter(d=>d.cumplido);
   return `
-  <div class="card hero"><div class="muted">Lo que sueña cada una y lo que quieren hacer juntas. Si ves un deseo de tu novia, puedes reservarlo en secreto para regalárselo 🤫</div>
+  <div class="card hero"><div class="muted">Lo que sueña cada una y lo que queréis hacer juntas. Si ves un deseo de tu novia, puedes reservarlo en secreto para regalárselo 🤫</div>
     <button class="sec" style="margin-top:10px" onclick="editarDeseo()">+ Añadir deseo</button></div>
   <div class="tabs">${["Todos","Vale","Achi","Juntas"].map(f=>`<button class="${f===filtroDeseo?"on":""}" onclick="filtroDeseo='${f}';pintar()">${f}</button>`).join("")}</div>
   <div class="card">${lista.map(d=>{
@@ -459,14 +459,14 @@ V.mas = () => `
     <button class="tile" onclick="ir('juegos')"><span>🎲</span><b>Juegos de pareja</b><small>¿Cuánto me conoces? y más</small></button>
     <button class="tile" onclick="ruletaCena()"><span>🍽️</span><b>¿Qué cenamos?</b><small>Ideas con lo que hay</small></button>
     <button class="tile" onclick="ir('deseos')"><span>🌠</span><b>Lista de deseos</b><small>${S.deseos.filter(d=>!d.cumplido).length} deseos</small></button>
-    <button class="tile" onclick="ir('gastos')"><span>💸</span><b>Gastos</b><small>${Math.abs(balance())<0.01?"Están a mano":"Hay cuentas pendientes"}</small></button>
+    <button class="tile" onclick="ir('gastos')"><span>💸</span><b>Gastos</b><small>${Math.abs(balance())<0.01?"Estáis en paz":"Hay cuentas pendientes"}</small></button>
     <button class="tile" onclick="ir('calendario')"><span>📅</span><b>Calendario</b><small>${(()=>{const e=S.eventos.filter(x=>diasHasta(x.fecha)>=0).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];return e?esc(e.titulo)+" en "+diasHasta(e.fecha)+" d":"Cuenta atrás de planes"})()}</small></button>
     <button class="tile" onclick="ir('retos')"><span>🏅</span><b>Retos y medallas</b><small>${S.medallas.length} medallas</small></button>
     <button class="tile" onclick="ir('recuerdos')"><span>📸</span><b>Cápsula de recuerdos</b><small>${S.recuerdos.length} guardados</small></button>
     <button class="tile" onclick="ir('frases')"><span>😂</span><b>Frases legendarias</b><small>${S.frases.length} frases</small></button>
     <button class="tile" onclick="ir('resumen')"><span>✨</span><b>Resumen semanal</b><small>Cómo nos fue</small></button>
   </div>
-  <div class="card" style="margin-top:14px;text-align:center"><div style="font-size:2rem">🥦</div><b>${S.salvada||0} comidas salvadas de la basura</b><div class="muted">Cada vez que usan algo antes de que caduque</div></div>`;
+  <div class="card" style="margin-top:14px;text-align:center"><div style="font-size:2rem">🥦</div><b>${S.salvada||0} comidas salvadas de la basura</b><div class="muted">Cada vez que usáis algo antes de que caduque</div></div>`;
 window.ir=function(v){vista=v;pintar();scrollTo(0,0)};
 
 /* ============ Estilos de los extras ============ */

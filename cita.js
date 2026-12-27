@@ -172,7 +172,7 @@ window.elegirModo=function(m){
   if(!yo){elegirPersona();return}
   const c=citaActual(); c[yo]={modo:m,en:Date.now()};
   if(!c[otra(yo)]) toast(`${modo(m)[1]} Guardado. Ahora a esperar a ${otra(yo)} 💭`);
-  else toast("✨ ¡Ya están las dos! Tiren los dados");
+  else toast("✨ ¡Ya estáis las dos! Tirad los dados");
   guardar();
 };
 window.moverCita=function(f){
@@ -256,7 +256,7 @@ V.horario = () => {
   <div class="card">
     <h2>Cuándo estamos libres las dos</h2>
     ${hoyJ.length?`<div class="juntas-hoy">💞 Hoy coinciden: <b>${hoyJ.map(([,f])=>f[2].toLowerCase()).join(" y ")}</b></div>`:""}
-    <div class="muted" style="margin:4px 0 10px">${juntas.length?juntas.slice(0,6).map(([d,f])=>`${DIAS_L[d]} ${f[2].toLowerCase()}`).join(" · "):"Marquen sus huecos libres y aquí salen los que comparten."}</div>
+    <div class="muted" style="margin:4px 0 10px">${juntas.length?juntas.slice(0,6).map(([d,f])=>`${DIAS_L[d]} ${f[2].toLowerCase()}`).join(" · "):"Marcad vuestros huecos libres y aquí salen los que comparten."}</div>
     <div class="leyenda"><span><i class="pv"></i>Vale</span><span><i class="pa"></i>Achi</span><span>💞 las dos</span></div>
     <div class="horario">
       <div></div>${DIAS.map((x,d)=>`<div class="hd ${d===diaHoy()?"hoy":""}">${x}</div>`).join("")}
@@ -329,12 +329,12 @@ window.quitarAyuda=function(id){S.ayudas=S.ayudas.filter(x=>x.id!==id);guardar()
 (function(){const st=document.createElement("style");st.textContent=`
 .cita-hero{background:linear-gradient(135deg,#ff7a8a,#f0508c 55%,#7c5cff);color:#fff;border:0}
 .cita-hero small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
-.cita-hero b{font-family:Fredoka,system-ui;font-size:1.35rem;font-weight:600;text-transform:capitalize}
+.cita-hero b{font-family:Fredoka,system-ui;font-size:1.35rem;font-weight:600}.cita-hero b::first-letter{text-transform:uppercase}
 .cita-hero .muted{color:#ffffffcc}
 .cuenta-cita{background:#ffffff26;border-radius:14px;padding:8px 12px;font-weight:700;font-size:.85rem;white-space:nowrap}
 .mini{display:flex;flex-direction:column;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffffffd9;flex:1 1 40%;margin:0}
 .mini input,.mini select{margin-top:4px;background:#ffffff26;border:1px solid #ffffff40;color:#fff;border-radius:10px;padding:8px;font:600 .9rem 'Plus Jakarta Sans',system-ui;width:100%;box-sizing:border-box}
-.mini input::placeholder{color:#ffffffaa}.mini select option{color:#22172b}
+.mini input::placeholder{color:#ffffffaa}.cita-hero .mini input{background:#ffffff26!important;border-color:#ffffff40;color-scheme:dark}.mini select option{color:#22172b}
 .modos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .modo{background:#faf8fc;color:var(--ink);border:1.5px solid #f1ecf5;box-shadow:none;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:.88rem;text-align:left;border-radius:14px}
 .modo span{font-size:1.4rem}

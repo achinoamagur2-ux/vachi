@@ -30,7 +30,7 @@ V.musica = () => {
   return `
   ${d?`<div class="mu-hero">${vinilo(d,true)}<div class="mu-hero-t"><small>La canción de hoy</small><b>${esc(d.titulo)}</b><span>${esc(d.artista||"")}</span>
     <em>${d.para==="Ambas"?"💞 De las dos":`De ${esc(d.de)} para ${esc(d.para)}`}</em>
-    <div class="row" style="gap:6px;margin-top:8px"><a class="mu-btn" href="${esc(enlace(d))}" target="_blank" rel="noopener">▶︎ Escuchar</a><a class="mu-btn sec" href="${esc(yt(d))}" target="_blank" rel="noopener">YouTube</a></div></div></div>`
+    <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><a class="mu-btn" href="${esc(enlace(d))}" target="_blank" rel="noopener">▶︎ Escuchar</a><a class="mu-btn sec" href="${esc(yt(d))}" target="_blank" rel="noopener">YouTube</a></div></div></div>`
   :`<div class="card" style="text-align:center"><div style="font-size:3rem">💿</div><h2>Vuestra banda sonora</h2><p class="muted">Dedicaos canciones: la de vuestra primera cita, la que os hace bailar en la cocina, la que suena en los viajes…</p></div>`}
   <button class="es-cta" onclick="formCancion()">🎵 Dedicar una canción</button>
   <div class="mu-filtros">${[["todas","Todas"],["para-mi","Para mí 💌"],["mias","Las que dediqué"]].concat(MOMENTOS.map(m=>[m[0],m[1]+" "+m[2]])).map(([k,t])=>`<button class="${filtro===k?"on":""}" onclick="MUfiltro('${k}')">${t}</button>`).join("")}</div>
@@ -85,7 +85,7 @@ window.guardarCancion = id => {
   try{ const y = yoA(), n = (S.canciones||[]).filter(c=>c.para===y && !(c.oida||{})[y]); if(n.length) a.unshift(["🎵", `${n[0].de} te ha dedicado «${n[0].titulo}»`, `verCancion('${n[0].id}')`]); }catch(e){}
   return a; }; })();
 document.addEventListener("DOMContentLoaded", ()=>{
-  const bm = V.mas; V.mas = () => bm().replace('<div class="grid2">', `<div class="grid2"><button class="tile" onclick="ir('musica')"><span>💿</span><b>Nuestra playlist</b><small>${(S.canciones||[]).length} canciones</small></button>`);
+  const bm = V.mas; V.mas = () => bm().replace('<div class="grid2">', `<div class="grid2"><button class="tile" onclick="ir('musica')"><span>💿</span><b>Nuestra playlist</b><small>${(S.canciones||[]).length===1?"1 canción":(S.canciones||[]).length+" canciones"}</small></button>`);
   try{ if(vista==="musica") pintar(); }catch(e){}
 });
 
@@ -93,7 +93,7 @@ const st = document.createElement("style"); st.textContent = `
 .mu-hero{display:flex;gap:14px;align-items:center;background:linear-gradient(150deg,#2a1d3f,#1e1528 60%);color:#fff;border-radius:26px;padding:16px;margin-bottom:12px;overflow:hidden}
 .mu-hero-t{flex:1;min-width:0}.mu-hero-t small{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#ffb3c6}
 .mu-hero-t b{display:block;font-family:Fredoka,system-ui;font-size:1.3rem;line-height:1.15;margin-top:2px}.mu-hero-t span{display:block;opacity:.75;font-size:.86rem}.mu-hero-t em{display:block;font-style:normal;font-size:.74rem;opacity:.75;margin-top:4px}
-.mu-btn{display:inline-flex;align-items:center;gap:4px;background:#1db954;color:#fff;font-weight:800;border-radius:999px;padding:7px 14px;text-decoration:none;font-size:.82rem}.mu-btn.sec{background:#ffffff22;color:inherit;border:1.5px solid currentColor}
+.mu-btn{display:inline-flex;white-space:nowrap;align-items:center;gap:4px;background:#12803a;color:#fff;font-weight:800;border-radius:999px;padding:7px 14px;text-decoration:none;font-size:.82rem}.mu-btn.sec{background:#ffffff22;color:inherit;border:1.5px solid currentColor}
 .focus .mu-btn.sec{color:var(--ink);background:#fff}
 .mu-vinilo{width:48px;height:48px;flex:0 0 48px;position:relative}.mu-vinilo.g{width:110px;height:110px;flex:0 0 110px;margin:0 auto}
 .mu-disco{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#18121f 0 2px,#2b2235 2px 4px);box-shadow:0 6px 16px #0006,inset 0 0 0 2px #000;display:grid;place-items:center;animation:mu-gira 4s linear infinite}

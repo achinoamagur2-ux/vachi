@@ -115,7 +115,7 @@ const st = document.createElement("style"); st.textContent = `
 .pq-hero::before{content:"“";position:absolute;right:14px;top:-26px;font:160px "Instrument Serif",serif;color:#ffffff14}
 .pq-hero small{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#ffb3c6}
 .pq-hero h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:1.75rem;line-height:1.15;margin:8px 0 12px;color:#fff;text-transform:none;letter-spacing:0}
-.pq-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:.76rem;opacity:.8}.pq-meta span:last-child{text-transform:capitalize}
+.pq-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:.76rem;opacity:.8}.pq-meta span:last-child{display:inline-block}.pq-meta span:last-child::first-letter{text-transform:uppercase}
 .pq-duo{display:grid;gap:10px;margin-bottom:12px}
 .pq-card{background:#fff;border-radius:20px;padding:12px 14px;box-shadow:var(--sombra);border-left:5px solid var(--c)}
 .pq-card>b{color:var(--c);font-family:Fredoka,system-ui}

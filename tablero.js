@@ -455,14 +455,14 @@ function vistaMetas(){
   <div class="tb-marco"><div class="tb-mapa">${tableroSVG()}</div><div class="tb-cam"><button onclick="TBirA('nos')">📍 Nosotras</button><button onclick="TBirA('meta')">🚩 Próxima meta</button></div></div>
   <div class="tb-ley"><span><i class="pt" style="background:#7c5cff"></i>Vale</span><span><i class="pt" style="background:#f0508c"></i>Achi</span><span>Cada casilla = ${pps}⭐ · De casa a las estrellas, pasando por Concepción, Chile 🇨🇱 e Israel 🇮🇱</span></div>
   ${act.length?`<div class="card"><h2>Vuestras metas</h2>${act.map(m=>{const ok=disp>=m.costo, oc=m.sorpresa&&m.de!==yo&&!ok;return `<div class="tb-meta" onclick="verMeta('${m.id}')"><span class="e">${oc?"🎀":esc(m.emoji||"🎁")}</span><div class="grow"><b>${oc?"Sorpresa de "+esc(m.de):esc(m.titulo)}</b><div class="bar"><i style="width:${Math.min(100,disp/m.costo*100)}%"></i></div><small>${Math.min(disp,m.costo)}/${m.costo}⭐${m.limite?` · antes del ${new Date(m.limite+"T12:00").toLocaleDateString("es",{day:"numeric",month:"short"})}`:""}</small></div>${ok?`<button class="small" onclick="event.stopPropagation();canjear('${m.id}')">¡Canjear! 🎁</button>`:""}</div>`}).join("")}</div>`:""}
-  ${logradas.length?`<div class="card"><h2>Álbum de metas logradas</h2><div class="tb-album">${logradas.map(m=>`<div class="sello"><span>${esc(m.emoji||"🎁")}</span><b>${esc(m.titulo)}</b><small>${esc(m.fecha||"")}</small></div>`).join("")}</div></div>`:""}
+  ${logradas.length?`<div class="card"><h2>Álbum de metas logradas</h2><div class="tb-album">${logradas.map(m=>`<div class="sello"><span>${esc(m.emoji||"🎁")}</span><b>${esc(m.titulo)}</b><small>${fechaCorta(m.fecha)}</small></div>`).join("")}</div></div>`:""}
   <div class="muted" style="text-align:center;margin:6px 0 14px">Ganáis puntitos con tareas, la nevera, citas, juegos… y avanzáis juntas 💞</div>`;
 }
 
 /* ---------- Detalle, crear y editar ---------- */
 window.verMeta = id => { const m=S.metas.find(x=>x.id===id); if(!m) return; const disp=disponibles(), ok=disp>=m.costo, oc=m.sorpresa&&m.de!==yo&&!ok, tipo=TIPOS.find(t=>t[0]===m.tipo);
   abrir(`<div class="focus"><div style="font-size:3.4rem">${oc?"🎀":esc(m.emoji||"🎁")}</div><div class="task">${oc?`Una sorpresa de ${esc(m.de)}`:esc(m.titulo)}</div>
-    <div class="muted">${tipo?tipo[1]+" "+tipo[2]+" · ":""}${m.costo}⭐${m.limite?" · antes del "+esc(m.limite):""}</div>
+    <div class="muted">${tipo?tipo[1]+" "+tipo[2]+" · ":""}${m.costo}⭐${m.limite?" · antes del "+fechaCorta(m.limite):""}</div>
     ${m.nota&&!oc?`<p class="quote" style="margin:10px 0">${esc(m.nota)}</p>`:""}
     ${oc?`<p class="muted">Se descubre cuando lleguéis a la casilla 🤫</p>`:""}
     <div class="bar" style="margin:12px 0"><i style="width:${Math.min(100,disp/m.costo*100)}%"></i></div>
@@ -478,7 +478,7 @@ function editarMetaN(id){
     <label>Nota (opcional)</label><input id="mNota" value="${esc(m.nota||"")}" placeholder="El japonés de la esquina, con postre">
     <label class="tb-sorp"><input type="checkbox" id="mSor" ${m.sorpresa?"checked":""}> 🎀 Es una sorpresa: ${yo?esc(otra(yo)):"la otra"} no verá qué es hasta llegar</label>
     <div class="row" style="margin-top:12px;gap:8px">${id?`<button class="sec" onclick="borrar('metas','${id}');cerrar()">🗑️</button>`:""}<span class="grow"></span><button class="ghost" onclick="cerrar()">Cancelar</button><button onclick="guardarMeta('${id||""}')">Guardar</button></div>`,
-    d=>setTimeout(()=>{const t=d.querySelector("#mTit");!t.value&&t.focus()},50));
+    d=>setTimeout(()=>{const t=d.querySelector("#mTit");t&&!t.value&&t.focus()},50));
 }
 function guardarMetaN(id){
   const titulo=$("#mTit").value.trim(); if(!titulo){toast("Ponle un nombre 🙂");return}

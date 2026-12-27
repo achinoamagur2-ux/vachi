@@ -60,6 +60,7 @@ window.hogarHTML = function(){
       <div class="hh-meta">${S.racha.dias?`<span>🔥 ${S.racha.dias} día${S.racha.dias>1?"s":""} seguidos</span>`:""}<span>💞 ${disp} puntitos juntas</span></div>
     </div>
     <div class="ventanas">${parejaSVG()}</div>
+    ${window.CAicono?CAicono():""}
   </section>
   <button class="orbe ${pedidosAmor.length?"llama":""}" onclick="necesitoAmor()" aria-label="Necesito amor">
       <span class="anillo"></span><span class="anillo a2"></span>${corazonOrbe()}
@@ -83,6 +84,8 @@ window.hogarHTML = function(){
       <div class="b-talon"><b>${dc===0?"HOY":dc}</b><small>${dc===0?"💘":dc===1?"día":"días"}</small></div>
     </button>`:""}
 
+    ${window.CAtarjeta?CAtarjeta():""}
+
     <button class="b-nevera" onclick="ir('nevera')">
       <div class="mini-nevera"><div class="mn-c"><i></i>${items.slice(0,3).map(e=>`<span>${e}</span>`).join("")}</div><div class="mn-p"><i></i><span class="iman">💗</span></div></div>
       <div class="b-pie"><b>Nuestra nevera</b><small>${porCaducar.length?`<span class="alerta">${porCaducar.length} por caducar</span>`:`${S.nevera.length} cosas dentro`}</small></div>
@@ -96,7 +99,7 @@ window.hogarHTML = function(){
     <div class="posit">
       <i class="cinta"></i>
       <h3>${pend.length?"Hoy toca":"¡Todo hecho!"}</h3>
-      ${pend.length?pend.slice(0,3).map(t=>`<div class="pt"><button class="check" aria-label="Hecha" onclick="completarTarea('${t.id}')"></button><span class="grow">${esc(t.titulo)}</span><small>+${t.puntos}</small></div>`).join(""):`<div class="pt">Descansen, se lo ganaron 💤</div>`}
+      ${pend.length?pend.slice(0,3).map(t=>`<div class="pt"><button class="check" aria-label="Hecha" onclick="completarTarea('${t.id}')"></button><span class="grow">${esc(t.titulo)}</span><small>+${t.puntos}</small></div>`).join(""):`<div class="pt">Descansad, os lo habéis ganado 💤</div>`}
       ${pend.length?`<div class="pt-acc"><button class="ghost" onclick="modoEnfoque()">🎯 Enfoque</button><button class="ghost" onclick="rueda()">🎡 Rueda</button></div>`:""}
     </div>
   </div>
@@ -106,14 +109,14 @@ window.hogarHTML = function(){
   ${fr?`<figure class="tinta"><span class="comillas">“</span><blockquote>${esc(fr.texto)}</blockquote><figcaption>— ${esc(fr.quien)} · frase del día</figcaption></figure>`:""}
 
   ${prox?`<div class="card" onclick="ir('calendario')" style="cursor:pointer"><div class="evento" style="border:0;padding:0"><span class="emo">${esc(prox.emoji||"📅")}</span><div class="grow"><div class="muted">Próximo plan</div><b>${esc(prox.titulo)}</b></div><div class="cuenta"><b>${diasHasta(prox.fecha)||"¡Hoy!"}</b>${diasHasta(prox.fecha)?"<small>días</small>":""}</div></div></div>`:""}
-  ${new Date().getDay()===0?`<button class="aviso" style="width:100%;margin-bottom:14px" onclick="ir('resumen')"><span>✨</span><span class="grow">Es domingo: ¡miren su resumen de la semana!</span><span class="flecha">›</span></button>`:""}
+  ${new Date().getDay()===0?`<button class="aviso" style="width:100%;margin-bottom:14px" onclick="ir('resumen')"><span>✨</span><span class="grow">Es domingo: ¡mirad vuestro resumen de la semana!</span><span class="flecha">›</span></button>`:""}
 
   <div class="card"><h2>Notita de amor</h2>
     <div class="row"><input id="nota" placeholder="Escríbele algo bonito..."><button onclick="enviarNota()">Enviar</button></div>
     ${S.notas&&S.notas.length?`<div style="margin-top:10px">${S.notas.slice(0,3).map(n=>`<div class="item"><span class="grow">${esc(n.texto)}</span><span class="muted">${esc(n.de)}</span></div>`).join("")}</div>`:""}
     ${vocesHTML()}
   </div>
-  <div class="grid2"><button class="tile" onclick="ir('juegos')"><span>🎲</span><b>Juegos de pareja</b><small>${S.rondas.filter(r=>r.estado!=="cerrada").length?"¡Tienen una ronda en juego!":"¿Cuánto se conocen?"}</small></button><button class="tile" onclick="ruletaCena()"><span>🍽️</span><b>¿Qué cenamos?</b><small>Con lo que hay</small></button></div>`;
+  <div class="grid2"><button class="tile" onclick="ir('juegos')"><span>🎲</span><b>Juegos de pareja</b><small>${S.rondas.filter(r=>r.estado!=="cerrada").length?"¡Tienen una ronda en juego!":"¿Cuánto os conocéis?"}</small></button><button class="tile" onclick="ruletaCena()"><span>🍽️</span><b>¿Qué cenamos?</b><small>Con lo que hay</small></button></div>`;
 };
 
 /* ---------- Profundidad: la escena se mueve un poco con el dedo o al inclinar el móvil ---------- */
@@ -226,7 +229,7 @@ window.hogarHTML = function(){
 .posit{grid-column:1/-1;position:relative;padding:22px 18px 14px;background:linear-gradient(180deg,#fff7c9,#ffef9e);color:#3d3320;transform:rotate(-.8deg);
   box-shadow:0 18px 26px -12px #8a6d0055,0 1px 0 #fff inset!important;border-radius:6px 6px 26px 6px!important}
 .posit .cinta{position:absolute;left:50%;top:-10px;width:90px;height:22px;transform:translateX(-50%) rotate(2deg);background:#ffffff99;box-shadow:0 1px 3px #0001;backdrop-filter:blur(2px)}
-.posit h3{margin:0 0 6px;font:700 1.7rem/1 "Caveat",cursive;color:#c2367a}
+.posit h3{margin:0 0 6px;font:700 1.7rem/1 "Caveat",cursive;color:var(--posit-h,#c2367a)}
 .pt{display:flex;align-items:center;gap:10px;padding:7px 0;font:600 1.3rem/1.1 "Caveat",cursive;border-bottom:1px dashed #d8c56f}
 .pt:last-of-type{border-bottom:0}.pt small{font:700 .75rem "Plus Jakarta Sans",system-ui;color:#a08420}
 .posit .check{width:26px;height:26px;border:2px solid #c2a83c;background:#fffbe3}
@@ -240,12 +243,15 @@ window.hogarHTML = function(){
 #app.entra .orbe{animation:entraO 1s .35s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes entraV{from{opacity:0;transform:translateY(40px) scale(.92)}}
 @keyframes entraO{from{opacity:0;transform:scale(.3)}}
-body:has(.hogar.t-manana) header{background:#ffe8d9e6}
-body:has(.hogar.t-dia) header{background:#bfe4ffe6}
-body:has(.hogar.t-atardecer) header{background:#ff9a8be6}
-body:has(.hogar.t-noche) header{background:#3d2562e6}
+body:has(.hogar.t-manana) header{background:#ffe8d9e6!important}
+body:has(.hogar.t-dia) header{background:#bfe4ffe6!important}
+body:has(.hogar.t-atardecer) header{background:#ff9a8be6!important}
+body:has(.hogar.t-noche) header{background:#3d2562e6!important}
 body:has(.hogar.oscuro) header h1{background:linear-gradient(90deg,#fff,#ffd1dc);-webkit-background-clip:text;background-clip:text}
-body:has(.hogar.oscuro) header h1 small{color:#ffffffb3;-webkit-text-fill-color:#ffffffb3}
+body:has(.hogar.oscuro) header h1 small{color:#ffffffcc;-webkit-text-fill-color:#ffffffcc}
+/* Al atardecer el cielo es claro arriba: el nombre va en granate para que se lea */
+body:has(.hogar.t-atardecer) header h1{background:linear-gradient(90deg,#5a1030,#7a1c4c);-webkit-background-clip:text;background-clip:text}
+body:has(.hogar.t-atardecer) header h1 small{color:#5a1030;-webkit-text-fill-color:#5a1030}
 body:has(.hogar) header{border-bottom-color:transparent;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.hogar *,.orbe *{animation:none!important}}
 `;document.head.appendChild(st);

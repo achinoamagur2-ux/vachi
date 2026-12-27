@@ -235,7 +235,7 @@ V.trivia = () => {
   return `<div class="j2-hero j2-triv"><div class="j2-banderas"><span>🇨🇱</span><span>🇮🇱</span></div><b>Trivia de Chile e Israel</b><small>10 preguntas, 15 segundos cada una. ¡A ver quién sabe más del país de la otra!</small>
     <div class="j2-paises">${["chile","israel"].map(p=>`<button class="j2-pais" style="--c:${PAIS[p][2]}" onclick="TRIVempezar('${p}')"><span>${PAIS[p][0]}</span><b>${PAIS[p][1]}</b><small>${preguntasDe(p).length} preguntas</small></button>`).join("")}</div></div>
     <div class="card"><h2>Récords</h2><div class="j2-marcador">${PERSONAS.map(q=>`<div><b>${mejor(q,"chile")}/10 🇨🇱 · ${mejor(q,"israel")}/10 🇮🇱</b><small>${q}</small></div>`).join("")}</div>
-      ${t.slice(0,6).map(x=>`<div class="j2-hist"><span>${PAIS[x.pais][0]}</span><div class="grow"><b>${esc(x.quien)}: ${x.aciertos}/10</b><small>${esc(x.fecha)}</small></div></div>`).join("")}</div>
+      ${t.slice(0,6).map(x=>`<div class="j2-hist"><span>${PAIS[x.pais][0]}</span><div class="grow"><b>${esc(x.quien)}: ${x.aciertos}/10</b><small>${fechaCorta(x.fecha)}</small></div></div>`).join("")}</div>
     <div class="card"><h2>Vuestras preguntas</h2><div class="muted">Pon a prueba a la otra con preguntas sobre tu país, tu familia o vuestra historia.</div>
       ${(S.triviaPropias||[]).map(x=>`<div class="j2-hist"><span>${PAIS[x.pais][0]}</span><div class="grow"><b>${esc(x.p)}</b><small>de ${esc(x.de)}${x.de===yoA()?` · ✔ ${esc(x.ops[0])}`:""}</small></div>${x.de===yoA()?`<button class="ghost" onclick="borrar('triviaPropias','${x.id}')">🗑️</button>`:""}</div>`).join("")}
       <button class="sec" style="width:100%;margin-top:8px" onclick="TRIVnueva()">➕ Añadir una pregunta</button></div>`;
@@ -340,7 +340,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .rr-cats{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 10px;margin:4px -4px 0;scrollbar-width:none;flex-wrap:wrap;justify-content:center}
 .rr-cat{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:68px;padding:7px 6px 5px;border-radius:16px;border:2px solid transparent;background:#fff;color:#1E1528;box-shadow:0 2px 8px rgba(30,21,40,.08);font-size:11px}
 .rr-cat i{font-style:normal;font-size:22px}.rr-cat span{font-weight:700}.rr-cat small{font-size:10px;opacity:.6}
-.rr-cat.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#fff);transform:translateY(-2px);box-shadow:0 6px 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.rr-cat.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card));transform:translateY(-2px);box-shadow:0 6px 14px color-mix(in srgb,var(--c) 35%,transparent)}
 .rr-sub{font-size:12px;opacity:.7;margin:8px 0}
 .rr-carta{background:linear-gradient(160deg,var(--c),var(--c2))!important;color:#fff!important;position:relative}
 .rr-carta small{color:#fff!important;opacity:.9}.rr-carta b{color:#fff!important}
@@ -391,7 +391,7 @@ const css = document.createElement("style"); css.textContent = `
 .j2-reloj{position:relative;width:130px;height:130px;margin:6px auto;background:#1e1528;border-radius:50%;padding:6px}.j2-reloj svg{width:100%;height:100%}.j2-reloj b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-family:Fredoka,system-ui;font-size:1.5rem}
 .j2-estrellas{display:flex;gap:4px}.j2-estrellas button{font-size:2rem;background:none;padding:4px}.j2-estrellas button:active{transform:scale(1.4)}
 .j2-banderas{font-size:2.6rem;display:flex;gap:10px}.j2-banderas span{animation:j2-bota 2.2s ease-in-out infinite}.j2-banderas span+span{animation-delay:-1.1s}
-.j2-paises{display:flex;gap:10px;width:100%;margin-top:8px}.j2-pais{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;color:#1e1528;border-radius:20px;padding:14px 8px;border:2px solid color-mix(in srgb,var(--c) 30%,#fff)}.j2-pais span{font-size:2.2rem}.j2-pais small{color:#7a6f88}
+.j2-paises{display:flex;gap:10px;width:100%;margin-top:8px}.j2-pais{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;color:#1e1528;border-radius:20px;padding:14px 8px;border:2px solid color-mix(in srgb,var(--c) 30%,var(--card))}.j2-pais span{font-size:2.2rem}.j2-pais small{color:#7a6f88}
 .j2-tiempo{width:100%;height:8px;border-radius:4px;background:#e8eef7;overflow:hidden;margin:6px 0}.j2-tiempo i{display:block;height:100%;background:linear-gradient(90deg,#22b07d,#ffd36b,#e5484d);animation:j2-tiempo linear forwards;transform-origin:left}@keyframes j2-tiempo{to{transform:scaleX(0)}}
 .j2-resps{display:flex;flex-direction:column;gap:8px;width:100%;margin:8px 0}.j2-resp{background:#fff;color:#1e1528;border:2px solid #e6eaf3;border-radius:16px;padding:13px;font-weight:700;text-align:left}
 .j2-resp.ok{background:#22b07d;color:#fff;border-color:#22b07d;animation:j2-elegida .5s}.j2-resp.ko{background:#e5484d;color:#fff;border-color:#e5484d;animation:j2-tiembla .4s}

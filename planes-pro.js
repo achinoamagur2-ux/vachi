@@ -60,8 +60,7 @@ function nuevos(slot){
   const { fecha, f } = slot, todos = api.gustosTodos().map(api.Hd).filter(Boolean), pres = api.presu();
   const cands = api.agenda.filter(e=>{
     if(e.i > fecha || e.f < fecha) return false;
-    const largo = e.i!==e.f, hr = api.horaDe(e);
-    if(hr!=null && !largo){ if(hr < f[3]-.01 || hr >= f[4]) return false; } else if(f[0]==="noche" && largo) return false;
+    if(e.inf || e.ag || e.est || !api.caeEn(e, fecha, f[3], f[4])) return false;
     const pr = api.precioDe(e); if(pres!=null && pr!=null && pr>pres) return false;
     if(/infantil|famíli|niñ|nens/i.test(e.c+" "+e.t)) return false;
     if(oculto({ tit:e.t })) return false;
@@ -69,8 +68,8 @@ function nuevos(slot){
   });
   if(!cands.length) return [];
   let h = 0; for(const c of fecha+f[0]) h = (h*31 + c.charCodeAt(0))|0;
-  const e = cands[Math.abs(h) % cands.length], pr = api.precioDe(e), hr = api.horaDe(e), largo = e.i!==e.f;
-  return [{ tipo:"agenda", nuevo:1, h:{ id:"nuevo", e:"🎲", n:"Algo nuevo" }, tit:e.t, sub:e.s, donde:e.lugar, hora: hr!=null && !largo ? `${Math.floor(hr)}:${String(Math.round((hr%1)*60)).padStart(2,"0")}` : (largo ? `hasta el ${+e.f.slice(8)}/${+e.f.slice(5,7)}` : ""),
+  const e = cands[Math.abs(h) % cands.length], pr = api.precioDe(e), cae = api.caeEn(e, fecha, f[3], f[4]), hr = cae.ab ? null : cae.h, largo = e.i!==e.f;
+  return [{ tipo:"agenda", nuevo:1, h:{ id:"nuevo", e:"🎲", n:"Algo nuevo" }, tit:e.t, sub:e.s, donde:e.lugar, hora: hr!=null ? `${Math.floor(hr)}:${String(Math.round((hr%1)*60)).padStart(2,"0")}` : (largo ? `hasta el ${+e.f.slice(8)}/${+e.f.slice(5,7)}` : ""),
     url:e.url, img:e.img, precio:pr, lat:e.lat, lon:e.lon, ev:e, gmaps: e.lat ? `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}` : "", mapa: e.lat?1:0,
     fuente: e.fuente ? e.fuente+(e.via&&e.via!==e.fuente?" · "+e.via:"") : "Agenda cultural", score: 2.3 }];
 }
@@ -175,8 +174,8 @@ async function candidatos(s, pedido, fijo){
   // lo que pide con palabras, aunque no esté en vuestros gustos
   if(pedido){
     const pals = pedido.toLowerCase().split(/[^a-záéíóúñüç·]+/).filter(w=>w.length>3 && !/^(algo|para|por|una|unas|unos|como|este|esta|sábado|domingo|lunes|martes|miércoles|jueves|viernes|tarde|noche|mañana|hacer|planes?|nosotras|barato|gratis)$/.test(w));
-    api.agenda.filter(e=>e.i<=s.fecha && e.f>=s.fecha && pals.some(w=>(e.t+" "+e.s+" "+e.c).toLowerCase().includes(w))).slice(0,8)
-      .forEach(e=>{ if(lista.some(x=>x.p.tit===e.t)) return; const hr = api.horaDe(e); lista.push({ tipo:"evento", p:{ tipo:"agenda", h:{id:"pedido",e:"✨",n:"Lo que pedís"}, tit:e.t, sub:e.s, donde:e.lugar, hora: hr!=null?`${Math.floor(hr)}:${String(Math.round((hr%1)*60)).padStart(2,"0")}`:"", url:e.url, img:e.img, precio:api.precioDe(e), lat:e.lat, lon:e.lon, fuente:e.fuente||"Agenda cultural" } }); });
+    api.agenda.filter(e=>e.i<=s.fecha && e.f>=s.fecha && !e.inf && !e.ag && !e.est && api.caeEn(e, s.fecha, s.f[3], s.f[4]) && pals.some(w=>(e.t+" "+e.s+" "+e.c).toLowerCase().includes(w))).slice(0,8)
+      .forEach(e=>{ if(lista.some(x=>x.p.tit===e.t)) return; const cae = api.caeEn(e, s.fecha, s.f[3], s.f[4]), hr = cae.ab ? null : cae.h; lista.push({ tipo:"evento", p:{ tipo:"agenda", h:{id:"pedido",e:"✨",n:"Lo que pedís"}, tit:e.t, sub:e.s, donde:e.lugar, hora: hr!=null?`${Math.floor(hr)}:${String(Math.round((hr%1)*60)).padStart(2,"0")}`:"", url:e.url, img:e.img, precio:api.precioDe(e), lat:e.lat, lon:e.lon, fuente:e.fuente||"Agenda cultural" } }); });
   }
   lista = lista.slice(0, 20);
   // comer o tomar algo cerca del primer sitio con mapa (o de casa)
@@ -194,6 +193,7 @@ async function candidatos(s, pedido, fijo){
   return lista.slice(0, 28);
 }
 function ps0(p){ return false; }
+let sinCupo = false; // el cupo gratis de IA del día se ha gastado
 function planLocal(s, lista){
   const prin = lista.find(x=>x.tipo==="evento") || lista.find(x=>x.tipo==="sitio") || lista[0]; if(!prin) return null;
   const hp = parseHora(prin.p.hora) ?? (s.f[3] + (s.f[0]==="noche"?.5:1));
@@ -229,6 +229,7 @@ window.PPplan = async (fecha, f, pedido, otra, fijo)=>{
         les_encanta: Object.entries(votos).filter(([k,v])=>v>=1).map(([k])=>nom(k)), no_les_va: Object.entries(votos).filter(([k,v])=>v<=-1).map(([k])=>nom(k)),
         candidatos: lista.map(x=>({ tipo:x.tipo, que:x.p.tit, afi:x.p.h?.n||"", hora:x.p.hora||"", sitio:x.p.donde||"", precio: txtPrecio(x.p), dist: trayecto(x.p)?.txt||"" })) }) });
       clearTimeout(to);
+      if(r.status===429) sinCupo = true;
       if(r.ok){ const j = await r.json(); if(j.paradas?.length) plan = { titulo:j.titulo, porque:j.porque, coste:j.coste, paradas: j.paradas.map(p=>({ x:lista[p.i], hora:p.hora, nota:p.nota })).filter(p=>p.x) }; }
     }catch(e){}
   }
@@ -250,7 +251,7 @@ function mostrar(){
     <ol class="pp-linea">${plan.paradas.map(p=>{ const x = p.x.p, t = trayecto(x);
       return `<li><span class="pp-hora">${esc(p.hora||x.hora||"")}</span><span class="pp-punto">${x.h?.e||"✨"}</span><div><b>${esc(x.tit.replace(/^\S+\s(?=\S)/, m=>/\p{Emoji}/u.test(m)?"":m))}</b><small>${esc([x.donde, txtPrecio(x)].filter(Boolean).join(" · "))}</small>${p.nota?`<i>${esc(p.nota)}</i>`:""}
         <div class="pp-l-b">${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">🔗 Ver</a>`:""}${t?`<a href="${t.url}" target="_blank" rel="noopener">${t.txt||"🧭 Cómo llegar"}</a>`:""}</div></div></li>`; }).join("")}</ol>
-    ${plan.coste?`<div class="pp-coste">💶 ${esc(plan.coste)}</div>`:""}${plan.local?`<div class="muted" style="font-size:12px">Hecho sin IA (no llego al servidor ahora mismo).</div>`:""}
+    ${plan.coste?`<div class="pp-coste">💶 ${esc(plan.coste)}</div>`:""}${plan.local?`<div class="muted" style="font-size:12px">${sinCupo?"Hoy la IA ya no puede más: este lo he montado yo. Mañana vuelve.":"Hecho sin IA (no llego al servidor ahora mismo)."}</div>`:""}
     <div class="pp-plan-b">${ruta?`<a class="pp-btn" href="${ruta}" target="_blank" rel="noopener">🗺️ Ruta completa</a>`:""}<button onclick="PPguardar(0)">💾 Guardar</button>${s.para==="Ambas"&&q?`<button onclick="PPguardar(1)">💌 Proponer a ${otra(q)}</button>`:""}
       <button class="ghost" onclick="PPplan('${s.fecha}','${s.f[0]}',${JSON.stringify(ultimo.pedido||"").replace(/"/g,"&quot;")},1${ultimo.fijo?",PPfijo":""})">🔁 Otra idea</button><button class="ghost" onclick="cerrar()">Cerrar</button></div></div>`);
 }
@@ -281,17 +282,18 @@ function resultados(){
   const api = A(); if(!api) return [];
   const [d0, d1] = rango(), pals = norm(BQ.q).split(/\s+/).filter(w=>w.length>1), lim = BQ.precio==="gratis" ? 0 : BQ.precio==="todo" ? null : +BQ.precio, cat = CATS.find(c=>c[0]===BQ.cat);
   const vistos = new Set();
-  const extraFav = BQ.fav ? (S.planFav||[]).map(f=>({ ...f, s:"", c:"", fuente:"Guardado" })) : [];
+  const extraFav = BQ.fav ? (S.planFav||[]).map(f=>({ ...f, f:f.f||f.i, s:"", c:"", fuente:"Guardado" })) : [];
   const lista = [...BQ.web, ...api.agenda, ...extraFav].filter(e=>{
     if(!e.t || e.f < d0 || e.i > d1) return false;
     const k = norm(e.t).slice(0,40)+e.i; if(vistos.has(k)) return false;
+    if(e.inf && !/infantil|nin|famili|peque/.test(norm(BQ.q))) return false;   // lo de peques, solo si lo buscáis
     const txt = norm(e.t+" "+e.s+" "+e.c+" "+e.lugar+" "+(e.via||""));
     if(pals.length && !pals.every(w=>txt.includes(w))) return false;
     if(cat && !cat[3].test(e.t+" "+e.c+" "+e.s)) return false;
     const pr = api.precioDe(e); if(lim!=null && pr!=null && pr>lim) return false;   // sin precio: se queda, marcado "precio sin confirmar"
     if(BQ.fav && !(S.planFav||[]).some(f=>f.t===e.t && f.i===e.i)) return false;
     if(BQ.libre && window.RDapi && !RDapi.encajeLibre(e, BQ.libre==="dos" ? ["Vale","Achi"] : [BQ.libre])) return false;
-    if(BQ.franja){ const hr = api.horaDe(e); if(hr!=null && e.i===e.f && !(BQ.franja==="noche" ? hr>=20 : BQ.franja==="tarde" ? hr>=14 && hr<20 : hr<14)) return false; }
+    if(BQ.franja){ const [a,b] = BQ.franja==="noche" ? [20,24] : BQ.franja==="tarde" ? [14,20] : [6,14], ds = []; for(let d = e.i>d0?e.i:d0, n = 0; d<=e.f && d<=d1 && n<7; n++){ ds.push(d); const x = new Date(d+"T12:00"); x.setDate(x.getDate()+1); d = fechaLocal(x); } if(!ds.some(d=>api.caeEn(e, d, a, b))) return false; }
     vistos.add(k); return true; });
   lista.sort((a,b)=> BQ.orden==="ia" && window.RDapi ? (puntoIA(b)-puntoIA(a)) : BQ.orden==="precio" ? ((api.precioDe(a)??999)-(api.precioDe(b)??999)) : (a.i===b.i ? (api.horaDe(a)??99)-(api.horaDe(b)??99) : (a.i<b.i?-1:1)));
   return lista;
@@ -357,12 +359,13 @@ function resHTML(){
   const total = api.agenda.length + BQ.web.length;
   if(!total) return `<div class="muted pp-b-v">Cargando la agenda de ${esc(S.ciudad?.nom||"vuestra ciudad")}…${!S.ciudad?" (elegid primero vuestra ciudad abajo)":""}</div>`;
   return `${BQ.entendido?`<div class="pp-b-ent">🧠 Entendido: ${esc(BQ.entendido)}</div>`:""}<div class="pp-b-n"><b>${r.length}</b> plan${r.length===1?"":"es"} de ${total} en ${esc(S.ciudad?.nom||"la ciudad")}</div>
+    ${BQ.webs?.length && BQ.webQ===BQ.q.trim() ? `<div class="pp-b-webs"><b>🌐 En la web sobre «${esc(BQ.webQ)}»</b>${BQ.webs.map(w=>`<a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.t)}<small>${esc(w.d||"")}${w.d&&w.s?" · ":""}${esc(w.s||"")}</small></a>`).join("")}</div>` : ""}
     ${BQ.mapa ? mapaHTML(r) : ""}
     ${ver.map((e,i)=>{ const pr = api.precioDe(e), p = { lat:e.lat, lon:e.lon, donde:e.lugar }, t = trayecto(p);
       return `<div class="pp-b-r">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="pp-b-e">${(CATS.find(c=>c[3].test(e.t+" "+e.c+" "+e.s))||[0,"📅"])[1]}</span>`}
         <div><b>${esc(e.t)}</b><small>${esc(fechaTxt(e))}${e.lugar?" · "+esc(e.lugar):""}</small>
         <small><span class="h2-precio${pr===0?" gratis":""}${pr==null&&BQ.precio!=="todo"?" sinconf":""}">${pr==null&&BQ.precio!=="todo"?"💬 precio sin confirmar":api.precioTxt(pr)}</span> ${esc(e.fuente||"Agenda cultural")}${e.via&&e.via!==e.fuente?" · "+esc(e.via):""}</small>
-        ${extrasRes(e)}
+        ${api.marcas(e)}${extrasRes(e)}
         <div class="pp-l-b">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener" onclick="PPbVer(${i})">🔗 Ver</a>`:""}${t?`<a href="${t.url}" target="_blank" rel="noopener">${t.txt||"🧭 Cómo llegar"}</a>`:""}<a href="#" onclick="PPbFav(${i});return false">${(S.planFav||[]).some(f=>f.t===e.t&&f.i===e.i)?"❤️":"🤍"} Guardar</a><a href="#" onclick="PPbCal(${i});return false">📅 Calendario</a><a href="#" onclick="PPbAdd(${i});return false">➕ A planes</a><a href="#" onclick="PPbPlan(${i});return false">✨ Plan alrededor</a></div></div></div>`; }).join("")}
     ${r.length>BQ.n?`<button class="ghost pp-b-mas" onclick="BQ_mas()">Ver ${Math.min(30, r.length-BQ.n)} más</button>`:""}
     ${!r.length?`<div class="muted pp-b-v">No encuentro nada con esos filtros. Prueba a quitar alguno${BQ.q?` o búscalo en Google 👇`:""}</div>`:""}`;
@@ -379,7 +382,7 @@ function buscadorHTML(){
     <div class="pp-b-f">${chips("libre",[["","🕒 Cualquier momento"],["dos","💞 Libres las dos"],["Vale","Libre Vale"],["Achi","Libre Achi"]])}</div>
     <div class="pp-b-f">${chips("franja",[["","Todo el día"],["manana","🌅 Mañana"],["tarde","☀️ Tarde"],["noche","🌙 Noche"]])}</div>
     <div class="pp-b-f"><span class="muted" style="font-size:12px">Ordenar:</span>${chips("orden",[["ia","🧠 lo mejor para vosotras"],["fecha","📅 por fecha"],["precio","💶 más baratos"]])}${chips("fav",[["","Todos"],["1",`❤️ Guardados (${(S.planFav||[]).length})`]])}${chips("mapa",[["","☰ Lista"],["1","🗺️ Mapa"]])}</div>
-    <div class="pp-b-web"><button onclick="BQ_web()" ${BQ.cargando?"disabled":""}>🌐 ${BQ.cargando?"Buscando en Google…":BQ.q?`Buscar «${esc(BQ.q.slice(0,30))}» también en Google`:"Escribe algo y búscalo también en Google"}</button><small>Google junta Eventbrite, Fever, Meetup, Instagram y Facebook de las salas, Time Out…</small></div>
+    <div class="pp-b-web"><button onclick="BQ_web()" ${BQ.cargando?"disabled":""}>🌐 ${BQ.cargando?"Buscando en Google…":BQ.q?`Buscar «${esc(BQ.q.slice(0,30))}» también en Google`:"Escribe algo y búscalo también en Google"}</button><small>Para lo que no esté ya en las agendas: Eventbrite, Fever, Time Out, webs de salas…</small></div>
     <div id="ppRes">${resHTML()}</div></div>`;
 }
 window.BQ_pensar = ()=>{ const el = document.getElementById("ppQ"); const v = (el?.value||BQ.q).trim(); if(!v) return;
@@ -394,16 +397,16 @@ window.BQ_web = async ()=>{
   const api = A(), q = BQ.q.trim(); if(q.length<2){ document.getElementById("ppQ")?.focus(); toast("Escribe primero qué buscar 🙂"); return; }
   if(!api.SRV || !S.ciudad){ toast("Hace falta el servidor de avisos y vuestra ciudad"); return; }
   BQ.cargando = 1; BQ_set("q", q);
-  try{ const r = await fetch(api.SRV+"/buscar", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:api.HOG, ciudad:S.ciudad.nom, q }) }); const j = await r.json();
+  try{ const r = await fetch(api.SRV+"/buscar", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:api.HOG, ciudad:S.ciudad.nom, tz:Intl.DateTimeFormat().resolvedOptions().timeZone, q }) }); const j = await r.json();
     if(j.google===false) toast("Falta conectar Google Eventos (se hace con publicar.py)");
     const h = api.fechaMas(0);
-    const nuevos = (j.eventos||[]).filter(e=>e.i>=h).map(e=>({ id:"g|"+e.t+"|"+e.i, t:e.t, s:e.s||"", c:"", i:e.i, f:e.i, h:e.hh?e.hh.replace(":",".")+" h":"", hh:e.hh||"", p:"", pr:null, g:false, lugar:e.lugar||"", lat:null, lon:null, url:e.url||"", img:e.img||"", fuente:"Google", via:e.via||"" }));
+    const nuevos = (j.eventos||[]).filter(e=>(e.f||e.i)>=h).map(api.deServidor); BQ.webs = j.webs||[]; if(j.error) throw 0;
     BQ.web = [...nuevos, ...BQ.web.filter(x=>!nuevos.some(n=>n.id===x.id))].slice(0,150); BQ.webQ = q;
-    toast(nuevos.length ? `🌐 ${nuevos.length} planes más de Google` : "Google no trae nada nuevo para eso");
+    toast(nuevos.length ? `🌐 ${nuevos.length} planes más de Google` : BQ.webs.length ? "🌐 Google no da eventos con fecha, pero sí páginas que hablan de ello" : "Google no trae nada nuevo para eso");
   }catch(e){ toast("No pude buscar en Google ahora"); }
   BQ.cargando = 0; BQ_set("q", q);
 };
-const jsonE = e => encodeURIComponent(JSON.stringify({ t:e.t, i:e.i, f:e.f, lugar:e.lugar, url:e.url, pr:A().precioDe(e), hh:e.hh, gid:e.gid||"", lat:e.lat, lon:e.lon, img:e.img }));
+const jsonE = e => encodeURIComponent(JSON.stringify({ t:e.t, i:e.i, f:e.f, lugar:e.lugar, url:e.url, pr:A().precioDe(e), hh:e.hh, gid:e.gid||"", lat:e.lat, lon:e.lon, img:e.img, k:e.k, venta:e.venta }));
 window.PPbVer = i=>{ const e = resCache[i]; if(e && window.RDver) RDver(jsonE(e)); };
 window.PPbFav = i=>{ const e = resCache[i]; if(!e || !window.RDfav) return; RDfav(jsonE(e)); pintarRes(); };
 window.PPbCal = i=>{ const e = resCache[i]; if(e && window.RDcal) RDcal(jsonE(e)); };
@@ -455,6 +458,7 @@ const st = document.createElement("style"); st.textContent = `
 .h2-precio.sinconf{background:#fff4d6;color:#7a5600}
 .pp-b-f{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;align-items:center}.pp-b-f .chip{flex:none}
 .pp-b-web{margin:8px 0}.pp-b-web button{width:100%;border:0;border-radius:14px;padding:10px;font-weight:800;background:#eaf2ff;color:#2f6fd8}.pp-b-web small{display:block;text-align:center;color:var(--muted);font-size:11px;margin-top:4px}
+.pp-b-webs{background:#eef4ff;border-radius:14px;padding:10px 12px;margin:8px 0}.pp-b-webs>b{font-size:13px;color:#1E1528}.pp-b-webs a{display:block;padding:8px 0;border-top:1px solid #dbe6fb;color:#2559b0;font-weight:700;font-size:13.5px;text-decoration:none}.pp-b-webs small{display:block;font-weight:500;color:#5d6780;font-size:12px}
 .pp-b-n{font-size:13px;color:var(--muted);margin:8px 0 4px}.pp-b-n b{color:var(--ink,#1E1528);font-size:16px}
 .pp-b-r{display:flex;gap:10px;padding:10px 0;border-top:1px solid #f0eaf6}.pp-b-r>img,.pp-b-e{width:64px;height:64px;flex:none;border-radius:12px;object-fit:cover;background:#f5f2fa;display:grid;place-items:center;font-size:28px}
 .pp-b-r b{display:block;font-size:14px;line-height:1.25}.pp-b-r small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.pp-b-r .h2-precio{margin:0 4px 0 0}

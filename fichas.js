@@ -182,7 +182,7 @@ function puestito(y){
       <g transform="translate(300 172)"><rect x="-16" y="-8" width="32" height="22" rx="4" fill="#F0508C"/><path d="M-16 -2 h32 M0 -8 v22" stroke="#ffd36b" stroke-width="3"/><path d="M0 -8 q-10 -10 -12 -2 q6 2 12 2 q10 -10 12 -2 q-6 2 -12 2" fill="#ffd36b"/></g>
       <g class="fi-toldo">${Array.from({length:12},(_,i)=>`<path d="M${i*30} 12 H${i*30+30} V44 Q${i*30+15} 62 ${i*30} 44Z" fill="${i%2?"#fff":"#FF7A8A"}" stroke="#f0508c33"/>`).join("")}</g>
       <rect x="0" y="4" width="360" height="12" rx="6" fill="#F0508C"/>
-      <g transform="translate(180 4)"><rect x="-84" y="-4" width="168" height="26" rx="13" fill="#1E1528"/><text y="14" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="14" fill="#ffd36b" letter-spacing="1">LA TIENDITA DE VACHI</text></g>
+      <g transform="translate(180 4)"><rect x="-104" y="-4" width="208" height="26" rx="13" fill="#1E1528"/><text y="14" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="14" fill="#ffd36b" letter-spacing="1">LA TIENDITA DE VACHI</text></g>
     </svg>
     <div class="fi-bolsa"><div><small>Tus fichas</small><b id="fiSaldo">${saldo(y)}</b></div><span>🪙</span><em>${esc(o)}: ${saldo(o)} 🪙</em></div>
   </div>`;
@@ -426,9 +426,9 @@ body.marco-neon .vivo .esc,.fi-marco-prev.marco-neon .esc{border:2px solid #7ff0
 .fi-puesto-svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 22px rgba(240,80,140,.2))}
 .fi-dep{animation:fi-dep 2.6s ease-in-out infinite}@keyframes fi-dep{50%{transform:translateY(-3px)}}
 .fi-toldo{animation:fi-toldo 4s ease-in-out infinite;transform-origin:50% 0}@keyframes fi-toldo{50%{transform:scaleY(1.04)}}
-.fi-bolsa{position:absolute;right:10px;bottom:8px;display:flex;align-items:center;gap:6px;background:#1E1528;color:#fff;border-radius:16px;padding:6px 12px 6px 14px;box-shadow:0 6px 16px rgba(30,21,40,.35)}
+.fi-bolsa{position:absolute;right:10px;bottom:8px;display:flex;align-items:center;gap:6px;background:#1E1528;color:#fff;border-radius:16px;padding:5px 10px 5px 12px;white-space:nowrap;box-shadow:0 6px 16px rgba(30,21,40,.35)}.fi-bolsa>div{display:flex;align-items:center;gap:7px}
 .fi-bolsa small{display:block;font-size:.62rem;opacity:.7;font-weight:700;text-transform:uppercase}.fi-bolsa b{font:700 1.4rem/1 Fredoka,system-ui;color:#ffd36b}.fi-bolsa span{font-size:1.5rem;animation:fi-gira 3s infinite}
-.fi-bolsa em{position:absolute;top:-20px;right:6px;font-style:normal;font-size:.7rem;background:#fff;color:#1E1528;border-radius:99px;padding:2px 8px;box-shadow:0 2px 6px #0002;white-space:nowrap}
+.fi-bolsa em{position:absolute;top:50%;margin-top:-11px;right:calc(100% + 6px);font-style:normal;font-size:.7rem;background:#fff;color:#1E1528;border-radius:99px;padding:2px 8px;box-shadow:0 2px 6px #0002;white-space:nowrap}
 @keyframes fi-gira{50%{transform:rotateY(180deg)}}
 .fi-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}.fi-tabs::-webkit-scrollbar{display:none}
 .fi-tabs button{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:#fff;color:var(--ink);border:1.5px solid #ece4f2;box-shadow:none;border-radius:999px;padding:8px 13px;font-weight:700;font-size:.85rem}
@@ -443,7 +443,7 @@ body.marco-neon .vivo .esc,.fi-marco-prev.marco-neon .esc{border:2px solid #7ff0
 .fi-precio{font-style:normal;font-weight:800;font-size:.85rem;background:#fff3c4;color:#7a4a06;border-radius:99px;padding:3px 10px}.fi-precio.ofe{background:#F0508C;color:#fff}.fi-precio s{opacity:.7;font-weight:600}
 .fi-tag{font-style:normal;font-size:.75rem;font-weight:800;color:#6b4fd8;background:#efebff;border-radius:99px;padding:3px 10px}.fi-tag.puesto{background:#F0508C;color:#fff}
 .fi-regalo{color:#F0508C;font-weight:800;font-size:.7rem}
-.fi-cinta{position:absolute;top:10px;left:-30px;transform:rotate(-35deg);background:#F0508C;color:#fff;font-size:.62rem;font-weight:800;padding:2px 34px;z-index:2}.fi-cinta.lim{background:#e0a400;left:-36px;font-size:.55rem}
+.fi-cinta{position:absolute;top:10px;left:-30px;transform:rotate(-35deg);background:#F0508C;color:#fff;font-size:.62rem;font-weight:800;padding:2px 34px;z-index:2}.fi-cinta.lim{background:#8f6500;left:-36px;font-size:.55rem}
 .fi-prev{width:100%;height:104px}
 .fi-traje{width:100%;height:104px;border-radius:14px;display:grid;place-items:center;overflow:hidden}.fi-traje svg{height:104px}
 .fi-traje-kimono{background:repeating-linear-gradient(45deg,#f7f7f7 0 10px,#eee 10px 20px)}.fi-traje-espacial{background:radial-gradient(circle at 70% 30%,#3a3f8a,#0b1035)}.fi-traje-armadura{background:linear-gradient(135deg,#fff3c4,#e0a400)}
@@ -498,7 +498,7 @@ body.marco-neon .vivo .esc,.fi-marco-prev.marco-neon .esc{border:2px solid #7ff0
 .fi-tile{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin:0 0 12px;border:0;border-radius:20px;text-align:left;color:#5a3a06;background:linear-gradient(135deg,#fff3c4,#ffd36b);box-shadow:0 8px 20px rgba(255,184,74,.3);position:relative;overflow:hidden;padding-top:22px}
 .fi-tile-toldo{position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(90deg,#FF7A8A 0 18px,#fff 18px 36px);border-radius:0 0 8px 8px}
 .fi-tile-m{font-size:2rem}.fi-tile b{display:block;font:700 1.2rem Fredoka,system-ui}.fi-tile small{font-size:.78rem;opacity:.85}.fi-tile i{font-style:normal;font-size:1.5rem}
-.fi-marc-h{display:flex;justify-content:space-between;align-items:baseline}.fi-marc-h small{color:var(--muted)}
+.fi-marc-h{display:flex;justify-content:space-between;align-items:baseline;gap:2px 12px;flex-wrap:wrap}.fi-marc-h small{color:var(--muted)}
 .fi-vs{display:flex;align-items:center;gap:8px;margin:8px 0}.fi-vs>div:not(.fi-barra){display:flex;flex-direction:column;align-items:center;width:74px}
 .fi-vs svg{width:60px;height:52px}.fi-vs b{font:700 1.5rem/1 Fredoka,system-ui}.fi-vs span{font-size:.75rem;font-weight:700}
 .fi-vs .lider svg{animation:fi-dep 1.2s ease-in-out infinite}

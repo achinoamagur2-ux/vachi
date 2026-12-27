@@ -65,14 +65,14 @@ function deQuien(id){ return PERS.filter(q=>A().gustosDe(q).includes(id)); }
 function candidatosDe(id){
   const api = A(), h = api.Hd(id); if(!h) return [];
   const hoyF = api.fechaMas(0), fin = api.fechaMas(21);
-  return api.agenda.filter(e=>e.t && e.f>=hoyF && e.i<=fin && (e.gid===id || api.encaja(e, h)));
+  return api.agenda.filter(e=>e.t && !e.inf && !e.ag && !e.est && e.f>=hoyF && e.i<=fin && (e.gid===id || api.encaja(e, h)));
 }
 function fuentesDe(lista){ const f = {}; lista.forEach(e=>{ const k = e.fuente||"Agenda"; f[k] = (f[k]||0)+1; }); return f; }
 // ¿en qué rato libre encaja? (quién está libre ese día a esa hora)
 function encajeLibre(e, quien){
-  const api = A(); const hr = api.horaDe(e), hoyF = api.fechaMas(0);
+  const api = A(), hoyF = api.fechaMas(0);
   const slots = api.huecos(21).filter(s=>s.fecha>=e.i && s.fecha<=e.f && s.fecha>=hoyF);
-  const ok = slots.filter(s=> hr==null || e.i!==e.f ? true : (hr>=s.f[3]-.5 && hr<s.f[4]));
+  const ok = slots.filter(s=> api.caeEn(e, s.fecha, s.f[3], s.f[4]));
   const quienes = quien.length===2 ? ok.filter(s=>s.para==="Ambas") : ok.filter(s=>s.para==="Ambas" || s.para===quien[0]);
   const s = quienes[0] || null; if(!s) return null;
   return { s, txt:`${api.cuandoTxt(s.fecha)} ${s.f[2].toLowerCase()} · ${s.para==="Ambas"?"las dos":"solo "+s.para}` };
@@ -148,7 +148,7 @@ window.RDpensar = async ()=>{
   try{ const ctl = new AbortController(), to = setTimeout(()=>ctl.abort(), 45000);
     const r = await fetch(api.SRV+"/radar", { method:"POST", signal:ctl.signal, headers:{"Content-Type":"application/json"}, body: JSON.stringify(cuerpo) }); clearTimeout(to);
     const j = await r.json(); if(!r.ok || !j.elecciones) throw new Error(j.error||"no");
-    const el = j.elecciones.map(x=>({ ...x, ev: idx[x.i] && idx[x.i].e })).filter(x=>x.ev).map(x=>({ g:x.g, porque:x.porque, cuenta:x.cuenta, encaja:x.encaja, e:{ t:x.ev.t, i:x.ev.i, f:x.ev.f, lugar:x.ev.lugar, url:x.ev.url, img:x.ev.img, fuente:x.ev.fuente, pr:api.precioDe(x.ev), hh:x.ev.hh, h:x.ev.h, p:x.ev.p, lat:x.ev.lat, lon:x.ev.lon, gid:x.ev.gid } }));
+    const el = j.elecciones.map(x=>({ ...x, ev: idx[x.i] && idx[x.i].e })).filter(x=>x.ev).map(x=>({ g:x.g, porque:x.porque, cuenta:x.cuenta, encaja:x.encaja, e:{ t:x.ev.t, i:x.ev.i, f:x.ev.f, lugar:x.ev.lugar, url:x.ev.url, img:x.ev.img, fuente:x.ev.fuente, pr:api.precioDe(x.ev), hh:x.ev.hh, h:x.ev.h, p:x.ev.p, lat:x.ev.lat, lon:x.ev.lon, gid:x.ev.gid, k:x.ev.k, sem:x.ev.sem, fx:x.ev.fx, venta:x.ev.venta } }));
     RD.ia = { d:fechaLocal(new Date()), f:firma(), lectura:j.lectura||"", aprendido:j.aprendido||[], el, modelo:j.modelo||"" };
     try{ localStorage.setItem("vachi-radar-ia", JSON.stringify(RD.ia)); }catch(e){}
     toast("🧠 Listo: Vachi ha pensado vuestros planes");
@@ -163,14 +163,14 @@ function tarjetaPlan(x, ia){
   const estK = c.conocido || !ia?.encaja ? c.estado : ia.encaja, est = ESTADO[estK] || ESTADO.sin, km = distDe(e);
   const dia = e.i < api.fechaMas(0) ? api.fechaMas(0) : e.i;
   const t = lib && api.lluviaEn ? api.lluviaEn(lib.s.fecha, lib.s.f) : null;
-  const j = encodeURIComponent(JSON.stringify({ t:e.t, i:e.i, f:e.f, lugar:e.lugar, url:e.url, pr:api.precioDe(e), hh:e.hh, gid:x.g, lat:e.lat, lon:e.lon }));
+  const j = encodeURIComponent(JSON.stringify({ t:e.t, i:e.i, f:e.f, lugar:e.lugar, url:e.url, pr:api.precioDe(e), hh:e.hh, gid:x.g, lat:e.lat, lon:e.lon, k:e.k, venta:e.venta }));
   const fav = (S.planFav||[]).some(f=>f.t===e.t && f.i===e.i);
   return `<div class="rd-p">${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
     <div class="rd-pc"><b>${esc(e.t)}</b>
       <small>${esc(api.cuandoTxt(dia))}${dia!==api.fechaMas(0)&&dia!==api.fechaMas(1)?" "+(+dia.slice(8))+"/"+(+dia.slice(5,7)):""}${hr!=null&&e.i===e.f?" · "+Math.floor(hr)+":"+String(Math.round(hr%1*60)).padStart(2,"0"):""}${e.i!==e.f?` · hasta el ${+e.f.slice(8)}/${+e.f.slice(5,7)}`:""}${e.lugar?" · "+esc(e.lugar):""}</small>
       ${ia?.porque?`<p class="rd-porque">🧠 ${esc(ia.porque)}</p>`:""}
       <div class="rd-cuenta">${est[0]?`<span class="rd-e ${estK}">${est[0]} ${est[1]}</span>`:""}<span>💶 ≈ ${eur(c.total)} por persona</span><small>${esc(c.partes.join(" + "))}</small></div>
-      <div class="rd-tags">${lib?`<span class="ok">🕒 ${esc(lib.txt)}</span>`:`<span class="no">🕒 no coincide con un rato libre</span>`}${t?`<span>${t.lluvia>=50?"🌧️":"☀️"} ${t.temp}°</span>`:""}${km!=null?`<span>${km<1.6?"🚶":"🚇"} ${km.toFixed(1)} km</span>`:""}<span class="fu">${esc(e.fuente||"Agenda cultural")}</span></div>
+      <div class="rd-tags">${api.marcas(e)}${lib?`<span class="ok">🕒 ${esc(lib.txt)}</span>`:`<span class="no">🕒 no coincide con un rato libre</span>`}${t?`<span>${t.lluvia>=50?"🌧️":"☀️"} ${t.temp}°</span>`:""}${km!=null?`<span>${km<1.6?"🚶":"🚇"} ${km.toFixed(1)} km</span>`:""}<span class="fu">${esc(e.fuente||"Agenda cultural")}</span></div>
       <div class="rd-acc">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener" onclick="RDver('${j}')">🔗 Ver</a>`:""}<a href="#" onclick="RDfav('${j}');return false">${fav?"❤️ Guardado":"🤍 Guardar"}</a><a href="#" onclick="RDcal('${j}');return false">📅 Calendario</a><a href="#" onclick="RDno('${j}');return false">🙅 No</a></div>
     </div></div>`;
 }
@@ -179,12 +179,11 @@ function radarHTML(){
   const gs = api.gustosTodos().filter(id=>id!=="series");
   if(!gs.length) return `<div class="card rd"><h2>🧠 Radar Vachi</h2><div class="muted">Elegid vuestros gustos abajo (todos los que queráis) y buscaré planes reales para cada uno.</div></div>`;
   if(!S.ciudad) return `<div class="card rd"><h2>🧠 Radar Vachi</h2><div class="muted">Elegid vuestra ciudad abajo y empiezo a buscar para vuestros ${gs.length} gustos.</div></div>`;
-  const loc = radarLocal(), fu = api.fuentes || {}, est = fu.estado || {}, p = api.presu();
+  const loc = radarLocal(), p = api.presu();
   const conPlan = loc.filter(g=>g.total).length, totalEv = api.agenda.length;
   const iaVale = RD.ia && RD.ia.el?.length ? RD.ia : null;
   const iaDe = id => iaVale ? iaVale.el.filter(x=>x.g===id) : [];
-  const chip = g => { const h = api.Hd(g.id)||{e:"⭐",n:g.id}, gg = est.google?.[g.id], tm = est.tm?.[g.id];
-    const det = [gg?`Google ${gg.n}${gg.dias?` (hace ${gg.dias} d)`:""}`:"", tm?`Ticketmaster ${tm.n}`:"", g.fuentes["Agenda cultural"]||g.fuentes.Agenda?`Agenda ${(g.fuentes["Agenda cultural"]||0)+(g.fuentes.Agenda||0)}`:""].filter(Boolean).join(" · ");
+  const chip = g => { const h = api.Hd(g.id)||{e:"⭐",n:g.id}, det = Object.entries(g.fuentes).map(([k,n])=>`${k} ${n}`).join(" · ");
     return `<button class="rd-g${g.total?"":" cero"}${RD.abierto[g.id]?" on":""}" onclick="RDabrir('${g.id}')" title="${esc(det)}">${h.e} ${esc(h.n)} <b>${g.total}</b></button>`; };
   const bloque = g => { const h = api.Hd(g.id)||{e:"⭐",n:g.id}, ia = iaDe(g.id);
     const lista = ia.length ? ia.map(x=>tarjetaPlan({ e:x.e, g:g.id }, x)) : g.top.map(x=>tarjetaPlan(x));
@@ -194,7 +193,7 @@ function radarHTML(){
   const abiertos = loc.filter(g=>RD.abierto[g.id]);
   const mostrar = abiertos.length ? abiertos : loc.filter(g=>g.total).slice(0, 4);
   return `<div class="card rd" id="rdCard"><div class="rd-h"><h2>🧠 Radar Vachi</h2><small>${gs.length} gustos · ${totalEv} planes reales en ${esc(S.ciudad.nom)}</small></div>
-    <div class="rd-fuentes">Busco <b>cada gusto por separado</b> en: ${fu.google?"✅":"⚪"} Google Eventos · ${fu.ticketmaster?"✅":"⚪"} Ticketmaster · ✅ Agenda cultural${fu.google?` · ${fu.usados||0}/220 búsquedas de Google este mes`:""}</div>
+    ${api.fuentesEstadoHTML()}
     <div class="rd-gs">${loc.map(chip).join("")}</div>
     <div class="rd-res">${conPlan}/${loc.length} gustos con planes esta semana${loc.length-conPlan?` · ${loc.length-conPlan} sin eventos (os doy sitios)`:""}</div>
     ${p==null?`<div class="rd-aviso">💶 Decidme el presupuesto por persona (arriba en planes) y haré las cuentas de verdad.</div>`:""}
@@ -231,7 +230,7 @@ window.RDfav = j=>{ const e = de(j); if(!e) return; ase(); const i = S.planFav.f
   guardar(); repintar(); window.BQ_set && document.getElementById("ppBusca") && BQ_set("n", 30); };
 window.RDno = j=>{ const e = de(j); if(!e) return; ase(); const k = String(e.t||"").toLowerCase().replace(/\s+/g," ").slice(0,60); if(!S.planNo.includes(k)) S.planNo.push(k);
   const q = yoQ(); if(q && e.gid) S.planVotos[q][e.gid] = cl((S.planVotos[q][e.gid]||0) - .4, -6, 6); guardar(); repintar(); toast("Vale, no os lo vuelvo a enseñar"); };
-window.RDcal = j=>{ const e = de(j); if(!e) return; clic("add", e, e.gid);
+window.RDcal = j=>{ const e = de(j); if(!e) return; clic("add", e, e.gid); if(e.i < A().fechaMas(0)) e.i = A().fechaMas(0);   // una expo que empezó hace meses va a hoy, no al pasado
   const d = e.i.replace(/-/g,""), hh = (e.hh||"").match(/^(\d{1,2}):(\d{2})/);
   const fechas = hh ? `${d}T${hh[1].padStart(2,"0")}${hh[2]}00/${d}T${String(Math.min(23,+hh[1]+2)).padStart(2,"0")}${hh[2]}00` : `${d}/${(()=>{ const x = new Date(e.i+"T12:00"); x.setDate(x.getDate()+1); return fechaLocal(x).replace(/-/g,""); })()}`;
   S.eventos = S.eventos || []; const titulo = String(e.t).slice(0,60); if(!S.eventos.some(x=>x.fecha===e.i && x.titulo===titulo)) S.eventos.push({ id:uid(), titulo, fecha:e.i, emoji:"🎟️", nota:[e.lugar, e.url].filter(Boolean).join(" · ").slice(0,300) });
@@ -249,16 +248,17 @@ window.RDolvidar = ()=>{ S.planClics = []; S.planBusq = []; PERS.forEach(q=>S.pl
 let AUTO = { lista:[], abiertos:{} };
 function semana(){
   const api = A(); if(!api || !api.agenda.length) return [];
-  const pf = perfil(), usados = new Set(), out = [];
+  const pf = perfil(), usados = new Set(), veces = {}, out = [];
   api.huecos(7).forEach(s=>{
     const gs = api.gustosPara(s.para);
     const evs = api.eventosAgenda(s.fecha, s.f, gs).filter(p=>!S.planNo.includes(String(p.tit||"").toLowerCase().replace(/\s+/g," ").slice(0,60)));
     const quien = s.para==="Ambas" ? PERS : [s.para];
     const pts = evs.map(p=>{ const e = p.ev || { t:p.tit, i:s.fecha, f:s.fecha, lugar:p.donde, url:p.url, img:p.img, lat:p.lat, lon:p.lon };
       const c = cuenta(e, p.h?.id); let v = p.score + cl((quien.reduce((a,q)=>a+(+(S.planVotos[q][p.h?.id]||0)),0))*.3, -2, 2);
-      v += c.estado==="si" ? .6 : c.estado==="se_pasa" ? -2 : 0; if(usados.has(p.tit)) v -= 3; if(e.img) v += .1;
+      v += c.estado==="si" ? .6 : c.estado==="se_pasa" ? -2 : 0; if(usados.has(p.tit)) v -= 3; v -= .3*Math.min(3, veces[p.h?.id]||0);   // que la semana no sea siempre el mismo tipo de plan
+      if(e.img) v += .1;
       return { p, e, c, v }; }).sort((a,b)=>b.v-a.v);
-    if(pts[0]) usados.add(pts[0].p.tit);
+    if(pts[0]){ usados.add(pts[0].p.tit); const g = pts[0].p.h?.id; veces[g] = (veces[g]||0)+1; }
     out.push({ s, quien, gs, top: pts.slice(0,3), total: pts.length });
   });
   return out;
@@ -271,8 +271,8 @@ function semanaHTML(){
   let cuerpo;
   if(!S.ciudad) cuerpo = `<div class="muted">Elegid vuestra ciudad abajo, en "Lo que nos gusta", y empiezo.</div>`;
   else if(!gsT.length) cuerpo = `<div class="muted">Marcad vuestros gustos abajo (cada una los suyos) y os busco planes.</div>`;
-  else if(!libres.length) cuerpo = `<div class="muted">No tenéis ratos libres marcados esta semana. Marcadlos en "Nuestra semana" 👇</div>`;
-  else if(!api.agenda.length) cuerpo = `<div class="muted">Buscando lo que hay en ${esc(S.ciudad.nom)}…</div>`;
+  else if(!libres.length) cuerpo = `<div class="muted">No tenéis ratos libres marcados esta semana. Tocad arriba, en "Nuestra semana", cuándo estáis libres y busco 👆</div>`;
+  else if(!api.agenda.length) cuerpo = `<div class="muted">Buscando lo que hay en ${esc(S.ciudad.nom)}…</div>${api.fuentesEstadoHTML()}`;
   else { const sem = semana(), vacios = []; AUTO.lista = [];
     cuerpo = sem.map((x,k)=>{ const s = x.s, quien = s.para==="Ambas" ? "💞 Libres las dos · gustos de las dos" : `🌿 Libre ${s.para} · solo sus gustos`;
       const cab = `<div class="sm-cab"><b>${esc(api.cuandoTxt(s.fecha))} ${s.f[1]} ${esc(s.f[2].toLowerCase())}</b><small>${quien}</small></div>`;
@@ -280,23 +280,23 @@ function semanaHTML(){
       const ver = AUTO.abiertos[k] ? x.top : x.top.slice(0,1);
       return `<div class="sm-slot">${cab}${ver.map(o=>{ const i = AUTO.lista.push({ o, s })-1, e = o.e, p = o.p, est = ESTADO[o.c.estado]||ESTADO.sin;
           return `<div class="sm-ev">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="sm-emo">${p.h?.e||"🎟️"}</span>`}
-            <div class="sm-c"><b>${esc(p.tit)}</b><small>${p.hora?esc(p.hora)+" · ":""}${esc(p.donde||"")}</small>
+            <div class="sm-c"><b>${esc(p.tit)}</b>${api.marcas(e)}<small>${[p.hora,p.donde].filter(Boolean).map(esc).join(" · ")}</small>
             <small><span class="sm-g">${p.h?.e||""} ${esc(p.h?.n||"")}</span> ${api.precioTxt(api.precioDe(e))}${api.presu()!=null&&api.presu()<999?` · ≈ ${eur(o.c.total)} p.p. ${est[0]}`:""}</small>
             <div class="sm-acc">${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="SMclic(${i},'ver')">🔗 Entradas</a>`:""}<a href="#" onclick="SMplan(${i});return false">✨ Salida completa</a><a href="#" onclick="SMfav(${i});return false">🤍 Guardar</a><a href="#" onclick="SMno(${i});return false">🙅</a></div></div></div>`; }).join("")}
-        ${x.total>1?`<a href="#" class="sm-mas" onclick="SMmas(${k});return false">${AUTO.abiertos[k]?"Ver menos":`Ver ${Math.min(2,x.total-1)} opción${x.total>2?"es":""} más`}</a>`:""}</div>`; }).join("");
+        ${x.total>1?`<a href="#" class="sm-mas" onclick="SMmas(${k});return false">${AUTO.abiertos[k]?"Ver menos":`Ver ${Math.min(2,x.total-1)} ${x.total>2?"opciones":"opción"} más`}</a>`:""}</div>`; }).join("");
     if(vacios.length) cuerpo += `<div class="sm-vacios"><b>🔍 ${vacios.length} rato${vacios.length>1?"s":""} libre${vacios.length>1?"s":""} sin nada que encaje todavía</b><small>Lo sigo vigilando: si se publica algo con vuestros gustos${api.presu()!=null&&api.presu()<999?" y vuestro presupuesto":""}, aparece aquí y os aviso.</small><div>${vacios.join("")}</div></div>`; }
   const fr = S.planesFrec || "nuevo", nv = window.H2novedades || {}, hoyF = api.fechaMas(0);
   const nov = (nv.lista||[]).filter(n=>n.i>=hoyF || (n.f||n.i)>=hoyF).slice(0,5);
   const hace = nv.ultima ? Math.max(1, Math.round((Date.now()-nv.ultima)/60000)) : null;
-  const novH = `<div class="sm-nov"><div class="sm-nov-h"><b>🆕 Lo nuevo que ha encontrado Vachi</b><small>${hace!=null?`Miró hace ${hace<60?hace+" min":Math.round(hace/60)+" h"}${nv.info?.fuentes?` · ${nv.info.fuentes.agenda} agenda · ${nv.info.fuentes.google} Google · ${nv.info.fuentes.tm} Ticketmaster`:""}`:"Aún no ha mirado (hace falta publicar el servidor)"}</small></div>
-    ${nov.length ? nov.map(n=>`<div class="sm-nv"><span>${esc((api.Hd(n.gid)||{}).e||"🎟️")}</span><div><b>${esc(n.t)}</b><small>${esc(api.cuandoTxt(n.fecha||n.i))} · ${n.para==="Ambas"?"💞 las dos":"🌿 "+esc(n.para)}${n.lugar?" · "+esc(n.lugar):""}${n.pr===0?" · gratis":n.pr!=null?" · "+n.pr+" €":""}</small>${n.linea?`<i>${esc(n.linea)}</i>`:""}${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">🔗 Ver</a>`:""}</div></div>`).join("") : `<div class="muted" style="font-size:12.5px">${hace!=null?"Nada nuevo desde la última vez. Seguiré mirando.":""}</div>`}</div>`;
-  return `<div class="card sm" id="smCard"><div class="sm-h"><h2>📅 Vuestra semana de planes</h2><button class="ghost" onclick="H2recargar();window.H2vigia&&H2vigia(true)">↻</button></div>
+  const novH = `<div class="sm-nov"><div class="sm-nov-h"><b>🆕 Lo nuevo que ha encontrado Vachi</b><small>${hace!=null?`Miró hace ${hace<60?hace+" min":Math.round(hace/60)+" h"}`:api.SRV?"Todavía no ha mirado":"Hace falta publicar el servidor"}</small></div>
+    ${nov.length ? nov.map(n=>`<div class="sm-nv"><span>${esc((api.Hd(n.gid)||{}).e||"🎟️")}</span><div><b>${esc(n.t)}</b><small>${esc(api.cuandoTxt(n.fecha||n.i))}${(n.fecha||n.i)>api.fechaMas(6)?" "+(+(n.fecha||n.i).slice(8))+"/"+(+(n.fecha||n.i).slice(5,7)):""}${n.hh?" · "+esc(n.hh):""} · ${n.para==="Ambas"?"💞 las dos":"🌿 "+esc(n.para)}${n.lugar?" · "+esc(n.lugar):""}${n.pr===0?" · gratis":n.pr!=null?" · "+n.pr+" €":""}</small>${n.linea?`<i>${n.tipo==="cambio"?"⚠️ ":""}${esc(n.linea)}</i>`:""}${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener">🔗 Ver</a>`:""}</div></div>`).join("") : `<div class="muted" style="font-size:12.5px">${hace!=null?"Nada nuevo desde la última vez. Seguiré mirando.":""}</div>`}</div>`;
+  return `<div class="card sm" id="smCard"><div class="sm-h"><h2>📅 Vuestra semana de planes</h2><button class="ghost" onclick="H2mirar()" aria-label="Mirar otra vez">↻</button></div>
     <div class="sm-sub">Leo vuestros ratos libres y busco solo lo que hay de verdad en ${esc(S.ciudad?.nom||"la ciudad")}: si estáis libres las dos, con los gustos de las dos; si solo una, con los suyos.</div>
     ${novH}${cuerpo}
     <div class="sm-av"><b>🔔 Avisos</b> ${[["nuevo","🆕 Cada vez que salga algo nuevo"],["diario","☀️ Resumen cada mañana"],["no","🔕 Sin avisos"]].map(([k,t])=>`<button class="chip${fr===k?" on":""}" onclick="SMfrec('${k}')">${t}</button>`).join("")}
-      <small>${fr==="nuevo"?"El servidor mira cada 2 h (de 9 a 22) lo que se publica y, si cae en vuestro rato libre y con vuestros gustos, avisa a quien esté libre. Nunca dos veces lo mismo.":fr==="diario"?"A las 9, el plan del día de cada rato libre.":"No os aviso; lo veis aquí."}</small></div></div>`;
+      <small>${fr==="nuevo"?"El servidor mira una fuente cada pocos minutos. Si sale algo que cae en un rato libre y con vuestros gustos, avisa a quien esté libre: todo junto, 3 avisos al día como mucho.":fr==="diario"?"A las 9, el plan del día de cada rato libre.":"No os aviso; lo veis aquí."}${fr!=="no"?" Si algo que guardáis con 🤍 cambia de hora, se cancela o está a punto de acabar, también os lo digo.":""}</small></div></div>`;
 }
-const smE = i => { const x = AUTO.lista[i]; if(!x) return null; const e = x.o.e; return encodeURIComponent(JSON.stringify({ t:e.t||x.o.p.tit, i:e.i||x.s.fecha, f:e.f||x.s.fecha, lugar:e.lugar||x.o.p.donde, url:e.url||x.o.p.url, pr:A().precioDe(e), hh:e.hh, gid:x.o.p.h?.id||"", lat:e.lat, lon:e.lon, img:e.img })); };
+const smE = i => { const x = AUTO.lista[i]; if(!x) return null; const e = x.o.e; return encodeURIComponent(JSON.stringify({ t:e.t||x.o.p.tit, i:e.i||x.s.fecha, f:e.f||x.s.fecha, lugar:e.lugar||x.o.p.donde, url:e.url||x.o.p.url, pr:A().precioDe(e), hh:e.hh, gid:x.o.p.h?.id||"", lat:e.lat, lon:e.lon, img:e.img, k:e.k, venta:e.venta })); };
 window.SMclic = (i,k) => { const j = smE(i); if(j) RDver(j); };
 window.SMfav = i => { const j = smE(i); if(j){ RDfav(j); repintarSem(); } };
 window.SMno = i => { const j = smE(i); if(j){ RDno(j); repintarSem(); } };
@@ -309,10 +309,9 @@ let vistosS = -1; setInterval(()=>{ const el = document.getElementById("smCard")
 
 /* el radar va arriba, antes de los planes por rato; el perfil, antes de "Lo que nos gusta" */
 document.addEventListener("DOMContentLoaded", ()=>{ const base = V.horario; if(!base) return;
-  V.horario = () => { let h = base(); const t = '<div class="card"><div class="h2-tit"><h2>Nuestra semana</h2>', it = h.indexOf(t);
-    h = it>0 ? h.slice(0,it) + semanaHTML() + h.slice(it) : semanaHTML() + h;
-    const a = '<div class="card"><div class="h2-tit"><h2>Planes para vuestros ratos libres</h2>', i = h.indexOf(a);
-    h = i>0 ? h.slice(0,i) + radarHTML() + h.slice(i) : radarHTML() + h;
+  V.horario = () => { let h = base(); const a = '<div class="card"><div class="h2-tit"><h2>Planes para vuestros ratos libres</h2>', i = h.indexOf(a);
+    // primero marcáis cuándo estáis libres y justo debajo salen los planes de la semana
+    h = i>0 ? h.slice(0,i) + semanaHTML() + radarHTML() + h.slice(i) : semanaHTML() + radarHTML() + h;
     const b = '<div class="card"><h2>Lo que nos gusta</h2>', k = h.indexOf(b); return k>0 ? h.slice(0,k) + perfilHTML() + h.slice(k) : h + perfilHTML(); }; });
 // cuando llega la agenda (o Google/Ticketmaster), se refresca el radar
 let vistos = -1; setInterval(()=>{ const el = document.getElementById("rdCard"); if(!el || !A()) return; const n = A().agenda.length; if(n!==vistos){ vistos = n; if(!el.contains(document.activeElement)) repintar(); } }, 1500);
@@ -322,6 +321,7 @@ const st = document.createElement("style"); st.textContent = `
 .rd h2{color:#fff;margin:0}.rd .muted,.rd small{color:#d9cdeb}
 .rd-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rd-h small{font-size:12px}
 .rd-fuentes{font-size:12px;color:#e6dcf5;margin:6px 0 10px;line-height:1.5}
+.rd .h2-fst{margin:8px 0 10px}.rd .h2-fst small{color:#6f6480}
 .rd-gs{display:flex;flex-wrap:wrap;gap:6px}
 .rd-g{background:#ffffff1a;color:#fff;border:1px solid #ffffff2a;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;box-shadow:none}
 .rd-g b{background:#ffd166;color:#1e1528;border-radius:999px;padding:0 7px;margin-left:4px;font-size:12px}

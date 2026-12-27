@@ -226,14 +226,14 @@ V.recetas = () => {
   const chips=[["todas","✨","Todas"],["nuestras","💛","Nuestras"],["fav","❤️","Favoritas"]].concat(CATS_RECETA);
   return `
   <div class="card rec-hero"><div><small>${todasLasRecetas().length} recetas · ${(S.recetas||[]).length} nuestras</small><b>¿Qué cocinamos?</b></div>
-    <button onclick="formReceta()">➕ Añadir receta</button></div>
+    <button onclick="formReceta()" aria-label="Añadir receta">＋ Receta</button></div>
   <input id="recBusca" class="rec-busca" placeholder="🔎 Buscar receta o ingrediente…" value="${esc(filtroRec.q)}" oninput="filtroRec.q=this.value;pintarRecLista()">
   <div class="rec-chips">${chips.map(([k,e,t])=>`<button class="chip${filtroRec.cat===k?" on":""}" onclick="filtroRec.cat='${k}';pintar()">${e} ${t}</button>`).join("")}</div>
   <label class="rec-solo"><input type="checkbox" ${filtroRec.solo?"checked":""} onchange="filtroRec.solo=this.checked;pintar()"> Solo lo que puedo hacer con lo que hay en la nevera</label>
   <div id="recLista">${listaRecHTML(lista)}</div>`;
 };
 function listaRecHTML(lista){
-  if(!lista.length) return `<div class="empty">No hay recetas así${filtroRec.cat==="nuestras"?" todavía. ¡Añadan la primera! 👩‍🍳":""}</div>`;
+  if(!lista.length) return `<div class="empty">No hay recetas así${filtroRec.cat==="nuestras"?" todavía. ¡Añadid la primera! 👩‍🍳":""}</div>`;
   return `<div class="card">${lista.map(r=>`<div class="item rec-item" onclick="verReceta('${encodeURIComponent(r.n)}')">
     <span class="rec-emoji">${r.e}</span><span class="grow"><b>${esc(r.n)}</b>${S.recetasFav[r.n]?" ❤️":""}<br><span class="muted">${r.propia?"💛 de "+esc(r.de||"nosotras"):nombreCat(r.c)}${r.t?" · "+r.t+" min":""}</span></span>
     ${r.i.length?`<span class="pill${r.faltan.length?"":" pink"}">${r.faltan.length?r.tiene+"/"+r.i.length:"¡todo!"}</span>`:""}</div>`).join("")}</div>`;
@@ -307,7 +307,7 @@ window.borrarReceta=function(id){
 .rec-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#ffb36b,#ff7a8a 60%,#f0508c);color:#fff;border:0}
 .rec-hero small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
 .rec-hero b{font-family:Fredoka,system-ui;font-size:1.35rem;font-weight:600}
-.rec-hero button{background:#fff;color:#c43a6f;box-shadow:none;white-space:nowrap}
+.rec-hero>div{min-width:0}.card.rec-hero button{flex:none;background:var(--rec-bl);color:var(--rec-ro);box-shadow:none;white-space:nowrap;padding:10px 12px}:root{--rec-bl:#fff;--rec-ro:#b02f62}
 .rec-busca{width:100%;box-sizing:border-box;margin:12px 0 8px}
 .rec-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rec-chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;background:#fff;color:var(--ink);border:1.5px solid #f1ecf5;box-shadow:none;padding:7px 12px;font-size:.82rem;border-radius:999px}

@@ -1,15 +1,39 @@
 // Guarda la app en el móvil para que abra rápido y sin internet.
-const CACHE = "vachi-v55";
-const ARCHIVOS = ["./", "index.html", "config.js", "nevera3d.js", "emojis.js", "extras.js", "avatares.js", "cita.js", "horario2.js", "planes-pro.js", "radar.js", "cita-pro.js", "captura.js", "horoscopo.js", "movimiento.js", "recetas.js", "ticket.js", "donde.js", "tablero.js","badge-96.png","juegos2.js","pelea.js","portera.js","buceo.js","sintonia.js","teletrabajo.js","cine.js","turnos.js","capsula.js","sonidos.js","voz.js","epocas-arte.js","epocas-retos.js","epocas.js","aventura-cine.js","aventura-mundos.js","aventura-director.js","aventura-historias.js","aventura.js","copias.js","planeta-3d.js","planeta.js","jefes.js","tareas.js", "estamos.js", "menu.js", "hucha.js", "viajes.js", "pregunta.js", "musica.js", "fechas.js", "limpieza.js", "recompensas.js","fichas.js","logros.js", "recordatorios.js", "oscuro.js", "mundo.js", "amor.js", "hogar.js", "push.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png", "icon-maskable-512.png"];
+const HUELLAS = {"index.html":"bfed536e6bcc","nevera3d.js":"92dd7025d5f9","emojis.js":"cd08fe3174f7","extras.js":"60d7729e1bd5","juegos2.js":"229a1a8bc3f3","pelea.js":"f49f30448493","portera.js":"9f699b3373e8","buceo.js":"f0f59e758361","sintonia.js":"885e21fa1707","teletrabajo.js":"abda94b9f02c","cine.js":"cd2b22fa6f70","turnos.js":"23f647d91d59","capsula.js":"58af6adb25c9","sonidos.js":"40a69a63d767","voz.js":"28b515490383","cita.js":"576fc051cb7c","horario2.js":"a5b81b10a151","planes-pro.js":"849262600b87","radar.js":"c2d3edaf4238","cita-pro.js":"1bb54ae3cc6b","captura.js":"26a6a016dd14","horoscopo.js":"57a8137c9338","recetas.js":"e379e69383f9","ticket.js":"f67155ed7f40","donde.js":"df1d80775573","tablero.js":"5ee0bce38673","jefes.js":"862e2f8c1076","tareas.js":"413bd5e31561","estamos.js":"85dfaa48f48b","menu.js":"9d0440b4c34c","hucha.js":"5b633a96fe2d","gastos.js":"3958e8950b3e","viajes.js":"585b855fd24b","pregunta.js":"4be385f586de","musica.js":"bf93edd927ee","fechas.js":"f7ac7e95700c","limpieza.js":"88309724e9fb","recompensas.js":"1f7362d3dcdd","fichas.js":"970f86f0ae41","armario.js":"fab14fbaa0fe","casa.js":"8e9a16672df2","orden.js":"069a011d046f","logros.js":"2c07d9ddd25e","recordatorios.js":"902b11ab7cf7","oscuro.js":"0e7f6586c68b","amor.js":"df66d2629b18","hogar.js":"274f2b1a4288","avatares.js":"971155643c95","aventura-cine.js":"2a931d47ecf7","aventura-mundos.js":"fdd360c3511b","aventura-director.js":"09f611032199","aventura-historias.js":"2777903fb5d2","aventura.js":"92cc6b1662bd","entrevista-cine.js":"39498dc97d37","entrevista-guion.js":"b6ee861e5b10","entrevista.js":"aba1a9fe9465","tren-datos.js":"c33f11b0ecd1","tren-arte.js":"de3390bff992","tren.js":"0dd948dc2b26","epocas-arte.js":"97f6c8f92f44","epocas-retos.js":"1518d8e99b2f","epocas.js":"72ea9a5d82af","copias.js":"aa84c5964c66","planeta-3d.js":"0e8783182a02","planeta.js":"374073a87669","planeta-suelo.js":"d47ed5976eb5","planeta-himno.js":"b00730d45a20","tutoriales-guiones.js":"33e5a8f78c83","tutoriales-arte.js":"7756dbf65356","tutoriales.js":"366597533738","push.js":"f916876f56ca","movimiento.js":"08b247ed64b6","aspecto.js":"3fa6784dd9de","navegar.js":"081864e39c83","mundo.js":"bbd0358b4faf","manifest.json":"c8d6a3fc5081","icon.svg":"5784032e5f24","icon-180.png":"cbdb84a63cd7","icon-192.png":"61833c0be52f","icon-512.png":"ae5df332d64b","icon-maskable-512.png":"59df3d2a2311","badge-96.png":"188eafa71aab"}; // huellas
+/* Achi (27 dic): la app abre SIEMPRE desde el móvil (al instante, también con mala cobertura) y se actualiza por detrás.
+   - HUELLAS (la escribe publicar.py) dice qué versión de cada archivo toca. Una versión nueva solo entra entera:
+     se copia lo que no ha cambiado, se baja lo que sí, y si algo no cuadra se queda la que había y se reintenta al abrir otro día.
+   - config.js no lleva huella (lo escribe el asistente en cada casa): se usa el guardado y se refresca por detrás. */
+const VERSION = (() => { let h = 5381; for (const c of JSON.stringify(HUELLAS)) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); })();
+const CACHE = "vachi-" + VERSION, FUERA = "vachi-fuera", FIJAS = [CACHE, FUERA, "vachi-share", "vachi-planes"];
+const aHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const huella = async r => aHex(await crypto.subtle.digest("SHA-256", await r.arrayBuffer())).slice(0, 12);
+const url = a => new URL(a, self.registration.scope).href;
 
+async function traer(c, a, h, viejas) {
+  if (await c.match(url(a))) return;
+  for (const v of viejas) { const r = await v.match(url(a)); if (r && await huella(r.clone()) === h) return c.put(url(a), r); }
+  // GitHub guarda copias unos minutos: si llega la antigua, se pide otra vez saltándose esa copia
+  for (const q of ["", "?v=" + h]) {
+    const r = await fetch(url(a) + q, { cache: "reload" });
+    if (r.ok && await huella(r.clone()) === h) return c.put(url(a), new Response(await r.blob(), { headers: { "Content-Type": r.headers.get("Content-Type") || "" } }));
+  }
+  throw new Error("Vachi: " + a + " aún no está al día");
+}
 self.addEventListener("install", e => {
-  // Cada archivo por separado: si uno falla, la app igual se instala.
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ARCHIVOS.map(a => c.add(a).catch(() => null)))));
-  self.skipWaiting();
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE), viejas = await Promise.all((await caches.keys()).filter(k => k !== CACHE && !FIJAS.includes(k)).map(k => caches.open(k)));
+    const cola = Object.entries(HUELLAS), uno = async () => { for (let x; (x = cola.shift());) await traer(c, x[0], x[1], viejas); };
+    await Promise.all([...Array(8)].map(uno));
+    if (!await c.match(url("config.js"))) { const r = await fetch(url("config.js"), { cache: "reload" }); if (r.ok) await c.put(url("config.js"), r); }
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== "vachi-share").map(k => caches.delete(k)))));
-  self.clients.claim();
+  e.waitUntil((async () => {
+    await Promise.all((await caches.keys()).filter(k => !FIJAS.includes(k)).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 // 📸 Compartir con Vachi (Android): una captura o un enlace de Instagram llega aquí y se abre en Horario para leerlo con IA
 self.addEventListener("fetch", e => {
@@ -24,16 +48,23 @@ self.addEventListener("fetch", e => {
     return Response.redirect(new URL("./?v=horario&captura=1", self.registration.scope).href, 303);
   })());
 });
-// Primero la red (para recibir actualizaciones), si no hay internet usa la copia guardada.
+// Las letras de Google y la librería de la nube no cambian nunca con la misma dirección: se guardan para abrir sin esperar a la red
+const DE_FUERA = /^https:\/\/(fonts\.googleapis\.com\/css2|fonts\.gstatic\.com\/|www\.gstatic\.com\/firebasejs\/)/;
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
-  e.respondWith(
-    fetch(e.request).then(r => {
-      if (r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }
-      return r;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true })
-      .then(r => r || (e.request.mode === "navigate" ? caches.match("./") : Response.error())))
-  );
+  const r0 = e.request; if (r0.method !== "GET") return;
+  if (DE_FUERA.test(r0.url)) {
+    e.respondWith((async () => { const c = await caches.open(FUERA), g = await c.match(r0.url); if (g) return g;
+      const r = await fetch(r0.url, { mode: "cors", credentials: "omit" }).catch(() => fetch(r0)); if (r.ok) e.waitUntil(c.put(r0.url, r.clone())); return r; })());
+    return;
+  }
+  if (!r0.url.startsWith(self.registration.scope)) return;
+  const u = new URL(r0.url); let a = u.origin + u.pathname; if (r0.mode === "navigate" && a === self.registration.scope) a = url("index.html");
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE), g = await c.match(a);
+    const red = () => fetch(r0).then(r => { if (r.ok && r.status === 200) { const k = r.clone(); e.waitUntil(c.put(a, k)); } return r; });
+    if (g) { if (a === url("config.js")) e.waitUntil(fetch(a, { cache: "no-cache", signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined }).then(r => r.ok && c.put(a, r)).catch(() => {})); return g; }
+    return red().catch(async () => (r0.mode === "navigate" && await c.match(url("index.html"))) || Response.error());
+  })());
 });
 
 // Aviso de los martes (Android con la app instalada; sin servidor)
@@ -41,7 +72,7 @@ self.addEventListener("periodicsync", e => {
   if (e.tag !== "vachi-martes") return;
   e.waitUntil((async () => {
     const d = new Date(); if (d.getDay() !== 2 || d.getHours() < 9) return;
-    const marca = "./__aviso-" + d.toISOString().slice(0, 10), c = await caches.open(CACHE);
+    const marca = "./__aviso-" + [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"), c = await caches.open(CACHE);
     if (await c.match(marca)) return;
     await c.put(marca, new Response("1"));
     await self.registration.showNotification("💘 Hoy es noche de cita", { body: "¿En qué modo estás? Entra a Vachi y elige", icon: "icon-192.png", badge: "badge-96.png", data: "./?v=cita" });

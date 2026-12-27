@@ -28,9 +28,9 @@ setTimeout(()=>copiar(false), 8000);
 document.addEventListener("DOMContentLoaded", ()=>{ const g0 = window.guardar; if(typeof g0!=="function") return;
   window.guardar = function(){ const r = g0.apply(this, arguments); copiar(false); return r; }; });
 
-const nombreDe = i => i && (i.nombre || i.titulo || i.texto || i.pregunta || i.que || i.titulo1) || "";
+const nombreDe = i => i && (i.nombre || i.titulo || i.texto || i.pregunta || i.que || i.titulo1 || i.desc) || "";
 const NOMBRES = { compras:"🛒 Compras", nevera:"🧊 Nevera", tareas:"✅ Tareas", metas:"🚩 Metas", lugares:"🗺️ Viajes", eventos:"📅 Planes", fechas:"⏳ Fechas", recetas:"📖 Recetas",
-  cosas:"🗝️ ¿Dónde está?", recordatorios:"⏰ Recordatorios", frases:"💬 Frases", canciones:"🎵 Canciones", huchas:"🐷 Huchas", capsulas:"💌 Cápsulas", gastos:"💶 Gastos" };
+  cosas:"🗝️ ¿Dónde está?", recordatorios:"⏰ Recordatorios", frases:"💬 Frases", canciones:"🎵 Canciones", huchas:"🐷 Huchas", capsulas:"💌 Cápsulas", gastos:"💶 Gastos", gastosFijos:"🔁 Gastos fijos" };
 /* lo que hay en la copia y ya no está ahora (por id) */
 function faltan(copia){
   const out = [];

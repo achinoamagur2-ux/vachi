@@ -137,7 +137,7 @@ const st = document.createElement("style"); st.textContent = `
 .mn-dia.vacio{background:#fbf8fd;box-shadow:none;border:2px dashed #e6dcef}
 .mn-f{width:42px;text-align:center;flex:0 0 42px}.mn-f b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.mn-f small{font-family:Fredoka,system-ui;font-size:1.3rem;font-weight:600}
 .mn-e{font-size:2rem;width:48px;height:48px;border-radius:16px;background:#fff6ec;display:grid;place-items:center;flex:0 0 48px}
-.mn-mas{background:none;color:#c9b9d8;font-size:1.6rem}
+.mn-mas{background:none;color:var(--muted);font-size:1.6rem}
 .mn-dia b{display:block;line-height:1.2}.mn-dia .grow small{font-size:.74rem;color:var(--muted)}
 .mn-acc{display:flex;gap:8px}.mn-acc button{flex:1}
 .mn-esp{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.mn-esp .chip{background:#fff;color:var(--ink);border:1.5px solid #ece4f2;box-shadow:none;padding:6px 10px;font-size:.8rem;border-radius:999px}

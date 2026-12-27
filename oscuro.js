@@ -32,7 +32,7 @@ function mapa(col, tipo){
     if(l < .2) return css(h||275, Math.max(s,.2), .24, a);
     return col;
   }
-  if(tipo==="texto"){ if(l < .42) return css(h||275, Math.min(s,.35), .93 - l*.45, a); return col; }
+  if(tipo==="texto"){ if(l < .42 || (l < .56 && s < .3)) return css(h||275, Math.min(s,.35), .93 - l*.45, a); return col; }
   if(tipo==="borde"){ if(l >= .78 && a >= .3) return css(s<.12?275:h, Math.min(s*.5,.3), .24, a); return col; }
   return col;
 }
@@ -47,15 +47,17 @@ function convertir(reglas, out){
     if(r.type===4 && r.cssRules){ const sub = []; convertir(r.cssRules, sub); if(sub.length) out.push(`@media ${r.conditionText||r.media.mediaText}{${sub.join("")}}`); continue; }
     if(r.type!==1 || !r.style) continue;
     const dec = [];
+    /* Letras rellenas con un degradado: el degradado es el color del texto, no un fondo */
+    const enLetra = (r.style.getPropertyValue("-webkit-background-clip") || r.style.getPropertyValue("background-clip")) === "text";
     for(let i=0;i<r.style.length;i++){ const p = r.style[i], t = tipoDe(p); if(!t) continue;
       const v = r.style.getPropertyValue(p); if(!v || v.includes("var(")) continue;
       /* Se repiten también los colores que no cambian (p. ej. el estado ".on" de un botón):
          así conservan su prioridad frente a la versión nocturna de la regla base */
-      const nv = v.replace(RE, m=>mapa(m, t)); if(nv!==v || HAY.test(v)) dec.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
+      const nv = v.replace(RE, m=>mapa(m, enLetra && t==="fondo" ? "texto" : t)); if(nv!==v || HAY.test(v)) dec.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
     if(dec.length) out.push(`${selectores(r.selectorText)}{${dec.join(";")}}`);
   }
 }
-const BASE = `html.oscuro{color-scheme:dark;--bg:#120d18;--card:#1d1627;--ink:#f4edf9;--ink2:#d6c9e2;--muted:#9d8fac;--line:#2f2639;--pink2:#3a1d2b;--lila2:#25203f;--sombra:0 1px 2px #0006,0 8px 24px #0005}
+const BASE = `html.oscuro{color-scheme:dark;--bg:#120d18;--card:#1d1627;--ink:#f4edf9;--ink2:#d6c9e2;--muted:#9d8fac;--line:#2f2639;--pink2:#3a1d2b;--lila2:#25203f;--lila-t:#b9a8ff;--posit-h:#ff9ac6;--lpt-b:#4fd6a2;--lpt-m:#ffb347;--lpt-x:#ff85b3;--sombra:0 1px 2px #0006,0 8px 24px #0005}
 html.oscuro body{background:radial-gradient(1200px 500px at 100% -10%,#3a1630 0%,transparent 60%),radial-gradient(900px 500px at -20% 0%,#221a45 0%,transparent 55%),#120d18;background-attachment:fixed}
 html.oscuro input,html.oscuro select,html.oscuro textarea{background:#241c30;color:var(--ink);border-color:#3a3046}
 html.oscuro input::placeholder,html.oscuro textarea::placeholder{color:#7d6f8c}

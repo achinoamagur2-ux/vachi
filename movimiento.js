@@ -35,8 +35,8 @@ function trasPintar(navego, dir){
   if(navego){
     a.classList.remove("mv-der","mv-izq"); if(dir) { void a.offsetWidth; a.classList.add(dir); }
     // cascada dentro de cada tarjeta
-    a.querySelectorAll(".card, .grid2, .lp-zonas, .tm-mazo, .es-tags, .tabs, .fi-grupo, .mn-ops, .cn-chips, .dn-chips, .lg-grid, .jf-grid").forEach(c=>{ let i = 0;
-      [...c.children].forEach(h=>{ if(h.matches(".item, .tile, .lp-zona2, .tm-carta, button, .es-entrada, .sm-slot, .row, .chip, .mn-op, .fi-premio, .lg-med, .cp-vineta, .rec-top, .jf-carta, .cn-chip, .es-pat-p, .es-rs, .es-dia")) h.style.setProperty("--mi", Math.min(i++, 12)); }); });
+    a.querySelectorAll(".card, .grid2, .lp-zonas, .tm-mazo, .es-tags, .tabs, .fi-grupo, .mn-ops, .cn-chips, .dn-chips, .lg-grid, .jf-grid, .modos, .mn-dias, .h2-stats, .es-mes, .es-grid, .pq-duo, .rec-chips, .h2-gustos").forEach(c=>{ let i = 0;
+      [...c.children].forEach(h=>{ if(h.matches(".item, .tile, .lp-zona2, .tm-carta, button, .es-entrada, .sm-slot, .row, .chip, .mn-op, .fi-premio, .lg-med, .cp-vineta, .rec-top, .jf-carta, .cn-chip, .es-pat-p, .es-rs, .es-dia, .modo, .mn-dia, .es-c, .pq-card, .h2-g, .tb-meta, .si-carta, .jn-tile, .fi-item, div")) h.style.setProperty("--mi", Math.min(i++, 12)); }); });
     a.classList.add("mv-cascada"); setTimeout(()=>a.classList.remove("mv-cascada"), 1400);
     // lo que está debajo del pliegue aparece al hacer scroll
     const alto = innerHeight;
@@ -110,7 +110,7 @@ document.addEventListener("click", e=>{
   if(fila && /^\s*borrar\(/.test(oc)){ fila.classList.add("mv-sale"); vib(10); seguir(230); return; }
   // comprar: ✓ + estallido + el producto vuela a la nevera
   if(fila && /^\s*marcarCompra\(/.test(oc) && !b.classList.contains("done")){ const r = b.getBoundingClientRect(); b.classList.add("mv-tick"); estallido(r.left+r.width/2, r.top+r.height/2, ["#22b07d","#ffd36b","#7c5cff"]); vib(14);
-    vuela(fila, "🧊 " + (fila.querySelector(".grow")?.textContent || "").slice(0, 18), "nevera"); fila.classList.add("mv-sale"); seguir(260); return; }
+    vuela(fila, "🧊 " + ((fila.querySelector(".grow b")||fila.querySelector(".grow"))?.textContent || "").slice(0, 18), "nevera"); fila.classList.add("mv-sale"); seguir(260); return; }
   // se acabó: vuela a la lista de la compra
   if(fila && /^\s*seAcabo\(/.test(oc)){ vuela(fila, "🛒 " + (fila.querySelector("b")?.textContent || "").slice(0, 18), "compras"); fila.classList.add("mv-sale"); vib(10); seguir(260); return; }
   // tareas y otras casillas: estallido (sin retrasar nada)
@@ -241,6 +241,68 @@ input:not([type=range]):not([type=checkbox]):focus,textarea:focus,select:focus{b
 /* números grandes: aparecen con un pequeño salto */
 #app.mv-cascada .tm-hud-t b,#app.mv-cascada .lp-hero-t b,#app.mv-cascada .es-rachas b,#app.mv-cascada .hh-meta b{animation:mv-pill .55s .25s var(--mv-muelle) both}
 @media (prefers-reduced-motion:reduce){.tile>span:first-child,.tile::after,.es-cta::after,.cap-card-h button::after,.tm-golpe-btn::after,.card.hero>div:first-child,.billete::after,.ct-billete::after,.cita-billete::after{animation:none!important}}
+/* ===== toque propio de cada sección ===== */
+/* Metas: las metas del tablero saltan al entrar y al tocarlas */
+#app.mv-cascada .tb-meta{animation:mv-pop .55s var(--mv-muelle) both;animation-delay:calc(.3s + var(--mi,0) * .07s)}
+@keyframes mv-pop{from{opacity:0;transform:scale(.4)}}
+.tb-meta{transition:transform .35s var(--mv-muelle)}.tb-meta:active{transform:scale(1.15) rotate(-4deg)}
+/* Cita: los modos se iluminan y su emoji baila al elegir */
+#app.mv-cascada .modo{animation:mv-pop .5s var(--mv-muelle) both;animation-delay:calc(.2s + var(--mi,0) * .045s)}
+.modo{transition:transform .3s var(--mv-muelle),box-shadow .3s}.modo:active{transform:scale(.94)}
+.modo.on{box-shadow:0 0 0 3px #f0508c55,0 8px 20px #f0508c33;animation:mv-elige .45s var(--mv-muelle)}
+.cuenta-cita{display:inline-block;animation:mv-late 2.4s ease-in-out infinite}
+@keyframes mv-late{0%,70%,100%{transform:none}78%{transform:scale(1.12)}86%{transform:scale(.97)}92%{transform:scale(1.06)}}
+.cita-hero{position:relative;overflow:hidden}
+.cita-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff55 50%,transparent 65%);animation:mv-brilla2 6s 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes mv-brilla2{0%,75%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+/* Horario: contadores que saltan, gustos en cascada */
+#app.mv-cascada .h2-stats>*{animation:mv-pop .5s var(--mv-muelle) both;animation-delay:calc(.25s + var(--mi,0) * .08s)}
+#app.mv-cascada .h2-g{animation:mv-pop .4s var(--mv-muelle) both;animation-delay:calc(.2s + var(--mi,0) * .025s)}
+.h2-hero{position:relative;overflow:hidden}
+.h2-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff44 50%,transparent 65%);animation:mv-brilla2 7s 2s ease-in-out infinite;pointer-events:none}
+/* Juegos: cartas que entran girando y tiles que brillan */
+#app.mv-cascada .si-carta{animation:mv-cartel .6s var(--mv-muelle) both;animation-delay:calc(.25s + var(--mi,0) * .08s)}
+#app.mv-cascada .jn-tile{animation:mv-pop .5s var(--mv-muelle) both;animation-delay:calc(.2s + var(--mi,0) * .06s)}
+.j2-tile,.jn-tile,.fi-tile,.avt-tile{transition:transform .3s var(--mv-muelle)}.j2-tile:active,.jn-tile:active,.fi-tile:active,.avt-tile:active{transform:scale(.95) rotate(-1deg)}
+/* Cine: la tele parpadea como una tele de verdad y la antena se mueve */
+.cn-tv{animation:mv-tele 4s ease-in-out infinite}
+@keyframes mv-tele{0%,100%{filter:none}48%{filter:none}50%{filter:brightness(1.15) saturate(1.2)}52%{filter:none}}
+.cn-ant{transform-origin:50% 100%;animation:mv-antena 3.5s ease-in-out infinite}
+@keyframes mv-antena{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
+/* Recetas: el emoji de cada receta salta al tocarla */
+.rec-emoji{display:inline-block;transition:transform .35s var(--mv-muelle)}.rec-item:active .rec-emoji{transform:scale(1.3) rotate(-10deg)}
+/* Viajes y barras de progreso en general */
+.vj-barra,.lg-bar,.ra-barra,.mn-prog{position:relative;overflow:hidden}
+.vj-barra::after,.lg-bar::after,.ra-barra::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff77,transparent);transform:translateX(-100%);animation:mv-brilla2 4.5s 1s ease-in-out infinite;pointer-events:none}
+/* Logros: las medallas aparecen dándose la vuelta */
+#app.mv-cascada .lg-med{animation:mv-medalla .6s var(--mv-muelle) both;animation-delay:calc(.25s + var(--mi,0) * .035s)}
+@keyframes mv-medalla{from{opacity:0;transform:perspective(400px) rotateY(90deg) scale(.7)}}
+.lg-med{transition:transform .35s var(--mv-muelle)}.lg-med:active{transform:scale(1.12) rotate(6deg)}
+/* Menú semanal: los días entran uno a uno y hoy late */
+#app.mv-cascada .mn-dia{animation:mv-fila .45s var(--mv-suave) both;animation-delay:calc(.2s + var(--mi,0) * .06s)}
+.mn-dia.hoy{animation:mv-hoy 2.6s ease-in-out infinite}
+#app.mv-cascada .mn-dia.hoy{animation:mv-fila .45s var(--mv-suave) both,mv-hoy 2.6s 1s ease-in-out infinite}
+@keyframes mv-hoy{0%,100%{box-shadow:0 0 0 0 #f0508c00}50%{box-shadow:0 0 0 5px #f0508c22}}
+/* Pregunta del día: las tarjetas se dan la vuelta */
+#app.mv-cascada .pq-card{animation:mv-medalla .65s var(--mv-muelle) both;animation-delay:calc(.25s + var(--mi,0) * .12s)}
+/* ¿Dónde está?: puertas y muebles responden al tocar */
+.puerta,.mueble{transition:transform .35s var(--mv-muelle)}.puerta:active,.mueble:active{transform:scale(1.06)}
+/* Check-in: el calendario se llena casilla a casilla */
+#app.mv-cascada .es-c{animation:mv-pop .35s var(--mv-muelle) both;animation-delay:calc(.2s + var(--mi,0) * .012s)}
+/* Tiendita: las cosas a la venta se balancean un poco */
+.fi-item{transform-origin:50% 0;animation:mv-colgado 5s ease-in-out infinite;animation-delay:calc(var(--mi,0) * .7s)}
+@keyframes mv-colgado{0%,100%{transform:rotate(0)}50%{transform:rotate(1.2deg)}}
+.fi-bolsa{animation:mv-flota 3s ease-in-out infinite}
+/* Rachas: las llamas encendidas titilan */
+.ra-llama:not(.apagada){display:inline-block;transform-origin:50% 100%;animation:mv-llama 1.4s ease-in-out infinite}
+@keyframes mv-llama{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08,1.14) rotate(2deg)}}
+/* Corazones: el tarro se tambalea de vez en cuando */
+.co-tarro{transform-origin:50% 100%;animation:mv-tambalea 5s ease-in-out infinite}
+@keyframes mv-tambalea{0%,85%,100%{transform:none}89%{transform:rotate(-4deg)}93%{transform:rotate(3deg)}97%{transform:rotate(-1deg)}}
+/* Cápsula: el botón respira */
+.cp-boton{animation:mv-respira 3s ease-in-out infinite}
+@keyframes mv-respira{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.cuenta-cita,.cita-hero::after,.h2-hero::after,.cn-tv,.cn-ant,.vj-barra::after,.lg-bar::after,.ra-barra::after,.mn-dia.hoy,.fi-item,.fi-bolsa,.ra-llama,.co-tarro,.cp-boton{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.mv-aurora i,.empty,.dot,#app.mv-cascada [style*="--mi"],dialog.mv-dlg [style*="--di"],.titulo-vista h2 em{animation:none!important}#app>.mv-rev{opacity:1;transform:none}}
 `; document.head.appendChild(st);
 })();

@@ -18,7 +18,7 @@ const leer = () => { try{ const x = JSON.parse(localStorage.getItem(LS)); return
 function contexto(){
   const c = { dia: new Date().toLocaleDateString("es", { weekday:"long" }) };
   try{ if(S.jefeId){ const t = (S.tareas||[]).find(x=>x.id===S.jefeId); if(t) c.jefe = t.titulo; } }catch(e){}
-  try{ const z = (S.zonas||[]).map(z=>{ const ms = (S.micro||[]).filter(m=>m.zona===z.id); const b = ms.length ? ms.reduce((s,m)=>s+Math.max(0, Math.min(1, 1-(m.ultima ? -diasHasta(m.ultima) : 999)/(m.cada*2))),0)/ms.length : 1; return [z.nombre, b]; }).filter(x=>x[1]<.7).map(x=>x[0]); if(z.length) c.zonas = z.slice(0,3).join(", "); }catch(e){}
+  try{ const z = (S.zonas||[]).map(z=>{ const ms = (S.micro||[]).filter(m=>m.zona===z.id); const b = ms.length ? ms.reduce((s,m)=>s+Math.max(0, Math.min(1, 1-(m.ultima||m.ini ? -diasHasta(m.ultima||m.ini) : 999)/(m.cada*2))),0)/ms.length : 1; return [z.nombre, b]; }).filter(x=>x[1]<.7).map(x=>x[0]); if(z.length) c.zonas = z.slice(0,3).join(", "); }catch(e){}
   try{ const p = (S.compras||[]).filter(x=>!x.hecho).map(x=>x.nombre).slice(0,4); if(p.length) c.compra = p.join(", "); }catch(e){}
   try{ if(new Date().getDay()===2) c.cita = 1; }catch(e){}
   try{ const e = (S.eventos||[]).find(x=>x.fecha===hoy()); if(e) c.plan = e.titulo; }catch(e){}
@@ -87,7 +87,7 @@ const st = document.createElement("style"); st.textContent = `
 .hr-dlg-top .hr-rueda{right:50%;top:-30px;margin-right:-90px;width:180px;opacity:.35}.hr-dlg-top small{position:relative;display:block;text-transform:capitalize;color:#cbb8ef;font-size:.8rem}
 .hr-dlg-top h3{position:relative;margin:4px 0 0;font:700 1.35rem Fredoka,system-ui;color:#ffd36b}.hr-dlg-top .hr-bola{position:relative}
 .hr-msg.grande{font-size:1.4rem;color:var(--ink);text-align:center;margin:16px 0 12px}
-.hr-dos{display:grid;gap:8px}.hr-dos>div{border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--c) 9%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 25%,transparent)}
+.hr-dos{display:grid;gap:8px}.hr-dos>div{border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--c) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--c) 25%,transparent)}
 .hr-dos>div.yo{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}.hr-dos b{color:var(--c);font-family:Fredoka,system-ui}.hr-dos p{margin:3px 0 0;font-size:.92rem}
 .hr-datos{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:.84rem}.hr-datos b{color:#7c5cff}
 .hr-aviso{display:flex;align-items:center;gap:10px;background:#fbf8fd;border-radius:14px;padding:8px 10px;margin-top:10px;font-size:.82rem;font-weight:700}.hr-aviso span{flex:1}.hr-aviso small{display:block;font-weight:500;font-size:.7rem;color:var(--muted)}

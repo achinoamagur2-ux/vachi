@@ -88,8 +88,8 @@ html.ep-on header h1{background:none;-webkit-text-fill-color:var(--pink);color:v
 html.ep-on .titulo-vista h2{font-size:calc(1.8rem*var(--ep-esc))}
 html.ep-on .titulo-vista h2 em{background:none;-webkit-text-fill-color:var(--pink-d);color:var(--pink-d)}
 html.ep-on header .who,html.oscuro.ep-on header .who{background:var(--card);color:var(--ink);border-color:var(--line)}
-html.ep-on .card:not(.hr):not(.hero){background:var(--card);border-radius:var(--ep-r);border:var(--ep-b);box-shadow:var(--ep-s)}
-html.ep-on .tile{background:var(--card);color:var(--ink);border-radius:var(--ep-r);border:var(--ep-b)}
+html.ep-on .card:not(.hr):not(.hero){border-radius:var(--ep-r);border:var(--ep-b);box-shadow:var(--ep-s)}
+html.ep-on .tile{border-radius:var(--ep-r);border:var(--ep-b)}
 html.ep-on nav,html.oscuro.ep-on nav{background:var(--card);border-color:var(--line)}
 html.ep-on nav .indicador{background:var(--pink2)}
 html.ep-on nav button.on{color:var(--pink)}

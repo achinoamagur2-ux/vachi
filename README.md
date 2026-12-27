@@ -53,7 +53,7 @@ modos y plan de la noche de cita, y cada martes a las 9:30 (hora del móvil) rec
 ## Qué tiene
 
 - 🧊 **Nevera / Congelador / Despensa** con semáforo de caducidad (🟢 bien, 🟡 usar pronto, 🔴 caducado).
-- 🛒 **Compras**: "Se acabó" manda el producto solito a la lista; al volver del súper, "Guardar en la nevera" (+10 ⭐).
+- 🛒 **Compras**: en la nevera, "Comprar" lo apunta sin sacarlo (aún queda) y "Se acabó" lo saca y lo pone en rojo en la lista, que va de la A a la Z; al volver del súper, "Guardar en la nevera" (+10 ⭐).
 - ✅ **Tareas** diarias, semanales o de una vez, con puntos, afirmaciones positivas y confeti.
 - ⚡ **Modo enfoque TDAH**: una sola tarea en pantalla y un temporizador de 15 min.
 - 🎡 **Ruleta de tareas** que gira de verdad (con clic-clic y vibración) y decide quién hace qué.
@@ -69,12 +69,19 @@ En vez de hacer los pasos 1 y 2 a mano, ejecuta `python3 publicar.py` (en Window
 
 Al abrir la app aparece la nevera: toca una puerta para abrirla, arrastra para girarla y toca un producto para sacarlo, ver cuándo caduca, marcar "usé uno" o "se acabó". Las frutas y verduras van solas al cajón, y las bebidas, salsas y huevos a la puerta.
 
+## Moverse por Vachi
+
+- El botón atrás de Android (o deslizar desde el borde en el iPhone) vuelve a la pantalla anterior y cierra lo que esté abierto. Las secciones tienen también una flecha arriba.
+- **Más** está ordenado por grupos y tiene un buscador que encuentra secciones y también vuestras cosas (nevera, compra, tareas, recetas, planes…).
+- La app se guarda en el móvil y abre sin conexión. Las versiones nuevas entran solas y completas; si estás en mitad de algo, aparece el botón "Vachi se ha actualizado".
+- Al añadir un archivo .js nuevo: ponerlo en index.html y en ARCHIVOS de publicar.py. Las huellas de sw.js las calcula publicar.py.
+
 ## Más secciones (botón "Más")
 
 - 🎲 **Juegos de pareja**: "¿Cuánto me conoces?" (una responde sobre sí misma en secreto, la otra adivina y la primera dice si acertó), "¿Quién es más probable?" (votan sin verse) y cartas de verdad o reto.
 - 🍽️ **¿Qué cenamos?**: propone recetas con lo que hay, priorizando lo que caduca pronto.
 - 🌠 **Lista de deseos**: de Vale, de Achi o de las dos; se puede reservar un deseo en secreto para regalarlo.
-- 💸 **Gastos compartidos** a medias, con quién le debe a quién.
+- 💶 **Gastos de la casa**: un círculo por mes con las categorías y cómo cambian, gastos fijos, foto del ticket, cuenta común y quién le debe a quién.
 - 📅 **Calendario** con cuenta atrás para citas, aniversarios y viajes.
 - 🌡️ **Termómetro del ánimo** diario, 🏅 **retos semanales con medallas**, 🥦 **comida salvada**.
 - 🎙️ **Notas de voz** (hasta 20 s, se guardan las 4 últimas) y 📸 **cápsula de recuerdos** que se desbloquea con puntos.

@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
 const css = document.createElement("style"); css.textContent = `
 .cp-hero{position:relative;border-radius:28px;overflow:hidden;background:#3a2412;box-shadow:0 16px 34px #3a241244;margin-bottom:12px;text-align:center;padding-bottom:16px;border:3px solid #2a1a0c}
 .cp-sepia{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 90% at 50% 20%,transparent 55%,#2a1a0c99);z-index:2}
-.cp-titulo{position:absolute;top:12px;left:0;right:0;z-index:3;color:#4a2e12;display:flex;flex-direction:column;align-items:center;line-height:1}
+.cp-titulo{position:absolute;top:12px;left:0;right:0;z-index:3;color:var(--cap-t,#4a2e12);display:flex;flex-direction:column;align-items:center;line-height:1}
 .cp-titulo small{font:600 .62rem Georgia,serif;letter-spacing:.25em;text-transform:uppercase}.cp-titulo b{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:2rem}.cp-titulo i{font-family:Caveat,cursive;font-size:1.15rem}
 .cp-jardin{width:100%;display:block}.cp-arbol{transform-origin:180px 170px;animation:cp-mece 6s ease-in-out infinite}@keyframes cp-mece{50%{transform:rotate(1.2deg)}}
 .cp-enterrada{cursor:pointer}.cp-enterrada.lista>g:nth-of-type(1){animation:cp-late 1.6s ease-in-out infinite}.cp-aura{animation:cp-aura 2s ease-in-out infinite}@keyframes cp-aura{50%{opacity:.5}}@keyframes cp-late{50%{transform:translateY(-4px) rotate(78deg) scale(.44)}}
