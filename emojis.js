@@ -137,6 +137,9 @@ PALABRAS.sort((a,b)=>(GENERICAS.has(a[0])-GENERICAS.has(b[0]))||b[0].length-a[0]
 /* plural simple: "tomates" -> "tomate", "limones" -> "limon" */
 const variantes=n=>{const s=new Set([n]);s.add(n.replace(/ ([a-zñ]+?)(es) /g," $1 "));s.add(n.replace(/ ([a-zñ]+?)s /g," $1 "));return[...s]};
 window.EMOJIS_RECONOCIDOS=PALABRAS.length;
+/* ¿es justo un alimento conocido? (para el botón ＋, atajos.js) */
+const EXACTAS=new Set(PALABRAS.map(x=>x[0]));
+window.esComidaExacta=s=>variantes(norm(s)).some(v=>EXACTAS.has(v));
 window.emojiDe=function(nombre){
   const vs=variantes(norm(nombre));
   for(const [p,e] of PALABRAS) if(vs.some(v=>v.includes(p))) return e;

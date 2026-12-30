@@ -47,5 +47,43 @@
         }
       ]
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Lista de la compra",
+      "short_name": "Compra",
+      "url": "./?v=compras",
+      "icons": [
+        {
+          "src": "acceso-compra.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Reloj de trabajo",
+      "short_name": "Reloj",
+      "url": "./?v=teletrabajo",
+      "icons": [
+        {
+          "src": "acceso-reloj.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Check-in de hoy",
+      "short_name": "Check-in",
+      "url": "./?v=estamos&checkin=1",
+      "icons": [
+        {
+          "src": "acceso-checkin.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }

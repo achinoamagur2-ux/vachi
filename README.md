@@ -80,6 +80,9 @@ Al abrir la app aparece la nevera: toca una puerta para abrirla, arrastra para g
 ## Moverse por Vachi
 
 - El botón atrás de Android (o deslizar desde el borde en el iPhone) vuelve a la pantalla anterior y cierra lo que esté abierto. Las secciones tienen también una flecha arriba.
+- **Botón ＋** (abajo a la derecha, en toda la app): escribe o dicta «leche, huevos y lavar toallas» y cada cosa va a la compra, a tareas o a recordatorios, con «Deshacer».
+- **Deslizar a la derecha:** una misión queda hecha; un producto de la nevera, se acabó. También con «Deshacer».
+- **Dejar pulsado el icono (Android):** abre directamente la compra, el reloj de trabajo o el check-in.
 - **Más** está ordenado por grupos y tiene un buscador que encuentra secciones y también vuestras cosas (nevera, compra, tareas, recetas, planes…).
 - La app se guarda en el móvil y abre sin conexión. Las versiones nuevas entran solas y completas; si estás en mitad de algo, aparece el botón "Vachi se ha actualizado".
 - Al añadir un archivo .js nuevo: ponerlo en index.html y en ARCHIVOS de publicar.py. Las huellas de sw.js las calcula publicar.py.

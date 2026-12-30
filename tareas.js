@@ -107,7 +107,7 @@ function vista(){
     ${jefe ? `<div class="tm-jefe" onclick="TMverJefe('${jefe.id}')"><div class="tm-jefe-izq">${bichoSVG(vidaDe(jefe), jefe)}</div><div class="grow"><small>${nombreJefe(jefe)}</small><b>${esc(jefe.titulo)}</b>
       <div class="tm-vida"><i style="width:${(vidaDe(jefe)*100).toFixed(0)}%"></i></div><small class="tm-jsem">${escapoAntes(jefe)?"😤 ¡HA VUELTO CON REVANCHA! · ":""}⏳ ${quedaJ()}</small><small>❤️ ${golpesMax(jefe)-golpesDe(jefe)}/${golpesMax(jefe)} de vida · ⚡ carga ${cargaDe(jefe)}/${costeGolpe(jefe)}⭐</small></div>
       <button class="tm-ataque${cargaDe(jefe)>=costeGolpe(jefe)?" listo":""}" onclick="event.stopPropagation();TMgolpe('${jefe.id}',this)">⚔️</button></div>` : ""}
-    <div class="tm-filtros">${[["todas","Todas"],["mias","Las mías"],["peques","🪫 Pequeñitas"]].map(([k,n])=>`<button class="chip${filtro===k?" on":""}" onclick="TMfiltro('${k}')">${n}</button>`).join("")}<small class="muted">Toca una carta para darle la vuelta</small></div>
+    <div class="tm-filtros">${[["todas","Todas"],["mias","Las mías"],["peques","🪫 Pequeñitas"]].map(([k,n])=>`<button class="chip${filtro===k?" on":""}" onclick="TMfiltro('${k}')">${n}</button>`).join("")}<small class="muted">Desliza una carta a la derecha y queda hecha. Tócala para ver más.</small></div>
     ${visibles.length ? `<div class="tm-mazo">${visibles.filter(t=>!jefe||t.id!==jefe.id||filtro!=="todas").map(cartaHTML).join("")}</div>` : `<div class="tm-vacio">${pend.length?"Nada en este filtro 🙂":`<div class="tm-trofeo">🏆</div><b>¡No queda ninguna misión!</b><small>Disfrutad de la casa ✨</small>`}</div>`}
     ${window.albumJefesHTML ? albumJefesHTML(bichoBase) : ""}
     <div class="card tm-reparto"><h2>⚖️ Reparto de esta semana</h2>${balanza(r)}<div class="muted" style="text-align:center">${frase}</div></div>
@@ -121,11 +121,15 @@ window.TMvoltear = (el, e) => { if(e.target.closest("button")) return; document.
 window.TMfiltro = f => { filtro = f; localStorage.setItem("vachi-tm-filtro", f); pintar(); };
 window.TMhecho = (id, btn) => { if(!yoA()){ try{ elegirPersona(); }catch(e){} return; }
   const t = S.tareas.find(x=>x.id===id); if(!t) return; const carta = btn && btn.closest(".tm-carta"), r = (carta||document.body).getBoundingClientRect();
-  const c = combo(), n = (c.n||0)+1; localStorage.setItem("vachi-combo", JSON.stringify({t:Date.now(), n}));
-  estallido(r.left + r.width/2, r.top + r.height/2, t.puntos, n);
+  const n = sumaCombo(); estallido(r.left + r.width/2, r.top + r.height/2, t.puntos, n);
   if(carta) carta.classList.add("tm-vuela");
-  setTimeout(()=>{ completarTarea(id); if(n>=2){ const extra = Math.min(5, n-1); darPuntos(yoA(), extra, `Combo x${n} ⚡`, "combo"); guardar(); setTimeout(()=>sonar("racha"), 250); } }, 520);
+  setTimeout(()=>TMfin(id, n), 520);
 };
+const sumaCombo = () => { const n = (combo().n||0)+1; localStorage.setItem("vachi-combo", JSON.stringify({t:Date.now(), n})); return n; };
+/* cierre de la misión; atajos.js lo envuelve para poder deshacerlo */
+window.TMfin = (id, n) => { completarTarea(id); if(n>=2){ const extra = Math.min(5, n-1); darPuntos(yoA(), extra, `Combo x${n} ⚡`, "combo"); guardar(); setTimeout(()=>sonar("racha"), 250); } };
+/* deslizar la carta a la derecha (atajos.js) */
+window.TMdesliza = (id, x, y) => { const t = S.tareas.find(x=>x.id===id); if(!t || tareaHecha(t)) return; const n = sumaCombo(); estallido(x, y, t.puntos, n); TMfin(id, n); };
 window.TMenfoque = id => { const t = S.tareas.find(x=>x.id===id); if(!t) return; const i = S.tareas.indexOf(t); S.tareas.splice(i,1); S.tareas.unshift(t); modoEnfoque(); };
 window.TMverJefe = id => { const t = S.tareas.find(x=>x.id===id); if(!t) return; const v = vidaDe(t), n = golpesMax(t);
   abrir(`<div class="tm-jefe-dlg" id="tmJefeDlg"><div class="tm-bicho-w">${bichoSVG(v, t)}</div><small>${nombreJefe(t)}</small><h3>${esc(t.titulo)}</h3>

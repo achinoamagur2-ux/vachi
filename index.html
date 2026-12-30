@@ -528,7 +528,7 @@ V.nevera = () => {
         <div class="nv-acc"><button class="nv-b${quedaEnLista(i)?" on":""}" aria-pressed="${!!quedaEnLista(i)}" aria-label="Requiere comprar ${esc(i.nombre)}" onclick="requiereComprar('${i.id}')">${quedaEnLista(i)?CP_ICO.ok:CP_ICO.carro}<span>${quedaEnLista(i)?"En lista":"Comprar"}</span></button><button class="nv-b fin" aria-label="Se acabó ${esc(i.nombre)}" onclick="seAcabo('${i.id}')">${CP_ICO.fin}<span>Se acabó</span></button></div>
       </div>`}).join(""):`<div class="empty">Vacío por aquí 🫙</div>`}
   </div>
-  <div class="muted" style="text-align:center">🟢 bien · 🟡 usar pronto · 🔴 caducado o hoy<br><b>Comprar</b>: aún queda, pero va a la lista. <b>Se acabó</b>: sale de aquí y va a la lista en rojo.</div>`;
+  <div class="muted" style="text-align:center">🟢 bien · 🟡 usar pronto · 🔴 caducado o hoy<br><b>Comprar</b>: aún queda, pero va a la lista. <b>Se acabó</b>: sale de aquí y va a la lista en rojo (también deslizando a la derecha).</div>`;
 };
 
 function nvAZ(a,b){return String(a.nombre||"").localeCompare(String(b.nombre||""),"es",{sensitivity:"base",numeric:true})}
@@ -546,7 +546,7 @@ V.compras = () => {
   let letra="";
   const fila=c=>{ const l=cpLetra(c.nombre), nueva=l!==letra; letra=l; const n=c.agot?null:enCasa(c), donde=n?({Congelador:"en el congelador",Despensa:"en la despensa"}[n.lugar]||"en la nevera"):"";
     const sub=c.agot?"Se acabó":n?(n.cantidad?`Queda${parseFloat(n.cantidad)>1&&!/[a-z]/i.test(n.cantidad)?"n":""} ${esc(n.cantidad)} ${donde}`:`Aún queda ${donde}`):"";
-    return `<div class="item cp-f${c.agot?" agot":n?" queda":""}"><i class="cp-l">${nueva?l:""}</i><button class="check" aria-label="Comprado: ${esc(c.nombre)}" onclick="marcarCompra('${c.id}')"></button><span class="cp-e">${typeof emojiDe==="function"?((c.nvp&&c.nvp[0]&&c.nvp[0].emoji)||(n&&n.emoji)||emojiDe(c.nombre)):"🛒"}</span><span class="grow"><b>${esc(c.nombre)}</b>${sub||c.por?`<small>${sub?`<em>${sub}</em>`:""}${sub&&c.por?" · ":""}${esc(c.por||"")}</small>`:""}</span>${c.agot?`<button class="cp-b on" aria-label="Deshacer: ${esc(c.nombre)} no se acabó" onclick="compraNoAcabo('${c.id}')">Deshacer</button>`:`<button class="cp-b" aria-label="Se acabó ${esc(c.nombre)}" onclick="compraAcabo('${c.id}')">Se acabó</button>`}<button class="ghost" aria-label="Quitar ${esc(c.nombre)}" onclick="borrar('compras','${c.id}')">✕</button></div>`; };
+    return `<div class="item cp-f${c.agot?" agot":n?" queda":""}"><i class="cp-l">${nueva?l:""}</i><button class="check" aria-label="Comprado: ${esc(c.nombre)}" onclick="marcarCompra('${c.id}')"></button><span class="cp-e">${typeof emojiDe==="function"?((c.nvp&&c.nvp[0]&&c.nvp[0].emoji)||(n&&n.emoji)||emojiDe(c.nombre)):"🛒"}</span><span class="grow"><b>${esc(c.nombre)}</b>${c.cant?` <span class="muted">${esc(c.cant)}</span>`:""}${sub||c.por?`<small>${sub?`<em>${sub}</em>`:""}${sub&&c.por?" · ":""}${esc(c.por||"")}</small>`:""}</span>${c.agot?`<button class="cp-b on" aria-label="Deshacer: ${esc(c.nombre)} no se acabó" onclick="compraNoAcabo('${c.id}')">Deshacer</button>`:`<button class="cp-b" aria-label="Se acabó ${esc(c.nombre)}" onclick="compraAcabo('${c.id}')">Se acabó</button>`}<button class="ghost" aria-label="Quitar ${esc(c.nombre)}" onclick="borrar('compras','${c.id}')">✕</button></div>`; };
   return `
   <div class="card">
     <div class="row"><input id="nuevaCompra" placeholder="Añadir a la lista..." onkeydown="if(event.key==='Enter')anadirCompra()"><button onclick="anadirCompra()">+</button></div>
@@ -700,7 +700,7 @@ function marcarCompra(id){const c=S.compras.find(x=>x.id===id);if(!c)return;c.he
   if(c.hecho){const ya=enCasa(c);
     if(c.nev&&S.nevera.some(n=>n.id===c.nev)){}
     else if(ya){c.nev=ya.id;c.jun=true;c.mas=!!ya.cantidad&&!/ \+ nuevos$/.test(ya.cantidad);if(c.mas)ya.cantidad+=" + nuevos"}
-    else{const nid="nv-"+c.id,o=(c.nvp||[])[0]||{};S.nevera=S.nevera.filter(n=>n.id!==nid);S.nevera.push({id:nid,nombre:c.nombre,lugar:o.lugar||"Nevera",cantidad:"",caduca:"",emoji:o.emoji||""});c.nev=nid;c.jun=false}
+    else{const nid="nv-"+c.id,o=(c.nvp||[])[0]||{};S.nevera=S.nevera.filter(n=>n.id!==nid);S.nevera.push({id:nid,nombre:c.nombre,lugar:o.lugar||"Nevera",cantidad:c.cant||"",caduca:"",emoji:o.emoji||""});c.nev=nid;c.jun=false}
     toast(c.jun?`🧊 Más ${esc(c.nombre)} en casa`:`🧊 ${esc(c.nombre)} ya está en la nevera`,1800)}
   else{if(c.jun){const n=S.nevera.find(x=>x.id===c.nev);if(n&&c.mas)n.cantidad=String(n.cantidad).replace(/ \+ nuevos$/,"")}else if(c.nev)S.nevera=S.nevera.filter(n=>n.id!==c.nev);
     c.nev=null;c.jun=c.mas=false;toast(`↩️ ${esc(c.nombre)} vuelve a la lista`,1600)}
@@ -920,6 +920,7 @@ window.addEventListener("appinstalled",()=>{const b=$("#btnInstalar"); if(b)b.re
 <script src="movimiento.js"></script>
 <script src="aspecto.js"></script>
 <script src="sofa.js"></script>
+<script src="atajos.js"></script>
 <script src="navegar.js"></script>
 </body>
 </html>
