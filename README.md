@@ -31,7 +31,15 @@ Sin este paso la app funciona, pero cada móvil guarda sus propios datos.
 4. **Configuración del proyecto (⚙️) → Tus apps → Web (</>)** → registra la app y copia el bloque `firebaseConfig`.
 5. Pégalo en `config.js` en lugar de `firebase: null`, y cambia `codigoHogar` por algo único y difícil de adivinar (funciona como la llave de su casa virtual).
 
-> Nota: con estas reglas, cualquiera que sepa el `codigoHogar` podría ver la lista. Para una lista de la compra está bien; si algún día quieren más privacidad se puede añadir inicio de sesión.
+> Con esas reglas, cualquiera que sepa el `codigoHogar` podría leer los datos. Para cerrarlos, usa la **llave de casa** (abajo).
+
+### La llave de casa
+
+`python3 publicar.py` crea dos cuentas (una por persona) con la misma llave, publica la app y espera a que cada una la escriba **una vez** en su móvil. Después te da las reglas nuevas, ya copiadas, y comprueba que nadie de fuera puede leer ni escribir.
+
+- Para repetir solo el último paso o comprobar que sigue cerrado: `python3 publicar.py llave`
+- La llave queda apuntada en `llave-de-casa.txt`, solo en tu ordenador. No la subas a GitHub.
+- ¿Olvidada? Vuelve a ejecutar `publicar.py` y pide una nueva: no se pierde ningún dato.
 
 ## 3. Instalarla en el móvil
 
@@ -79,6 +87,7 @@ Al abrir la app aparece la nevera: toca una puerta para abrirla, arrastra para g
 ## Más secciones (botón "Más")
 
 - 🎲 **Juegos de pareja**: "¿Cuánto me conoces?" (una responde sobre sí misma en secreto, la otra adivina y la primera dice si acertó), "¿Quién es más probable?" (votan sin verse) y cartas de verdad o reto.
+- 💻 **Teletrabajo juntas**: tandas de trabajo en bucle (al acabar preguntan cuánto descanso y luego toca otra), avisos de entrenadora si os salís de la app, "Solo 5 minutos", rondas con descansos, tres cosas para hoy, pensamientos aparcados, cierre del día y un despacho común que crece con las horas. Los avisos con el móvil bloqueado los manda el servidor (publicar.py).
 - 🍽️ **¿Qué cenamos?**: propone recetas con lo que hay, priorizando lo que caduca pronto.
 - 🌠 **Lista de deseos**: de Vale, de Achi o de las dos; se puede reservar un deseo en secreto para regalarlo.
 - 💶 **Gastos de la casa**: un círculo por mes con las categorías y cómo cambian, gastos fijos, foto del ticket, cuenta común y quién le debe a quién.

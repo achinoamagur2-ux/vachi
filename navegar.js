@@ -32,7 +32,7 @@ function llegada(){
   try{ if(vista==="inicio" || idx>0) history.replaceState({ vg:1, i:idx, v:vista }, "");
     else { history.replaceState({ vg:1, i:0, v:"inicio" }, ""); idx = 1; history.pushState({ vg:1, i:1, v:vista }, ""); } }catch(e){}
 }
-const CAPAS = ".pl,.avt,.tut,.cn-ov,.cn-mt,.hc,.jfe,.fi-compra,.fi-abrazo,.co-hito,.tm-victoria,#epViaje";
+const CAPAS = ".pl,.avt,.tut,.cn-ov,.cn-mt,.hc,.jfe,.fi-compra,.fi-abrazo,.co-hito,.ent,.tm-victoria,#epViaje";
 const PROPIAS = "#tt,#plnX,#plnE,#plnH,#trn"; // estas ya gestionan su propio "atrás"
 const capaDe = () => [...document.querySelectorAll("body>"+CAPAS.split(",").join(",body>"))].pop();
 function cerrarCapa(el){

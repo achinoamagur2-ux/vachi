@@ -478,8 +478,162 @@ const ACT={
    <g fill="#ffffff40" stroke="#4ab3a0" stroke-width="3.5"><rect x="-42" y="-12" width="38" height="28" rx="11"/><rect x="4" y="-12" width="38" height="28" rx="11"/></g><path d="M-4 0 h8 M-42 0 l-12 -4 M42 0 l12 -4" stroke="#4ab3a0" stroke-width="3.5" fill="none"/>`}
 };
 const DE={Vale:["leer","pesas","portera","campeona","padel","master","ordenador","entrevista","chile","pijama","sudadera","barco","capucha","capucha","huasa","empanadas","once","guitarra","corriendo","peli","lluvia"],Achi:["bucear","estudiar","musica","piscina","excursion","portatil","viajar","remo","chef","cientifica","cientifica","matkot","yoga","camara","bici","jala","hamaca","acampada","pintora","surf","gym"]};
+/* ---------- más actividades (30 dic) ----------
+   En la portada del sofá solo se ve el cuerpo y lo que va en front: el fondo (back) no sale
+   y la manta tapa desde y≈155. Lo importante de cada escena va en front y por encima de ahí. */
+const G=(x,y,s,e="")=>`<g transform="translate(${x} ${y}) ${e}">${s}</g>`;
+const vaho=(x,y)=>G(x,y,`<g class="vapor"><path d="M-6 0 q-6 -8 0 -16 q6 -8 0 -16 M7 0 q-6 -8 0 -16 q6 -8 0 -16" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".9"/></g>`);
+const chispa=(x,y,c="#ffd36b",s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -9 L2.4 -2.4 9 0 2.4 2.4 0 9 -2.4 2.4 -9 0 -2.4 -2.4z" fill="${c}"/>`;
+Object.assign(ACT,{
+ mascarilla:{q:"Vale",txt:"Vale en modo spa 🧖‍♀️",bg:"#e6f7ee",sinPelo:true,
+   back:`<g class="av-brilla">${chispa(-92,-70,"#8fd3b0")}${chispa(92,-50,"#ffb3cb")}${chispa(80,60,"#8fd3b0",.8)}</g>`,
+   front:q=>`${camiseta("#ffd9e6",`<path d="M-30 110 L4 176 L-6 236 H-64 C-74 196 -84 150 -77 136 C-68 122 -50 114 -30 110Z" fill="#ffc7da"/><path d="M-30 110 L4 176 M30 110 L4 176 L-4 236" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>`)}
+   <path fill-rule="evenodd" d="M0 -36 C34 -36 46 -14 46 14 C46 44 26 63 0 63 C-26 63 -46 44 -46 14 C-46 -14 -34 -36 0 -36Z M-19 32 C-19 20 19 20 19 32 C19 46 -19 46 -19 32Z" fill="#9fdcb8"/><path d="M-36 34 q6 14 18 20 M30 -22 q9 8 10 20" stroke="#c9f0d8" stroke-width="5" fill="none" stroke-linecap="round"/>
+   ${[-19,19].map(x=>G(x,3,`<circle r="15" fill="#5fae5c"/><circle r="12.4" fill="#dff3c0"/><g fill="#a9d58a">${[0,60,120,180,240,300].map(a=>`<ellipse rx="1.8" ry="3.4" transform="rotate(${a}) translate(0 -6.2)"/>`).join("")}</g>`)).join("")}
+   <path d="M-60 -18 C-74 -74 -44 -112 2 -112 C48 -112 74 -74 60 -18 C36 -44 -36 -44 -60 -18Z" fill="#ff9dbd"/><path d="M-50 -40 C-40 -84 0 -100 34 -74 M-24 -46 C-8 -72 24 -76 50 -52" stroke="#f0769f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M4 -112 C-20 -112 -30 -96 -18 -84 C-4 -74 26 -80 30 -96 C30 -106 18 -112 4 -112Z" fill="#ffb7d0"/><path d="M-10 -92 q14 6 30 -6" stroke="#f0769f" stroke-width="3" fill="none" stroke-linecap="round"/>
+   ${brazoC("#ffc7da",-40,146,-1,q)}${G(-40,130,`<path d="M-17 -8 h34 l-4 20 q-13 6 -26 0z" fill="#fff"/><ellipse cy="-8" rx="17" ry="5" fill="#9fdcb8"/><path d="M-12 4 h24" stroke="#ffb3cb" stroke-width="4"/>`)}
+   <g class="av-unta">${brazoC("#ffc7da",66,68,1,q)}<path d="M64 62 L52 42" stroke="#c98a4a" stroke-width="6" stroke-linecap="round"/><path d="M55 46 L45 32 q-1 -8 7 -6 l9 14z" fill="#9fdcb8"/></g>`},
+ plantas:{q:"Vale",txt:"Vale riega sus plantas 🪴",bg:"#edf8e6",
+   back:`<rect x="-120" y="176" width="240" height="44" fill="#d9b48a"/>${G(-92,150,`<path d="M0 10 C-30 -10 -24 -50 -14 -60 M0 10 C0 -30 6 -50 14 -66 M0 10 C24 -10 26 -30 24 -40" stroke="#4f9a5a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-18 8 h36 l-5 26 h-26z" fill="#ff7a8a"/>`)}`,
+   front:q=>`${camiseta("#fff6e4",`<path d="M-42 128 H42 L58 236 H-58Z" fill="#5f8fd0"/><path d="M-42 130 L-34 108 M42 130 L34 108" stroke="#5f8fd0" stroke-width="11"/><circle cx="-38" cy="134" r="4" fill="#ffd36b"/><circle cx="38" cy="134" r="4" fill="#ffd36b"/>`)}
+   ${G(-16,138,`<g class="av-crece"><path d="M0 -14 C0 -36 -2 -46 0 -58" stroke="#3f8f4d" stroke-width="4" fill="none"/><path d="M0 -26 C-10 -44 -30 -42 -34 -36 C-28 -22 -12 -20 0 -26Z" fill="#5bb46a"/><path d="M0 -36 C8 -54 26 -52 32 -46 C26 -32 12 -30 0 -36Z" fill="#6fc77c"/><path d="M0 -20 C10 -30 22 -28 26 -22 C18 -12 8 -14 0 -20Z" fill="#4fa55d"/>${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-70" rx="6" ry="9" fill="#ff7fa6" transform="rotate(${a} 0 -62)"/>`).join("")}<circle cy="-62" r="5" fill="#ffd36b"/></g><path d="M-23 -16 h46 l-6 34 h-34z" fill="#e07a45"/><rect x="-26" y="-20" width="52" height="11" rx="4" fill="#f08f58"/>`)}${brazoC("#fff6e4",-32,152,-1,q)}
+   <g class="av-riega">${brazoC("#fff6e4",88,100,1,q)}<g transform="translate(2 28)"><path d="M50 58 L24 34" stroke="#3aa6a0" stroke-width="8" stroke-linecap="round"/><path d="M12 38 L30 22 L36 30 L20 46Z" fill="#2f8b86"/><path d="M48 46 h42 l4 42 h-50z" fill="#4dc2bb"/><path d="M90 52 q24 6 4 32" stroke="#3aa6a0" stroke-width="7" fill="none"/><path d="M56 54 l-2 26" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>${mano(94,68,q)}</g></g>
+   <g class="av-gotas" fill="#5cb8f5">${[[8,76],[16,80],[0,81],[9,88]].map(([x,y])=>`<path d="M${x} ${y} q5 8 0 11 q-5 -3 0 -11z"/>`).join("")}</g>`},
+ karaoke:{q:"Vale",txt:"Vale en el karaoke 🎤",bg:"#2d1a52",anim:"baila",
+   back:`<path d="M-120 -110 L-20 210 H-120Z" fill="#F0508C" opacity=".25" class="brillo"/><path d="M120 -110 L20 210 H120Z" fill="#7C5CFF" opacity=".35" class="brillo"/>`,
+   front:q=>`${tirantes(q,"#7C5CFF","#ffd36b",`<g fill="#ffd36b" class="av-brilla">${[[-40,170],[-14,186],[18,170],[44,190],[0,214],[-50,206],[34,216]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4"/>`).join("")}</g>`)}
+   <g class="av-canta">${brazoT(q,30,74,1)}<path d="M40 92 L22 58" stroke="#2a2340" stroke-width="11" stroke-linecap="round"/><circle cx="18" cy="50" r="13" fill="#c9cede"/><path d="M8 46 q10 8 20 2 M9 53 q9 6 18 0 M14 39 q0 12 6 23" stroke="#8990a8" stroke-width="1.6" fill="none"/><path d="M15 61 l13 -7" stroke="#ffd36b" stroke-width="4"/>${mano(33,78,q)}</g>
+   <g class="av-saluda">${brazoT(q,-92,22,-1)}<path d="M-96 14 l-6 -15 M-90 12 l2 -16" stroke="${piel[q]}" stroke-width="7" stroke-linecap="round"/></g>
+   ${notas}`},
+ completo:{q:"Vale",txt:"Completo italiano 🌭",bg:"#fff0dd",
+   front:q=>`${camiseta("#1f4fa8",`<path d="M-70 158 H70" stroke="#fff" stroke-width="12"/><path d="M-70 172 H70" stroke="#d52b1e" stroke-width="12"/>`)}
+   <path d="M-22 92 L0 116 L22 92 L16 88 Q0 100 -16 88Z" fill="#fff" stroke="#e2dbe8" stroke-width="1.5"/>
+   <g class="av-muerde">${brazoC("#1f4fa8",-52,112,-1,q)}${brazoC("#1f4fa8",52,112,1,q)}${G(0,96,`<path d="M-64 2 C-64 -14 64 -14 64 2 C62 30 -62 30 -64 2Z" fill="#e3a559"/><path d="M-58 12 Q0 32 58 12" stroke="#c78337" stroke-width="3" fill="none"/><rect x="-74" y="-13" width="148" height="17" rx="8.5" fill="#b5452f"/><path d="M-62 -10 Q-56 -21 -46 -13 Q-36 -25 -24 -14 Q-12 -25 0 -14 Q12 -25 24 -14 Q36 -25 46 -13 Q56 -21 62 -10 Q30 2 0 0 Q-30 2 -62 -10Z" fill="#8cc152"/>${[-46,-28,-8,12,30,48].map((x,i)=>`<rect x="${x-5}" y="${-24+i%2*4}" width="10" height="9" rx="2.5" fill="#e5383b" transform="rotate(${i*23} ${x} -19)"/>`).join("")}<path d="M-56 -12 q9 -11 18 0 t18 0 t18 0 t18 0 t18 0 t18 0" stroke="#fffbe8" stroke-width="5.5" fill="none" stroke-linecap="round"/>`,"rotate(-4)")}${mano(-54,108,q)}${mano(54,104,q)}</g>`},
+ nieve:{q:"Vale",txt:"Vale en la nieve 🎿",bg:"#cfe8fb",tapada:true,
+   back:`<path d="M-120 100 L-60 10 L-20 70 L40 -10 L120 100 V220 H-120Z" fill="#fff"/>`,
+   front:q=>`${camiseta("#F0508C",`<path d="M-77 150 H77" stroke="#fff" stroke-width="12"/><path d="M0 116 V236" stroke="#c23a72" stroke-width="4"/>`)}<path d="M-34 78 Q0 96 34 78 L37 98 Q0 116 -37 98Z" fill="#5ad1c0"/><path d="M18 96 l16 34 14 -6 -14 -34z" fill="#46b8a8"/>
+   <path d="M-60 -24 C-66 -78 -36 -96 0 -96 C36 -96 66 -78 60 -24Z" fill="#7C5CFF"/><path d="M-60 -54 Q0 -72 60 -54" stroke="#fff" stroke-width="7" fill="none" stroke-dasharray="10 8"/><rect x="-65" y="-40" width="130" height="19" rx="9.5" fill="#9b82ff"/><circle cy="-100" r="15" fill="#fff"/><path d="M-9 -104 q9 -8 18 0 M-8 -95 q8 7 16 0" stroke="#d8d0f5" stroke-width="2.5" fill="none"/>
+   ${G(0,3,`<rect x="-46" y="-17" width="92" height="34" rx="17" fill="#ffb347" stroke="#fff" stroke-width="6"/><path d="M-30 9 L-12 -10 M-20 11 L-4 -8 M18 9 L32 -7" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>`)}
+   ${[-1,1].map(l=>`<g class="${l<0?"av-basA":"av-basB"}"><path d="M${l*84} 60 L${l*98} 190" stroke="#2b3550" stroke-width="6" stroke-linecap="round"/>${brazoC("#F0508C",l*86,86,l,q)}<circle cx="${l*86}" cy="86" r="15" fill="#5ad1c0"/><rect x="${l*80-6}" y="50" width="12" height="20" rx="5" fill="#1e1528"/></g>`).join("")}
+   <g class="nieve" fill="#fff">${[[-100,-90],[96,-96],[-70,-60],[74,-40],[-104,10],[104,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.4"/>`).join("")}</g>`},
+ gamer:{q:"Vale",txt:"Vale gamer 🎮",bg:"#231a3d",tapada:true,
+   back:`<rect x="-110" y="-104" width="220" height="60" rx="10" fill="#7C5CFF" opacity=".4" class="brillo"/>`,
+   front:q=>`${camiseta("#2a2340",`<path d="M0 112 V236" stroke="#4a3f70" stroke-width="3"/>${corazonP(-34,166,1,"#F0508C")}`)}
+   <path d="M-56 4 C-62 -98 62 -98 56 4" stroke="#ff8fb4" stroke-width="10" fill="none" stroke-linecap="round"/>${[-1,1].map(l=>`<path d="M${l*50} -56 L${l*54} -100 L${l*18} -76Z" fill="#ff8fb4" stroke="#ff8fb4" stroke-width="6" stroke-linejoin="round"/><path d="M${l*45} -66 L${l*48} -88 L${l*30} -76Z" fill="#fff0f6"/><rect x="${l*58-13}" y="-12" width="26" height="48" rx="13" fill="#ff8fb4"/><rect x="${l*60-5}" y="-3" width="10" height="30" rx="5" fill="#8ffcff" class="brillo"/>`).join("")}<path d="M-58 34 Q-52 54 -26 50" stroke="#1e1528" stroke-width="4" fill="none"/><circle cx="-24" cy="50" r="6" fill="#1e1528"/>
+   <g class="av-mando">${brazoC("#2a2340",-42,136,-1,q)}${brazoC("#2a2340",42,136,1,q)}${G(0,126,`<path d="M-34 -20 H34 C54 -20 62 14 54 28 C46 36 36 22 26 14 H-26 C-36 22 -46 36 -54 28 C-62 14 -54 -20 -34 -20Z" fill="#f7f4ff" stroke="#cfc4ee" stroke-width="2.5"/><path d="M-34 -10 v15 M-41.5 -2.5 h15" stroke="#5a4a8c" stroke-width="5.5" stroke-linecap="round"/><g class="av-botones"><circle cx="34" cy="-10" r="4" fill="#ffd36b"/><circle cx="42" cy="-2" r="4" fill="#F0508C"/><circle cx="26" cy="-2" r="4" fill="#5ad1a0"/><circle cx="34" cy="6" r="4" fill="#5cb8f5"/></g><circle cx="-12" cy="6" r="6.5" fill="#5a4a8c"/><circle cx="12" cy="6" r="6.5" fill="#5a4a8c"/><rect x="-7" y="-14" width="14" height="5" rx="2.5" fill="#7C5CFF"/>`)}${mano(-52,138,q)}${mano(52,138,q)}</g>
+   <g class="av-punto" font-family="Fredoka" font-weight="700"><text x="72" y="-62" font-size="20" fill="#ffd36b" stroke="#1e1528" stroke-width="4" paint-order="stroke">+100</text></g>`},
+ tejer:{q:"Vale",txt:"Vale teje una bufanda 🧶",bg:"#ffeef2",
+   front:q=>`${camiseta("#e8a13a",`<path d="M-76 160 H76 M-72 184 H72 M-68 208 H68" stroke="#f3c06d" stroke-width="7" stroke-dasharray="9 7"/><path d="M-26 114 Q0 138 26 114" stroke="#c98322" stroke-width="10" fill="none"/>`)}
+   <g>${G(0,120,`<path d="M-30 -8 H30 V56 H-30Z" fill="#ff7a9c"/>${[2,16,30,44].map((y,i)=>`<path d="M-30 ${y} q5 6 10 0 t10 0 t10 0 t10 0 t10 0 t10 0" stroke="${i%2?"#fff":"#ffc2d2"}" stroke-width="4" fill="none"/>`).join("")}`)}</g>
+   <g class="av-agujaA">${brazoC("#e8a13a",-44,130,-1,q)}<path d="M-58 138 L26 96" stroke="#c9b8ff" stroke-width="6" stroke-linecap="round"/><circle cx="-60" cy="139" r="6" fill="#7C5CFF"/>${mano(-42,130,q)}</g>
+   <g class="av-agujaB">${brazoC("#e8a13a",44,130,1,q)}<path d="M58 138 L-26 96" stroke="#c9b8ff" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="139" r="6" fill="#7C5CFF"/>${mano(42,130,q)}</g>
+   <path d="M30 116 C60 90 76 116 88 96" stroke="#ff7a9c" stroke-width="3.5" fill="none"/>${G(92,84,`<g class="av-ovillo"><circle r="21" fill="#ff7a9c"/><path d="M-18 -9 Q0 -20 17 -12 M-21 2 Q0 -10 21 1 M-17 12 Q0 2 18 11 M-9 -18 Q-16 0 -5 20 M6 -20 Q-2 0 9 19" stroke="#e0527a" stroke-width="2.6" fill="none"/></g>`)}`},
+ helado:{q:"Vale",txt:"Vale y su helado 🍦",bg:"#fff0f7",
+   front:q=>`${tirantes(q,"#ff9f6b","#fff",`${[[-44,176],[-10,196],[30,176],[52,206],[-34,216],[12,226]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#fff"/>`).join("")}`)}${brazoT(q,-50,152,-1)}
+   <path d="M-7 36 h14 l-1 9 q-6 6 -12 0z" fill="#f0708c" class="av-lengua"/>
+   <g class="av-lame">${brazoT(q,50,116,1)}${G(46,98,`<path d="M-17 -10 L17 -10 L2 38 Q0 42 -2 38Z" fill="#e6a65a"/><path d="M-13 0 L9 16 M-9 12 L5 24 M13 0 L-9 16 M9 12 L-5 24" stroke="#bd7a30" stroke-width="2"/><circle cx="-10" cy="-20" r="15" fill="#ff9dbd"/><circle cx="11" cy="-20" r="15" fill="#8fd8c0"/><circle cx="0" cy="-41" r="16" fill="#fff3d6"/><path d="M-22 -10 q5 11 9 1 q6 12 12 0 q6 10 11 0 q5 7 12 -2" fill="#ff9dbd"/><circle cx="4" cy="-59" r="6" fill="#e5383b"/><path d="M5 -64 q3 -9 10 -10" stroke="#4f9a5a" stroke-width="2.4" fill="none"/><path d="M-7 -46 l5 -3 M4 -38 l5 2 M-6 -34 l4 3" stroke="#7C5CFF" stroke-width="2.6" stroke-linecap="round"/>`,"rotate(-10)")}${mano(50,120,q)}</g>`},
+ carta:{q:"Vale",txt:"Vale escribe a su amor 💌",bg:"#ffe8ee",
+   front:q=>`${camiseta("#c8325c",`<path d="M-26 114 Q0 138 26 114" stroke="#fff" stroke-width="8" fill="none"/>`)}
+   ${G(-4,122,`<rect x="-46" y="-24" width="92" height="64" rx="5" fill="#fffaf2" stroke="#ecd9c6" stroke-width="2"/><path class="escrito" d="M-34 -8 q6 -7 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#7C5CFF" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-34 8 h44 M-34 20 h30" stroke="#e4d6ea" stroke-width="3" stroke-linecap="round"/>${corazonP(30,20,.7,"#F0508C")}`,"rotate(-5)")}
+   ${brazoC("#c8325c",-50,142,-1,q)}<g class="lapiz">${brazoC("#c8325c",46,122,1,q)}<path d="M38 128 L62 86" stroke="#ffd36b" stroke-width="8" stroke-linecap="round"/><path d="M60 90 L63 84" stroke="#F0508C" stroke-width="9" stroke-linecap="round"/><path d="M36 131 l3 -5" stroke="#3b2a20" stroke-width="5" stroke-linecap="round"/>${mano(46,120,q)}</g>
+   <g class="av-suben">${corazonP(-82,62,.8,"#F0508C")}${corazonP(-94,20,.6,"#ff9dbd")}${corazonP(86,44,.7,"#ff7a9c")}${corazonP(96,0,.5,"#F0508C")}</g>`},
+ maquillaje:{q:"Vale",txt:"Vale y su pintalabios 💄",bg:"#fde8f3",
+   front:q=>`${tirantes(q,"#1e1528","#F0508C")}
+   <g class="av-pinta">${brazoT(q,54,66,1)}<path d="M52 62 L34 46" stroke="#1e1528" stroke-width="13" stroke-linecap="round"/><path d="M38 50 L30 42" stroke="#ffd36b" stroke-width="12"/><path d="M31 47 L20 34 q6 -7 12 0 l5 6z" fill="#e0245e"/>${mano(55,67,q)}</g>
+   <path d="M-13 27 q6 -5 13 -1 q7 -4 13 1 q-13 6 -26 0z" fill="#e0245e" opacity=".85"/>
+   <g class="av-espejo">${brazoT(q,-62,122,-1)}<path d="M-62 124 V90" stroke="#ff8fb4" stroke-width="9" stroke-linecap="round"/><circle cx="-62" cy="62" r="30" fill="#ff8fb4"/><circle cx="-62" cy="62" r="23.5" fill="#d8efff"/><path d="M-76 66 L-58 44 M-66 74 L-46 52" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>${mano(-62,122,q)}</g>
+   <g class="destellos">${chispa(80,-60)}${chispa(-88,-58,"#ff8fb4",1.2)}${chispa(94,-14,"#ff8fb4",.8)}</g>`},
+
+ ceramica:{q:"Achi",txt:"Achi con la cerámica 🏺",bg:"#f6ebe0",
+   front:q=>`${camiseta("#8fb8a8",`<path d="M-40 124 H40 L56 236 H-56Z" fill="#6b4a3a"/><path d="M-40 126 L-30 108 M40 126 L30 108" stroke="#6b4a3a" stroke-width="9"/>`)}<path d="M-40 34 l9 5 M34 40 l8 -4" stroke="#b5734a" stroke-width="5" stroke-linecap="round"/>
+   <ellipse cx="0" cy="152" rx="62" ry="11" fill="#8a8f9c"/><ellipse cx="0" cy="149" rx="56" ry="8" fill="#b9bec9"/>
+   <g class="av-torno"><path d="M-22 148 C-44 128 -38 108 -20 100 C-14 96 -16 90 -22 84 H22 C16 90 14 96 20 100 C38 108 44 128 22 148Z" fill="#c9784a"/><ellipse cy="84" rx="22" ry="5.5" fill="#8f4d2a"/><path d="M-33 116 Q0 126 33 116 M-34 128 Q0 138 34 128" stroke="#a85c34" stroke-width="3" fill="none"/><path d="M-22 106 Q-32 114 -30 126" stroke="#e8a27a" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+   ${brazoT(q,-42,122,-1,"#8fb8a8")}${brazoT(q,42,122,1,"#8fb8a8")}<g fill="#b5734a"><circle cx="-45" cy="118" r="4"/><circle cx="44" cy="126" r="4"/><circle cx="38" cy="117" r="2.5"/></g>`},
+ barista:{q:"Achi",txt:"Achi barista ☕",bg:"#f3e6d8",
+   front:q=>`${camiseta("#fdf8f0",`<path d="M-38 126 H38 L54 236 H-54Z" fill="#2f5d50"/><path d="M-38 128 L-28 108 M38 128 L28 108" stroke="#2f5d50" stroke-width="9"/>`)}
+   ${brazoC("#fdf8f0",-40,144,-1,q)}${G(-22,124,`<path d="M-30 -14 H30 C30 12 18 24 0 24 C-18 24 -30 12 -30 -14Z" fill="#ff7a8a"/><path d="M29 -8 q18 0 14 13 q-4 11 -20 9" stroke="#ff7a8a" stroke-width="6" fill="none"/><ellipse cy="-14" rx="30" ry="9.5" fill="#fff"/><ellipse cy="-14" rx="26" ry="7.5" fill="#9a5f35"/><path d="M0 -8.5 C-16 -13 -9 -20 0 -16.5 C9 -20 16 -13 0 -8.5Z" fill="#fff6e6"/>`)}${mano(-52,132,q)}
+   <g class="av-vierte">${brazoC("#fdf8f0",68,76,1,q)}<path d="M28 58 L64 46 L74 86 Q56 98 38 88Z" fill="#c3c9d6"/><path d="M28 58 L16 62 L32 72Z" fill="#c3c9d6"/><path d="M66 56 q20 0 14 24" stroke="#9aa2b3" stroke-width="6" fill="none"/><path d="M42 62 l5 20" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>${mano(80,72,q)}</g>
+   <path class="av-chorro" d="M17 63 Q4 74 -2 106" stroke="#fffaf0" stroke-width="6" fill="none" stroke-linecap="round"/>${vaho(-46,96)}`},
+ pizza:{q:"Achi",txt:"Achi lanza la pizza 🍕",bg:"#ffeacb",
+   front:q=>`${camiseta("#fff",`<path d="M-20 114 L0 134 L20 114" fill="#e5383b"/><path d="M-71 178 H71 L64 236 H-64Z" fill="#e5383b"/><path d="M-22 152 v4 M-22 170 v4" stroke="#c9c2d4" stroke-width="6" stroke-linecap="round"/>`)}
+   <g class="av-lanza">${brazoC("#fff",-72,-66,-1,q)}${brazoC("#fff",72,-66,1,q)}</g>
+   <g class="av-vuela">${G(0,-106,`<ellipse cy="4" rx="66" ry="19" fill="#c98a3d"/><ellipse rx="66" ry="18" fill="#eebb6a"/><ellipse rx="56" ry="13.5" fill="#d9402f"/><ellipse rx="53" ry="12" fill="#ffd873"/>${[[-34,-2],[-12,5],[14,-5],[36,2],[-6,-7],[24,6]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7.5" ry="3.6" fill="#c8382c"/>`).join("")}${[[-23,3],[3,0],[28,-3],[-42,3]].map(([x,y])=>`<path d="M${x-5} ${y} q5 -5 10 0 q-5 4 -10 0z" fill="#4f9a4a"/>`).join("")}`)}</g>
+   <g fill="#fff"><circle cx="-34" cy="38" r="3.5"/><circle cx="-28" cy="44" r="2.2"/></g>`},
+ escalada:{q:"Achi",txt:"Achi escalando 🧗‍♀️",bg:"#e9dfd2",tapada:true,
+   back:`${[[-90,-70,"#F0508C"],[70,-84,"#5ad1a0"],[-100,60,"#ffd36b"],[96,90,"#7C5CFF"]].map(([x,y,c])=>`<path transform="translate(${x} ${y})" d="M-14 4 C-16 -12 4 -16 13 -7 C20 4 8 14 -4 13 C-10 13 -13 10 -14 4Z" fill="${c}"/>`).join("")}`,
+   front:q=>`${tirantes(q,"#ff7a3d","#fff",`<path d="M-66 214 H66" stroke="#1e1528" stroke-width="13"/>`)}
+   <path d="M-58 -30 C-64 -86 -34 -100 0 -100 C34 -100 64 -86 58 -30 Q0 -50 -58 -30Z" fill="#5ad1a0"/><path d="M-58 -30 Q0 -50 58 -30" stroke="#2f9c7a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-24 -86 q-6 14 -6 28 M0 -90 V-58 M24 -86 q6 14 6 28" stroke="#2f9c7a" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M-52 -26 C-50 30 -30 66 0 70 C30 66 50 30 52 -26" stroke="#1e1528" stroke-width="3.5" fill="none"/>
+   <path d="M66 -110 C74 -40 70 60 6 150" stroke="#7C5CFF" stroke-width="8" fill="none"/><path d="M66 -110 C74 -40 70 60 6 150" stroke="#fff" stroke-width="8" fill="none" stroke-dasharray="4 13"/>
+   ${G(6,140,`<path d="M-9 -14 h18 q6 0 6 7 v18 q0 7 -7 7 h-16 q-7 0 -7 -7 v-18 q0 -7 6 -7z" fill="none" stroke="#c3c9d6" stroke-width="5.5"/>`)}
+   <g class="av-trepaA">${brazoT(q,70,-22,1)}</g><g class="av-trepaB">${brazoT(q,34,110,-1)}</g>
+   <g class="av-polvo" fill="#fff"><circle cx="86" cy="-34" r="5"/><circle cx="94" cy="-22" r="3.5"/><circle cx="84" cy="-12" r="3"/></g>`},
+ dj:{q:"Achi",txt:"DJ Achi en la casa 🎛️",bg:"#1b1533",anim:"baila",tapada:true,
+   back:`<g class="brillo"><path d="M-120 -110 L-10 200 H-80Z" fill="#5ad1c0" opacity=".3"/><path d="M120 -110 L10 200 H80Z" fill="#F0508C" opacity=".3"/></g>`,
+   front:q=>`${camiseta("#F0508C",`<path d="M-76 146 L76 172" stroke="#ffd36b" stroke-width="12"/><path d="M-74 164 L74 190" stroke="#5ad1c0" stroke-width="7"/>`)}${cadena}
+   ${cascos.replace(/#1b1b1f/g,"#ffd36b").replace(/#3a3a42/g,"#c98f1e")}${solGafas}
+   ${G(0,142,`<rect x="-88" y="-20" width="176" height="56" rx="9" fill="#2b2447" stroke="#5a4a8c" stroke-width="2.5"/>${[-54,54].map(x=>G(x,4,`<g class="av-disco"><circle r="21" fill="#0f0b1e"/><circle r="16" fill="none" stroke="#3b3260" stroke-width="2"/><circle r="8" fill="${x<0?"#5ad1c0":"#F0508C"}"/><path d="M0 -20 V-10" stroke="#fff" stroke-width="3" opacity=".7"/></g>`)).join("")}<g class="av-ecu">${[-16,-6,4,14].map((x,i)=>`<rect x="${x-3}" y="-12" width="7" height="24" rx="2" fill="${["#5ad1a0","#ffd36b","#ff7a8a","#c9b8ff"][i]}"/>`).join("")}</g>`)}
+   <g class="av-scratch">${brazoC("#F0508C",-54,134,-1,q)}</g><g class="av-saluda2">${brazoC("#F0508C",92,6,1,q)}<path d="M89 -3 l-5 -15 M97 -3 l4 -15" stroke="${piel[q]}" stroke-width="7" stroke-linecap="round"/></g>${notas}`},
+ puzle:{q:"Achi",txt:"Achi y el puzle eterno 🧩",bg:"#e9f3ff",
+   front:q=>{const pz=c=>`<path d="M-15 -15 H-5 C-9 -26 9 -26 5 -15 H15 V-5 C26 -9 26 9 15 5 V15 H-15 V5 C-4 9 -4 -9 -15 -5Z" fill="${c}" stroke="#1e152833" stroke-width="1.5"/>`;return `${camiseta("#ffd36b",`<path d="M-76 156 H76 M-70 190 H70" stroke="#fff" stroke-width="9"/>`)}
+   ${G(0,140,`<rect x="-74" y="-26" width="148" height="62" rx="7" fill="#b5845a"/><rect x="-67" y="-20" width="134" height="50" rx="4" fill="#e9d3b4"/>${[[-50,-3,"#7C5CFF"],[-20,-3,"#F0508C"],[40,-3,"#5ad1a0"],[-50,27,"#5cb8f5"],[-20,27,"#ffb347"],[10,27,"#ff7a8a"],[40,27,"#7C5CFF"]].map(([x,y,c])=>G(x,y,pz(c))).join("")}`)}
+   ${brazoC("#ffd36b",-62,134,-1,q)}<g class="av-encaja">${G(22,78,pz("#ff9dbd"),"rotate(14) scale(1.15)")}${brazoC("#ffd36b",44,80,1,q)}</g>
+   <g class="piensa"><circle cx="66" cy="-62" r="5" fill="#fff"/><circle cx="80" cy="-78" r="7.5" fill="#fff"/>${G(98,-98,`<circle r="14" fill="#fff"/><text y="7" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#7C5CFF">?</text>`)}</g>`}},
+ mercado:{q:"Achi",txt:"Achi vuelve del mercado 🥖",bg:"#eaf7df",
+   front:q=>`${camiseta("#3f6fb5",`<path d="M0 116 V236" stroke="#2f5690" stroke-width="3"/><path d="M-26 112 L-6 140 L0 118 L6 140 L26 112" fill="#5f8fd0"/>`)}${brazoC("#3f6fb5",60,150,1,q)}
+   <g class="av-bolsa">${G(-4,118,`<path d="M18 0 L38 -62" stroke="#c98338" stroke-width="19" stroke-linecap="round"/><path d="M18 0 L38 -62" stroke="#e6a958" stroke-width="14" stroke-linecap="round"/><path d="M20 -22 l13 1 M25 -38 l13 1 M30 -54 l13 1" stroke="#fff0cf" stroke-width="3.5" stroke-linecap="round"/>
+     <path d="M-34 -8 C-54 -34 -44 -48 -36 -44 C-38 -60 -24 -60 -20 -48 C-12 -58 0 -50 -8 -36 L-16 -6Z" fill="#5bb46a"/><path d="M-26 -6 L-34 -36 M-22 -6 L-20 -40" stroke="#a7e0a0" stroke-width="3"/>
+     <circle cx="4" cy="-12" r="14" fill="#e5383b"/><path d="M4 -24 q0 -6 5 -8" stroke="#3f8f4d" stroke-width="3" fill="none"/><path d="M-3 -17 q3 -5 7 -5" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
+     <path d="M-42 -8 H42 L34 58 H-34Z" fill="#f4ead8"/><path d="M-42 -8 H42 L41 0 H-41Z" fill="#e0d1b6"/>${corazonP(0,26,1.2,"#F0508C")}`)}${brazoC("#3f6fb5",30,140,-1,q)}</g>`},
+ hummus:{q:"Achi",txt:"Achi y su hummus 🫓",bg:"#fff3dc",
+   front:q=>`${camiseta("#2f8f8a",`<path d="M-26 114 Q0 140 26 114" stroke="#fff" stroke-width="5" fill="none"/>`)}${cadena}
+   ${brazoC("#2f8f8a",-54,138,-1,q)}${G(-10,132,`<path d="M-54 -8 H54 C50 20 28 30 0 30 C-28 30 -50 20 -54 -8Z" fill="#3f6fd8"/><path d="M-48 6 q8 -8 16 0 t16 0 t16 0 t16 0 t16 0 t16 0" stroke="#fff" stroke-width="3" fill="none"/><ellipse cy="-8" rx="54" ry="15" fill="#5a86e8"/><ellipse cy="-9" rx="47" ry="11.5" fill="#ecd3a0"/><ellipse cy="-9" rx="22" ry="5.5" fill="#d9b464"/><ellipse cx="2" cy="-9" rx="14" ry="3.2" fill="#b8a02c"/><g fill="#d59a4a">${[[-34,-9],[-26,-14],[30,-13],[36,-7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join("")}</g><g fill="#4f9a4a">${[[-12,-15],[14,-16],[-18,-4],[20,-3]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2"/>`).join("")}</g><path d="M-6 -3 l3 1 M6 -14 l3 1" stroke="#c8382c" stroke-width="3" stroke-linecap="round"/>`)}
+   <g class="av-moja">${brazoC("#2f8f8a",52,90,1,q)}<path d="M48 90 C28 74 14 92 14 108 C30 116 52 112 48 90Z" fill="#f0cf95" stroke="#c98f4a" stroke-width="2.5"/><path d="M26 92 l3 3 M34 98 l3 2 M24 102 l3 1" stroke="#b9773a" stroke-width="3.5" stroke-linecap="round"/>${mano(53,90,q)}</g>`},
+ estrellas:{q:"Achi",txt:"Achi mira las estrellas 🔭",bg:"#141a3d",
+   back:estrellasFondo(),
+   front:q=>`${camiseta("#3b3f8c",`<g fill="#ffd36b">${[[-44,160],[34,176],[-10,206],[52,212]].map(([x,y])=>`<path transform="translate(${x} ${y}) scale(.9)" d="M0 -9 L2.4 -2.4 9 0 2.4 2.4 0 9 -2.4 2.4 -9 0 -2.4 -2.4z"/>`).join("")}</g>`)}<path d="M-34 78 Q0 96 34 78 L37 96 Q0 114 -37 96Z" fill="#ff7a8a"/>
+   <path d="M44 74 L20 170 M44 74 L74 170 M44 74 L46 170" stroke="#6b4a3a" stroke-width="6" stroke-linecap="round"/>
+   <g class="av-telesc">${G(48,62,`<rect x="-34" y="-11" width="62" height="22" rx="5" fill="#f7f4ff"/><rect x="24" y="-16" width="40" height="32" rx="6" fill="#F0508C"/><rect x="58" y="-18" width="9" height="36" rx="4" fill="#c23a72"/><rect x="-44" y="-7" width="14" height="14" rx="4" fill="#2b2447"/><path d="M-24 -4 h44" stroke="#cfc4ee" stroke-width="4" stroke-linecap="round"/>`,"rotate(-38)")}</g>
+   ${brazoC("#3b3f8c",-34,144,-1,q)}${brazoC("#3b3f8c",58,84,1,q)}
+   <g class="destellos">${chispa(104,-68,"#ffe27a",1.3)}${chispa(80,-94,"#fff",.9)}${chispa(-90,-72,"#ffe27a",1.1)}</g><path class="av-fugaz" d="M-110 -100 l34 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`},
+ flores:{q:"Achi",txt:"Achi trae flores 💐",bg:"#ffeaf0",
+   front:q=>{const f=(x,y,c,s=1)=>G(x,y,`${[0,72,144,216,288].map(a=>`<circle cy="-8" r="7.5" fill="${c}" transform="rotate(${a})"/>`).join("")}<circle r="5.5" fill="#ffd36b"/>`,`scale(${s})`),t=(x,y,c)=>G(x,y,`<path d="M-12 -8 L-7 -18 L0 -10 L7 -18 L12 -8 C14 8 6 13 0 13 C-6 13 -14 8 -12 -8Z" fill="${c}"/>`);
+   return `${camiseta("#f7f1e6",`<path d="M-76 152 H76 M-73 170 H73 M-69 188 H69 M-66 206 H66" stroke="#3f5fa8" stroke-width="6"/>`)}
+   <g class="av-ofrece">${brazoC("#f7f1e6",-24,146,-1,q)}${G(4,108,`<g stroke="#4f9a5a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M0 30 L-38 -12 M0 30 L38 -12 M0 30 V-22 M0 30 L-20 -20 M0 30 L20 -20"/></g><path d="M-46 0 C-58 -10 -56 -22 -50 -26 C-40 -20 -36 -8 -36 0Z M46 0 C58 -10 56 -22 50 -26 C40 -20 36 -8 36 0Z" fill="#5bb46a"/>${t(-20,-28,"#ff7a3d")}${t(20,-28,"#7C5CFF")}${f(-36,-10,"#ff8fb4")}${f(36,-10,"#ff8fb4")}${f(0,-20,"#fff",1.15)}${f(-15,0,"#F0508C",.9)}${f(16,0,"#ffb347",.9)}<path d="M-46 0 Q0 24 46 0 L12 46 H-12Z" fill="#c9b8ff"/><path d="M-46 0 Q-14 18 -4 46 H-12Z M46 0 Q14 18 4 46 H12Z" fill="#a995f0"/><path d="M-13 38 h26" stroke="#F0508C" stroke-width="7" stroke-linecap="round"/>`)}${brazoC("#f7f1e6",30,146,1,q)}</g>
+   <g class="av-suben">${corazonP(-84,30,.7,"#F0508C")}${corazonP(86,20,.8,"#ff7a9c")}${corazonP(94,-20,.5,"#F0508C")}${corazonP(-94,-10,.5,"#ff9dbd")}</g>`}}
+});
+const NUEVAS={Vale:["mascarilla","plantas","karaoke","completo","nieve","gamer","tejer","helado","carta","maquillaje"],Achi:["ceramica","barista","pizza","escalada","dj","puzle","mercado","hummus","estrellas","flores"]};
+DE.Vale.push(...NUEVAS.Vale);DE.Achi.push(...NUEVAS.Achi);
+["mascarilla","nieve","gamer","pizza","escalada","dj"].forEach(a=>TAPADA.add(a));
+const SIN_GAFAS=new Set(["mascarilla","nieve","maquillaje","karaoke"]);
+const cssMas=`
+.av-unta,.av-riega,.av-canta,.av-saluda,.av-saluda2,.av-muerde,.av-basA,.av-basB,.av-agujaA,.av-agujaB,.av-lame,.av-pinta,.av-espejo,.av-vierte,.av-lanza,.av-trepaA,.av-trepaB,.av-scratch,.av-encaja,.av-bolsa,.av-moja,.av-telesc,.av-ofrece,.av-mando{transform-box:view-box;animation:av-uno 2.4s ease-in-out infinite}
+.av-unta{--t:translate(-5px,9px)}.av-riega{--t:rotate(-5deg);transform-origin:90px 110px}.av-canta{--t:translate(-3px,-4px);animation-duration:1s}
+.av-saluda{--t:rotate(-9deg);transform-origin:-55px 108px;animation-duration:1.2s}.av-saluda2{--t:rotate(8deg);transform-origin:55px 108px;animation-duration:1s}
+.av-muerde{--t:translate(0,-26px) scale(1.02);animation-duration:3s}.av-basA{--t:translateY(-9px);animation-duration:1.3s}.av-basB{--t:translateY(-9px);animation-duration:1.3s;animation-delay:-.65s}
+.av-mando{--t:rotate(5deg) translateY(-3px);transform-origin:0 130px;animation-duration:.9s}
+.av-agujaA{--t:rotate(-6deg);transform-origin:-44px 130px;animation-duration:.9s}.av-agujaB{--t:rotate(6deg);transform-origin:44px 130px;animation-duration:.9s;animation-delay:-.45s}
+.av-lame{--t:translate(-9px,-9px);animation-duration:2.6s}.av-pinta{--t:translate(-9px,-2px);animation-duration:1.4s}.av-espejo{--t:rotate(4deg);transform-origin:-62px 122px}
+.av-vierte{--t:rotate(-5deg);transform-origin:80px 80px;animation-duration:3s}.av-lanza{--t:translateY(-13px);animation-duration:1.8s}
+.av-trepaA{--t:translate(1px,16px);animation-duration:2s}.av-trepaB{--t:translate(5px,-9px);animation-duration:2s}
+.av-scratch{--t:translate(9px,3px);animation-duration:.5s}.av-encaja{--t:translate(-9px,30px);animation-duration:3s}.av-bolsa{--t:translateY(-5px);animation-duration:1.6s}
+.av-moja{--t:translate(-12px,16px)}.av-telesc{--t:rotate(-6deg);transform-origin:48px 66px;animation-duration:4s}.av-ofrece{--t:translateY(-8px) scale(1.03);transform-origin:0 150px}
+@keyframes av-uno{0%,100%{transform:none}50%{transform:var(--t)}}
+.av-crece{transform-box:fill-box;transform-origin:50% 100%;animation:pend 2.4s ease-in-out infinite alternate}
+.av-gotas path{animation:sudor 1.1s linear infinite}.av-gotas path:nth-child(2){animation-delay:.3s}.av-gotas path:nth-child(3){animation-delay:.6s}.av-gotas path:nth-child(4){animation-delay:.8s}
+.av-botones circle{animation:piensa .8s infinite}.av-botones circle:nth-child(2n){animation-delay:.4s}
+.av-punto{animation:nota 2.2s ease-in-out infinite}
+.av-ovillo,.av-disco{transform-box:fill-box;transform-origin:50% 50%;animation:av-gira 4s linear infinite}.av-disco{animation-duration:1.8s}@keyframes av-gira{to{transform:rotate(360deg)}}
+.av-lengua{transform-box:fill-box;transform-origin:50% 0;animation:av-lengua 2.6s ease-in-out infinite}@keyframes av-lengua{0%,20%,80%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+.av-suben path{animation:av-suben 3s ease-in infinite}.av-suben path:nth-child(2){animation-delay:.8s}.av-suben path:nth-child(3){animation-delay:1.5s}.av-suben path:nth-child(4){animation-delay:2.2s}@keyframes av-suben{0%{opacity:0;translate:0 14px}25%{opacity:1}100%{opacity:0;translate:0 -46px}}
+.av-torno{transform-box:view-box;transform-origin:0 150px;animation:av-torno .7s ease-in-out infinite alternate}@keyframes av-torno{from{transform:scaleX(.97) skewX(-1deg)}to{transform:scaleX(1.03) skewX(1deg)}}
+.av-chorro{animation:brillo 1.5s ease-in-out infinite}
+.av-vuela{transform-box:view-box;transform-origin:0 -106px;animation:av-vuela 1.8s ease-in-out infinite}@keyframes av-vuela{0%,100%{transform:translateY(16px) rotate(-7deg)}50%{transform:translateY(-10px) rotate(7deg)}}
+.av-polvo circle{animation:sudor 2s ease-in infinite}.av-polvo circle:nth-child(2){animation-delay:.5s}.av-polvo circle:nth-child(3){animation-delay:1s}
+.av-ecu rect{transform-box:fill-box;transform-origin:50% 100%;animation:av-ecu .6s ease-in-out infinite alternate}.av-ecu rect:nth-child(2){animation-delay:-.2s}.av-ecu rect:nth-child(3){animation-delay:-.45s}.av-ecu rect:nth-child(4){animation-delay:-.3s}@keyframes av-ecu{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.av-fugaz{animation:av-fugaz 4s ease-in infinite}@keyframes av-fugaz{0%,60%{opacity:0;transform:none}68%{opacity:1}90%,100%{opacity:0;transform:translate(150px,54px)}}
+`;
 let actual={Vale:null,Achi:null}, gafas=false;
-function elegir(q,auto){const F=fiestaHoy();if(F&&(actual[q]!=="fiesta"||(auto&&Math.random()<.7))){actual[q]="fiesta";if(q==="Vale")gafas=false;return "fiesta"}const l=DE[q];let n;do{n=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&n===actual[q]);actual[q]=n;if(q==="Vale")gafas=n==="sudadera"?true:(n==="barco"||n==="capucha"||n==="huasa")?false:["leer","ordenador"].includes(n)?Math.random()<.8:Math.random()<.4;return n}
+function elegir(q,auto){const F=fiestaHoy();if(F&&(actual[q]!=="fiesta"||(auto&&Math.random()<.7))){actual[q]="fiesta";if(q==="Vale")gafas=false;return "fiesta"}const l=DE[q];let n;do{n=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&n===actual[q]);actual[q]=n;if(q==="Vale")gafas=n==="sudadera"?true:(n==="barco"||n==="capucha"||n==="huasa"||SIN_GAFAS.has(n))?false:["leer","ordenador"].includes(n)?Math.random()<.8:Math.random()<.4;return n}
 elegir("Vale");elegir("Achi");
 
 const css=`
@@ -548,11 +702,11 @@ const css=`
 .vivo .esc>*{transition:opacity .38s ease}.vivo.cambia .esc>*{opacity:0}
 @media (prefers-reduced-motion:reduce){.vivo *{animation:none!important}}
 `;
-const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+const st=document.createElement("style");st.textContent=css.replace("@media (prefers-reduced-motion:reduce){.vivo *",()=>cssMas+"@media (prefers-reduced-motion:reduce){.vivo *");document.head.appendChild(st);
 
 function escena(q){
   const F=actual[q]==="fiesta"?fiestaHoy():null, a=(F&&actFiesta(F,q))||ACT[actual[q]==="fiesta"?DE[q][0]:actual[q]], animo=((S.animo||{})[hoy()]||{})[q], exp=animo&&animo.v<=1?"triste":(animo&&animo.v===2?"normal":"feliz");
-  const modelo=q==="Vale"?vale(exp,gafas,actual[q]==="capucha"):achi(exp);
+  const modelo=q==="Vale"?vale(exp,gafas,actual[q]==="capucha"||!!a.sinPelo):achi(exp);
   const flota=actual[q]==="bucear"?' class="flota"':"";
   return `<div class="esc" onclick="cambiarActividad('${q}')"><svg viewBox="-120 -110 240 320">
     <defs><linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9b8"/><stop offset=".45" stop-color="#bfe6f5"/><stop offset="1" stop-color="#3aa0d8"/></linearGradient><linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#1e88c8"/></linearGradient></defs>

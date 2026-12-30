@@ -45,11 +45,14 @@ const cuando = t => { const m = Math.round((Date.now()-t)/60000); return m<60 ? 
 
 window.verCopias = () => {
   copiar(false);
-  const cs = leer(), nube = window.VYA_CONFIG && window.VYA_CONFIG.firebase, mal = document.body.classList.contains("sin-nube");
+  const cs = leer(), nube = window.VYA_CONFIG && window.VYA_CONFIG.firebase, mal = document.body.classList.contains("sin-nube"), llave = window.VachiEntrada && VachiEntrada.hace ? VachiEntrada.estado() : "";
   abrir(`<h3 style="margin-top:0">🛟 Copias y nube</h3>
-    <div class="cp-estado ${!nube?"":mal?"mal":"ok"}">${!nube?"📴 Este móvil no está conectado a la nube: lo que guardes solo lo verá este móvil."
+    <div class="cp-estado ${!nube?"":mal||llave==="fuera"?"mal":"ok"}">${!nube?"📴 Este móvil no está conectado a la nube: lo que guardes solo lo verá este móvil."
+      : llave==="fuera"?"🔑 Falta la llave de casa en este móvil. Lo que guardes está a salvo aquí y se compartirá en cuanto la pongas."
       : mal?"🟡 Ahora mismo no llego a la nube. Lo guardado está a salvo en el móvil y se sube solo al volver la conexión."
       : "🟢 Conectada a la nube. Lo que guarda una lo ve la otra en unos segundos."}</div>
+    ${!llave?"":llave==="dentro"?`<div class="row" style="align-items:center;margin:0 0 8px"><span class="grow" style="font-size:.88rem">🔑 Este móvil tiene la llave de casa puesta.</span><button class="ghost small" onclick="VachiEntrada.salir()">Cerrar sesión</button></div>`
+      :`<div class="row" style="margin:0 0 8px"><button class="grow" onclick="cerrar();VachiEntrada.abrir()">🔑 Poner la llave de casa</button></div>`}
     <p class="muted" style="font-size:.85rem">Este móvil guarda una copia cada 3 horas. Si algo desaparece, aquí puedes traerlo de vuelta (solo se añade lo que falta, no se borra nada).</p>
     ${cs.length ? cs.map((c,i)=>{ const f = faltan(c.d), n = f.reduce((s,[,l])=>s+l.length,0);
       return `<div class="cp-copia"><div class="grow"><b>${cuando(c.t)}</b><small>${n ? f.map(([k,l])=>`${NOMBRES[k]||k}: ${l.slice(0,4).map(x=>esc(nombreDe(x))).join(", ")}${l.length>4?` y ${l.length-4} más`:""}`).join("<br>") : "Todo lo de esta copia sigue en la app ✓"}</small></div>

@@ -188,6 +188,7 @@ button:active::after{opacity:1;transition:0s}
 <dialog id="dlg"></dialog>
 
 <script src="config.js"></script>
+<script src="entrada.js"></script>
 <script src="nevera3d.js"></script>
 <script src="emojis.js"></script>
 <script src="extras.js"></script>
@@ -196,6 +197,7 @@ button:active::after{opacity:1;transition:0s}
 <script src="portera.js"></script>
 <script src="buceo.js"></script>
 <script src="sintonia.js"></script>
+<script src="teletrabajo-arte.js"></script>
 <script src="teletrabajo.js"></script>
 <script src="cine.js"></script>
 <script src="turnos.js"></script>
@@ -325,9 +327,13 @@ function guardar(){
   const v="10.12.2";
   Promise.all([
     cargarScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`)
-  ]).then(()=>cargarScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`))
-  .then(()=>{
+  ]).then(async ()=>{
     firebase.initializeApp(cfg.firebase);
+    // Con llave de casa: primero se entra y solo después se carga la base de datos (entrada.js)
+    const VE = window.VachiEntrada;
+    if(VE && VE.hace){ await cargarScript(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`); await VE.espera(); }
+    await cargarScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+    if(VE && VE.hace) VE.apunta();
     const ref = firebase.firestore().collection("hogares").doc(cfg.codigoHogar || "vale-y-achi");
     // Fusión a tres bandas: si las dos cambian cosas a la vez, se juntan los cambios
     // en lugar de que gane la última (p. ej. las dos eligen modo de cita al mismo tiempo).
@@ -913,6 +919,7 @@ window.addEventListener("appinstalled",()=>{const b=$("#btnInstalar"); if(b)b.re
 <script src="push.js"></script>
 <script src="movimiento.js"></script>
 <script src="aspecto.js"></script>
+<script src="sofa.js"></script>
 <script src="navegar.js"></script>
 </body>
 </html>

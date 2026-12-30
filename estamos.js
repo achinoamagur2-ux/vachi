@@ -48,6 +48,7 @@ function reg(p, d){
   if(p===yoA()){ const pr = priv()[d]; if(pr){ const o = r || {}; for(const f in pr){ o[f] = pr[f]; } o._priv = Object.keys(pr); return o; } }
   return r;
 }
+const completoR = r => !!r && ["v","e","st","sq","par"].filter(f=>r[f]!=null).length >= 4 && !!(r.diario || (r.gra||[]).length || r.pr);
 const tiene = r => r && (r.v!=null || r.hecho);
 
 /* Guarda campos de hoy respetando qué es privado */
@@ -152,7 +153,7 @@ window.guardarCheckin = () => {
   const P = priv(), sec = $("#esSecreto").value.trim();
   if(sec){ (P[hoy()] = P[hoy()]||{}).secreto = sec; } else if(P[hoy()]) { delete P[hoy()].secreto; if(!Object.keys(P[hoy()]).length) delete P[hoy()]; }
   localStorage.setItem(LPRIV, JSON.stringify(P));
-  const completo = ["v","e","st","sq","par"].filter(f=>campos[f]!=null).length >= 4 && (campos.diario || campos.gra.length || campos.pr);
+  const completo = completoR(campos);
   if(!ya && campos.v!=null) darPuntos(y, completo ? 4 : 2, completo ? "Check-in completo 💗" : "Se cuidó con su check-in 💗", "cuidado");
   // avisos a la otra: lo que necesito y lo que le agradezco (solo si está compartido y es nuevo)
   try{ const o = otra(y), nuevoNec = !privados.has("nec") && campos.nec.length && JSON.stringify(campos.nec)!==JSON.stringify(antes.nec||[]), nuevaGr = !privados.has("gotra") && campos.gotra && campos.gotra!==antes.gotra;
@@ -163,6 +164,7 @@ window.guardarCheckin = () => {
   guardar();
   const n = racha(y);
   toast(campos.v!=null && campos.v<=1 ? "Gracias por contármelo. Te mando un abrazo enorme 🫂" : `${completo?"Check-in completo ✨":"Anotado 💕"}${n>1?` · 🔥 ${n} días cuidándote`:""}`, 3000);
+  syncCheckin();
   if(completo) try{ confeti(); }catch(e){}
 };
 
@@ -368,6 +370,22 @@ window.verDiaEs = d => {
     ${PERSONAS.map(p=>{ const r = reg(p,d); if(!tiene(r)) return `<div class="es-dia"><b style="color:${COLOR[p]}">${p}</b><span class="muted">Sin check-in</span></div>`; return detalleReg(p, r, y); }).join("")}
     <div class="row" style="margin-top:12px"><span class="grow"></span>${d===hoy()&&y?`<button class="sec" onclick="cerrar();checkin()">✍️ ${tiene(reg(y,d))?"Editar":"Hacer"} mi check-in</button>`:""}<button class="ghost" onclick="cerrar()">Cerrar</button></div>`);
 };
+
+/* ---------- Aviso de las 21:30 (push-worker.js) ----------
+   Al servidor solo va la fecha en que esta persona completó su check-in, para que esa noche no le suene. */
+const SRV = ((window.VYA_CONFIG||{}).push||"").replace(/\/+$/,"");
+let ckEnvia = false;
+async function syncCheckin(){
+  const y = yoA(), d = hoy(), m = y+"|"+d; if(!SRV || !y || ckEnvia || localStorage.getItem("vachi-ck-sync")===m) return;
+  try{ if(!completoR(reg(y, d))) return; }catch(e){ return; }
+  ckEnvia = true;
+  try{ const r = await fetch(SRV+"/checkin", { method:"POST", headers:{"Content-Type":"application/json"}, keepalive:true, body: JSON.stringify({ hogar:(window.VYA_CONFIG||{}).codigoHogar||"vale-y-achi", quien:y, dia:d, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
+    if(r.ok) localStorage.setItem("vachi-ck-sync", m); }catch(e){}
+  ckEnvia = false;
+}
+addEventListener("load", ()=>{ setTimeout(syncCheckin, 3000); setInterval(syncCheckin, 20000);
+  if(!/[?&]checkin=1/.test(location.search)) return; history.replaceState(null, "", location.pathname+"?v=estamos");
+  let n = 0; const t = setInterval(()=>{ if(++n>20) return clearInterval(t); if(!yoA() || document.querySelector("dialog[open]")) return; clearInterval(t); checkin(); }, 700); });
 
 /* ---------- Vista ---------- */
 V.estamos = () => {
