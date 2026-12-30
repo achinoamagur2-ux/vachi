@@ -28,8 +28,9 @@ const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone
 async function suscribir(forzar){
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
-  // Si al pulsar «Activar» la suscripción es de otra clave (servidor nuevo), no sirve: se hace otra
-  if(sub && forzar){
+  // Una vez al día, y al pulsar «Activar»: si la suscripción es de otra clave (servidor nuevo), no sirve y se hace otra
+  const deHoy = s => s.endpoint+"|"+yo+"|"+HOGAR+"|"+hoy();
+  if(sub && (forzar || localStorage.getItem("vachi-push")!==deHoy(sub))){
     try{
       const {clave} = await (await fetch(SERVIDOR+"/clave")).json(), k = sub.options && sub.options.applicationServerKey;
       if(clave && k){ const a = new Uint8Array(k), b = b64aBytes(clave); if(a.length!==b.length || a.some((x,i)=>x!==b[i])){ await sub.unsubscribe(); sub = null; } }
@@ -40,7 +41,7 @@ async function suscribir(forzar){
     sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64aBytes(clave)});
   }
   // con la fecha dentro se reenvía una vez al día: si el servidor perdió el móvil, los avisos vuelven solos
-  const marca = sub.endpoint+"|"+yo+"|"+HOGAR+"|"+hoy();
+  const marca = deHoy(sub);
   if(forzar || localStorage.getItem("vachi-push")!==marca){
     const r = await fetch(SERVIDOR+"/suscribir",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hogar:HOGAR,quien:yo,sub:sub.toJSON(),tz:tz()})});
     if(!r.ok) throw new Error("servidor "+r.status);
@@ -162,14 +163,15 @@ if(SERVIDOR) window.activarAvisos = window.activarNotificaciones;
   V.mas=()=>{
     const e=estado();
     const txt={activo:"Activadas ✅","sin-servidor":"Sin montar todavía","ios-instalar":"Instala Vachi primero",denegado:"Bloqueadas","no-soporta":"No disponibles aquí",inactivo:"Toca para activarlas"}[e];
-    const tile=`<button class="tile" onclick="${e==="activo"?"probarNotificacion()":"activarNotificaciones()"}"><span>🔔</span><b>Notificaciones</b><small>${txt}${e==="activo"?" · tocar = prueba":""}</small></button>`;
+    const tile=`<button class="tile" onclick="${e==="activo"?"verNotificaciones()":"activarNotificaciones()"}"><span>🔔</span><b>Notificaciones</b><small>${txt}${e==="activo"?" · elige cuáles":""}</small></button>`;
     return base().replace('<div class="grid2">','<div class="grid2">'+tile);
   };
 })();
 
 /* ---------- Al abrir: mantener la suscripción al día ---------- */
 if(SERVIDOR && soporta() && Notification.permission==="granted" && yo){
-  navigator.serviceWorker.ready.then(()=>suscribir(false)).catch(()=>{});
+  const alDia = () => navigator.serviceWorker.ready.then(()=>suscribir(false)).catch(()=>{});
+  alDia(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) alDia(); });   // la app instalada puede pasar días sin recargarse
 }
 
 const st=document.createElement("style");st.textContent=`

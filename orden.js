@@ -174,12 +174,15 @@ window.ORfin = () => { if(!G) return; const { n, pg } = acaba(), l = pts().filte
   abrir(`<div class="or-fin"><div class="or-fin-c">${CAcasita(n?.9:.6)}</div><h2>${n?`${n} cosa${n>1?"s":""} en su sitio`:"Hoy no era el momento"}</h2><p class="muted">${n?`${pg?`+${pg}⭐ `:""}Puedes parar aquí.`:"No pasa nada. La cesta sigue ahí."}</p>${n&&l.length?`<div class="or-que"><b>¿Alguno de estos ya está?</b>${l.map(p=>`<button aria-pressed="false" onclick="ORponer('${p.id}',0,true);this.classList.add('ok');this.disabled=true;guardar()">${esc(p.n)}</button>`).join("")}</div>`:""}<button onclick="cerrar()">Listo</button></div>`); if(n>=5){ try{ confeti(); }catch(e){} } };
 
 /* ---------- Avisos a su hora (servidor /orden) ---------- */
+const SERIE = { llegar:18, noche:22 }, horaDe = (k, q) => { const v = ((S.ordenAvisos||{})[q]||{})[k]; return v==null ? SERIE[k] : +v; };   // de serie encendidos (Achi, 30 dic); 0 = sin aviso
+window.ORhora = k => horaDe(k, yoA());
 const HORAS = { llegar:[14,15,16,17,18,19,20], noche:[20,21,22,23] };
-function sync(){ try{ const c = window.VYA_CONFIG||{}, a = S.ordenAvisos||{}; if(!c.push) return; const hecho = {}; PERSONAS.forEach(q=>{ hecho[q] = { llegar:hechaRut("llegar",q)?hoy():"", noche:hechaRut("noche",q)?hoy():"" }; });
-  if(!Object.keys(a).length) return; const d = JSON.stringify({ avisos:a, hecho }); if(localStorage.getItem("vachi-orden-sync")===d) return;
+function sync(){ try{ const c = window.VYA_CONFIG||{}, a = {}; if(!c.push) return; PERSONAS.forEach(q=>{ a[q] = { llegar:horaDe("llegar",q), noche:horaDe("noche",q) }; }); const hecho = {}; PERSONAS.forEach(q=>{ hecho[q] = { llegar:hechaRut("llegar",q)?hoy():"", noche:hechaRut("noche",q)?hoy():"" }; });
+  const d = JSON.stringify({ avisos:a, hecho }); if(localStorage.getItem("vachi-orden-sync")===d) return;
   fetch(c.push+"/orden",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ hogar:c.codigoHogar||"vale-y-achi", tz:Intl.DateTimeFormat().resolvedOptions().timeZone, avisos:a, hecho }) }).then(r=>{ if(r.ok) localStorage.setItem("vachi-orden-sync", d); }).catch(()=>{}); }catch(e){} }
+window.ORsync = sync;
 window.ORaviso = (k, h) => { const q = yoA(); if(!q){ toast("Primero dime quién eres (arriba a la derecha)"); return; } S.ordenAvisos = {...(S.ordenAvisos||{}), [q]:{...((S.ordenAvisos||{})[q]||{}), [k]:+h}}; guardar(); sync(); toast(+h ? `Te aviso a las ${h}:00, solo a ti` : "Sin ese aviso"); };
-const selector = (k, t) => { const v = +(((S.ordenAvisos||{})[yoA()]||{})[k]||0); return `<label class="or-av"><span>${t}</span><select onchange="ORaviso('${k}',this.value)"><option value="0">Sin aviso</option>${HORAS[k].map(h=>`<option value="${h}"${v===h?" selected":""}>${h}:00</option>`).join("")}</select></label>`; };
+const selector = (k, t) => { const v = horaDe(k, yoA()); return `<label class="or-av"><span>${t}</span><select onchange="ORaviso('${k}',this.value)"><option value="0">Sin aviso</option>${HORAS[k].map(h=>`<option value="${h}"${v===h?" selected":""}>${h}:00</option>`).join("")}</select></label>`; };
 
 /* ---------- Semana ---------- */
 function semana(){ const l = [...Array(7)].map((_,i)=>sumarDias(i-6)), algo = f => PERSONAS.some(q=>{ const d = dia(q,f); return d.n||Object.keys(d.p||{}).length||Object.keys(d.r||{}).length; }), k = l.filter(algo).length, n = l.reduce((s,f)=>s+PERSONAS.reduce((a,q)=>a+(dia(q,f).n||0),0),0);

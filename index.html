@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f7f4f9; --card:#ffffff; --ink:#22172b; --ink2:#4a3d55; --muted:#746880; --line:#ece6f1;
@@ -190,6 +190,7 @@ button:active::after{opacity:1;transition:0s}
 <script src="config.js"></script>
 <script src="entrada.js"></script>
 <script src="nevera3d.js"></script>
+<script src="nevera-sabe.js"></script>
 <script src="emojis.js"></script>
 <script src="extras.js"></script>
 <script src="juegos2.js"></script>
@@ -511,25 +512,7 @@ var V = window.V || {};
 
 V.inicio = () => hogarHTML();
 
-V.nevera = () => {
-  const lugares=["Todo","Nevera","Congelador","Despensa"];
-  const f=subVista.nevera;
-  const orden=localStorage.getItem("vachi-nv-orden")||"az";
-  const items=S.nevera.filter(i=>f==="Todo"||i.lugar===f).sort(orden==="cad"?((a,b)=>(a.caduca||"9999").localeCompare(b.caduca||"9999")||nvAZ(a,b)):nvAZ);
-  return `
-  ${nevera3dHTML()}
-  <div class="tabs">${lugares.map(l=>`<button class="${l===f?"on":""}" onclick="subVista.nevera='${l}';pintar()">${l}</button>`).join("")}</div>
-  <div class="card">
-    <div class="row"><h2 class="grow" style="margin:0">¿Qué tenemos?</h2><button class="small" onclick="editarProducto()">+ Añadir</button></div>
-    <div class="nv-orden"><span>Ordenar:</span><button class="${orden==="az"?"on":""}" onclick="localStorage.setItem('vachi-nv-orden','az');pintar()">🔤 A–Z</button><button class="${orden==="cad"?"on":""}" onclick="localStorage.setItem('vachi-nv-orden','cad');pintar()">⏳ Caduca antes</button></div>
-    ${items.length?items.map(i=>{const[s,t]=semaforo(i.caduca);return`
-      <div class="item" data-id="${i.id}"><span class="nv-tile ${s}" onclick="editarProducto('${i.id}')"><span>${typeof emojiProducto==="function"?emojiProducto(i):"🥫"}</span><span class="dot ${s}"></span></span>
-        <div class="grow" onclick="editarProducto('${i.id}')"><b>${esc(i.nombre)}</b> <span class="muted">${esc(i.cantidad)}</span><div class="muted">${esc(i.lugar)} · ${t}</div></div>
-        <div class="nv-acc"><button class="nv-b${quedaEnLista(i)?" on":""}" aria-pressed="${!!quedaEnLista(i)}" aria-label="Requiere comprar ${esc(i.nombre)}" onclick="requiereComprar('${i.id}')">${quedaEnLista(i)?CP_ICO.ok:CP_ICO.carro}<span>${quedaEnLista(i)?"En lista":"Comprar"}</span></button><button class="nv-b fin" aria-label="Se acabó ${esc(i.nombre)}" onclick="seAcabo('${i.id}')">${CP_ICO.fin}<span>Se acabó</span></button></div>
-      </div>`}).join(""):`<div class="empty">Vacío por aquí 🫙</div>`}
-  </div>
-  <div class="muted" style="text-align:center">🟢 bien · 🟡 usar pronto · 🔴 caducado o hoy<br><b>Comprar</b>: aún queda, pero va a la lista. <b>Se acabó</b>: sale de aquí y va a la lista en rojo (también deslizando a la derecha).</div>`;
-};
+V.nevera = () => neveraHTML(); /* la puerta, el buscador y la lista: nevera3d.js */
 
 function nvAZ(a,b){return String(a.nombre||"").localeCompare(String(b.nombre||""),"es",{sensitivity:"base",numeric:true})}
 /* Achi (27 dic): la nevera y la compra van unidas. En S.compras, "nv" es el producto de la nevera
@@ -641,12 +624,14 @@ function editarProducto(id){
     ${typeof campoEmojiHTML==="function"?campoEmojiHTML(i):""}
     <label>Dónde</label><select id="pLugar">${["Nevera","Congelador","Despensa"].map(l=>`<option ${l===i.lugar?"selected":""}>${l}</option>`).join("")}</select>
     <label>Cantidad</label><input id="pCant" value="${esc(i.cantidad)}" placeholder="2, medio, 1 kg...">
+    <label>Tipo de comida</label><select id="pCat">${NVtiposOpc(i)}</select>
     <label>Caduca</label><input id="pCad" type="date" value="${esc(i.caduca)}">
     <div class="row">${id?`<button class="sec" onclick="borrar('nevera','${id}');cerrar()">Borrar</button>`:""}<span class="grow"></span><button class="ghost" onclick="cerrar()">Cancelar</button><button onclick="guardarProducto('${id||""}')">Guardar</button></div>`);
 }
 function guardarProducto(id){
   const nombre=$("#pNombre").value.trim(); if(!nombre)return;
-  const datos={nombre,lugar:$("#pLugar").value,cantidad:$("#pCant").value.trim(),caduca:$("#pCad").value,emoji:$("#pEmo")?$("#pEmo").value:""};
+  const datos={nombre,lugar:$("#pLugar").value,cantidad:$("#pCant").value.trim(),caduca:$("#pCad").value,emoji:$("#pEmo")?$("#pEmo").value:"",cat:$("#pCat")?$("#pCat").value:""};
+  const antes=id&&S.nevera.find(x=>x.id===id); if(antes&&antes.aprox)datos.aprox=antes.caduca===datos.caduca;
   if(id) Object.assign(S.nevera.find(x=>x.id===id),datos); else S.nevera.push({id:uid(),...datos});
   cerrar(); guardar();
 }
@@ -700,14 +685,14 @@ function marcarCompra(id){const c=S.compras.find(x=>x.id===id);if(!c)return;c.he
   if(c.hecho){const ya=enCasa(c);
     if(c.nev&&S.nevera.some(n=>n.id===c.nev)){}
     else if(ya){c.nev=ya.id;c.jun=true;c.mas=!!ya.cantidad&&!/ \+ nuevos$/.test(ya.cantidad);if(c.mas)ya.cantidad+=" + nuevos"}
-    else{const nid="nv-"+c.id,o=(c.nvp||[])[0]||{};S.nevera=S.nevera.filter(n=>n.id!==nid);S.nevera.push({id:nid,nombre:c.nombre,lugar:o.lugar||"Nevera",cantidad:c.cant||"",caduca:"",emoji:o.emoji||""});c.nev=nid;c.jun=false}
-    toast(c.jun?`🧊 Más ${esc(c.nombre)} en casa`:`🧊 ${esc(c.nombre)} ya está en la nevera`,1800)}
+    else{const nid="nv-"+c.id,o=(c.nvp||[])[0]||{};S.nevera=S.nevera.filter(n=>n.id!==nid);S.nevera.push({id:nid,nombre:c.nombre,lugar:o.lugar||NVsitio(c.nombre),cantidad:c.cant||"",caduca:"",emoji:o.emoji||"",cat:o.cat||""});c.nev=nid;c.jun=false}
+    toast(c.jun?`🧊 Más ${esc(c.nombre)} en casa`:`🧊 ${esc(c.nombre)} ya está en ${({Congelador:"el congelador",Despensa:"la despensa"})[(S.nevera.find(x=>x.id===c.nev)||{}).lugar]||"la nevera"}`,1800)}
   else{if(c.jun){const n=S.nevera.find(x=>x.id===c.nev);if(n&&c.mas)n.cantidad=String(n.cantidad).replace(/ \+ nuevos$/,"")}else if(c.nev)S.nevera=S.nevera.filter(n=>n.id!==c.nev);
     c.nev=null;c.jun=c.mas=false;toast(`↩️ ${esc(c.nombre)} vuelve a la lista`,1600)}
   guardar()}
 function guardarCompra(){
   const hechos=S.compras.filter(c=>c.hecho);
-  hechos.forEach(c=>{if(c.tk||c.nev)return; /* ya entró en la nevera al marcarlo o con el ticket; si se acabó después, no vuelve */ S.nevera.push({id:uid(),nombre:c.nombre,lugar:"Nevera",cantidad:"",caduca:""})});
+  hechos.forEach(c=>{if(c.tk||c.nev)return; /* ya entró en la nevera al marcarlo o con el ticket; si se acabó después, no vuelve */ S.nevera.push({id:uid(),nombre:c.nombre,lugar:NVsitio(c.nombre),cantidad:"",caduca:""})});
   S.compras=S.compras.filter(c=>!c.hecho);
   darPuntos(yo, 10, `Compras guardadas (${hechos.length})`, "compras");
   guardar();
@@ -921,6 +906,7 @@ window.addEventListener("appinstalled",()=>{const b=$("#btnInstalar"); if(b)b.re
 <script src="aspecto.js"></script>
 <script src="sofa.js"></script>
 <script src="atajos.js"></script>
+<script src="avisos.js"></script>
 <script src="navegar.js"></script>
 </body>
 </html>

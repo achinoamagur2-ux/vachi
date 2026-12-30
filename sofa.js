@@ -52,7 +52,7 @@ function invitados(){
   try{ const t=S.jefeId&&(S.tareas||[]).find(x=>x.id===S.jefeId);
     if(t&&!tareaHecha(t)&&window.jefeSVG){ const max=Math.max(10,Math.round(t.puntos*3*(window.jefeMult?jefeMult():1))), d=S.jefeDano&&S.jefeDano.id===t.id?S.jefeDano.n||0:0;
       h+=`<button class="sf-inv iz" onclick="ir('tareas')" aria-label="El jefe de la semana, ir a Tareas">${jefeSVG(Math.max(0,1-d/max),t,()=>"👾")}</button>`; } }catch(e){}
-  try{ const i=(S.nevera||[]).filter(x=>{const d=diasHasta(x.caduca);return d!==null&&d<=1}).sort((a,b)=>a.caduca.localeCompare(b.caduca))[0];
+  try{ const i=(S.nevera||[]).filter(x=>{const d=diasHasta(x.caduca);return d!==null&&d<=1&&!(x.aprox&&d<0)}).sort((a,b)=>a.caduca.localeCompare(b.caduca))[0];
     if(i){ const d=diasHasta(i.caduca); h+=`<button class="sf-inv de" onclick="ir('nevera')" aria-label="${esc(i.nombre)}, ir a la nevera"><span>${emojiProducto(i)}</span><i>${d<0?"Caducado":d===0?"Caduca hoy":"Caduca mañana"}</i></button>`; } }catch(e){}
   return h;
 }

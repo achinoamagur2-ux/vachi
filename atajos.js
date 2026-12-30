@@ -173,7 +173,7 @@ function coloca(o){ // devuelve "ya" si ya estaba
   if(o.d==="tarea"){ if(S.tareas.some(t=>!tareaHecha(t) && norm(t.titulo).replace(/\b(el|la|los|las) /g,"")===norm(o.n).replace(/\b(el|la|los|las) /g,""))) return "ya";
     S.tareas.push({ id:uid(), titulo:o.n, puntos:5, repite:o.rep&&/diaria|semanal/.test(o.rep)?o.rep:"una vez", para:o.para||"Ambas", hechoEn:null, por:null }); return; }
   if(o.d==="rec"){ (S.recordatorios = S.recordatorios||[]).push({ id:uid(), titulo:o.n, proxima:o.f||sumarDias(1), emoji:"⏰", rep:o.rep==="semana"?"semana":"una", n:3, para:o.para||"Ambas", de:yo }); return; }
-  if(o.d==="casa"){ const i = enNevera(o.n); if(i){ if(o.cant) i.cantidad = o.cant; return "ya"; } S.nevera.push({ id:uid(), nombre:o.n, lugar:"Nevera", cantidad:o.cant||"", caduca:"", emoji:"" }); return; }
+  if(o.d==="casa"){ const i = enNevera(o.n); if(i){ if(o.cant) i.cantidad = o.cant; return "ya"; } S.nevera.push({ id:uid(), nombre:o.n, lugar:NVsitio(o.n), cantidad:o.cant||"", caduca:"", emoji:"" }); return; }
   let c = pendiente(o.n);
   if(o.d==="acabo"){
     if(c && c.agot) return "ya";

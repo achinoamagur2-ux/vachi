@@ -70,7 +70,7 @@ html.oscuro .mn-prog span{mix-blend-mode:normal;color:#fff}`;
 let hecho = "";
 function construir(){
   const out = [];
-  for(const sh of document.styleSheets){ if(sh.ownerNode && sh.ownerNode.id==="vachi-oscuro") continue; let rs; try{ rs = sh.cssRules; }catch(e){ continue; } if(rs) convertir(rs, out); }
+  for(const sh of document.styleSheets){ if(sh.ownerNode && (sh.ownerNode.id==="vachi-oscuro" || sh.ownerNode.dataset.fijo)) continue; let rs; try{ rs = sh.cssRules; }catch(e){ continue; } if(rs) convertir(rs, out); }
   const txt = out.join("\n") + "\n" + BASE; if(txt===hecho) return; hecho = txt;
   let el = document.getElementById("vachi-oscuro"); if(!el){ el = document.createElement("style"); el.id = "vachi-oscuro"; }
   el.textContent = txt; document.head.appendChild(el);

@@ -385,7 +385,7 @@ function avisosSuaves(){
 }
 function avisosHTML(){
   const a=avisosSuaves(); if(!a.length) return "";
-  return `<div class="avisos">${a.slice(0,3).map(([e,t,acc])=>`<button class="aviso" onclick="${acc}"><span>${e}</span><span class="grow">${esc(t)}</span><span class="flecha">›</span></button>`).join("")}</div>`;
+  return `<div class="avisos">${a.slice(0,3).map(([e,t,acc,fuera])=>{const b=`<button class="aviso" onclick="${acc}"><span>${e}</span><span class="grow">${esc(t)}</span><span class="flecha">›</span></button>`;return fuera?`<div class="aviso-x">${b}<button class="aviso-fuera" aria-label="Quitar este aviso" onclick="${fuera}">✕</button></div>`:b}).join("")}</div>`;
 }
 
 /* ============ RESUMEN DEL DOMINGO ============ */
@@ -509,7 +509,7 @@ window.ir=function(v){vista=v;pintar();scrollTo(0,0)};
 .foto-r.cerrado .sin-foto{background:repeating-linear-gradient(45deg,#efebff 0 10px,#f7f4ff 10px 20px)}
 .avisos{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .aviso{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border:1px solid #f1ecf5;box-shadow:var(--sombra);text-align:left;font-weight:550;font-size:.88rem;padding:12px 14px;border-radius:16px}
-.aviso span:first-child{font-size:1.3rem}.aviso .flecha{color:var(--muted);font-size:1.3rem}
+.aviso-x{position:relative}.aviso-x .aviso{width:100%;padding-right:52px}.aviso-x .flecha{display:none}.aviso-fuera{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;background:transparent;color:var(--ink2);box-shadow:none;font-size:1rem}.aviso span:first-child{font-size:1.3rem}.aviso .flecha{color:var(--muted);font-size:1.3rem}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .stats div{background:#faf8fc;border-radius:14px;padding:10px 2px}.stats b{display:block;font-size:1.25rem;font-weight:800}.stats small{font-size:.66rem;color:var(--muted)}
 .deseo-emo{font-size:1.5rem;width:42px;height:42px;border-radius:12px;background:var(--lila2);display:grid;place-items:center;flex:none}

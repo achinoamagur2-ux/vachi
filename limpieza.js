@@ -76,14 +76,14 @@ V.limpieza = () => {
     return `<button class="lp-zona2${b<UMBRAL?" bajo":""}" style="--k:${k}" onclick="verZona('${z.id}')">${tarro(b, z.emoji, z.id)}<b>${esc(z.nombre)}</b><small style="color:var(--lpt-${b>.7?"b":b>.4?"m":"x"})">${Math.round(b*100)}% · ${frase(b)}</small>${n?`<span class="lp-n">${n}</span>`:""}</button>`; }).join("")}
     <button class="lp-zona2 nueva" onclick="nuevaZona()"><span>＋</span><b>Nueva zona</b></button></div>
   <button class="lp-faltan" onclick="LPfaltan()"><b>Tareas que quizá faltan</b><small>${faltan().length ? `${faltan().length} ideas: filtros, goma de la lavadora, almohadas…` : "Las tenéis todas"}</small><i>›</i></button>
-  <div class="lp-aviso"><div><b>🔔 Avisarme cuando una zona baje del 70%</b><small>Os llega un solo aviso con todas las que bajen, una vez por bajada (de 10 a 20 h).</small></div><button class="lp-sw${av?" on":""}" onclick="LPaviso()" role="switch" aria-checked="${!!av}" aria-label="Avisarme cuando una zona necesite cariño"><i></i></button></div>
+  <div class="lp-aviso"><div><b>🔔 Avisarnos cada día a las 19:00</b><small>Un solo aviso a las dos con lo que más falta hace ese día.</small></div><button class="lp-sw${av?" on":""}" onclick="LPaviso()" role="switch" aria-checked="${!!av}" aria-label="Aviso diario de limpieza"><i></i></button></div>
   <div class="muted" style="text-align:center;font-size:.78rem;margin:2px 0 16px">El brillo baja solo con los días. No hace falta hacerlo todo: con 5 minutos ya cuenta 💛</div>`;
 };
-window.LPaviso = () => { S.zonasAviso = S.zonasAviso === false; guardar(); pintar(); toast(S.zonasAviso ? "🔔 Os aviso cuando una zona baje del 70%" : "🔕 Sin avisos de limpieza"); };
+window.LPaviso = () => { S.zonasAviso = S.zonasAviso === false; guardar(); pintar(); toast(S.zonasAviso ? "🔔 Os aviso cada día a las 19:00" : "🔕 Sin avisos de limpieza"); };
 /* el servidor necesita saber cuándo se hizo cada cosa para calcular el brillo con la app cerrada */
 function syncZonas(){ try{ const srv = (window.VYA_CONFIG||{}).push; if(!srv) return;
   const datos = { aviso: S.zonasAviso !== false, zonas:(S.zonas||[]).slice(0,30).map(z=>({ id:String(z.id).slice(0,40), e:String(z.emoji||"").slice(0,8), n:String(z.nombre||"").slice(0,40) })),
-    micro:(S.micro||[]).slice(0,200).map(m=>({ z:String(m.zona).slice(0,40), c:+m.cada||7, u:m.ultima||m.ini||"" })) };
+    micro:(S.micro||[]).slice(0,200).map(m=>({ z:String(m.zona).slice(0,40), c:+m.cada||7, u:m.ultima||m.ini||"", t:String(m.t||"").slice(0,60), min:minDe(m), ...(m.no===hoy()?{ no:m.no }:{}) })) };
   const firma = JSON.stringify(datos); if(localStorage.getItem("vachi-zonas-sync")===firma) return;
   fetch(srv+"/zonas", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:(window.VYA_CONFIG||{}).codigoHogar||"vale-y-achi", tz: Intl.DateTimeFormat().resolvedOptions().timeZone, hoy: hoy(), ...datos }) })
     .then(r=>{ if(r.ok) localStorage.setItem("vachi-zonas-sync", firma); }).catch(()=>{}); }catch(e){} }

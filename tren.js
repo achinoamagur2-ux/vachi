@@ -35,7 +35,7 @@ function servidor(){ const t = S.tren; if(!SRV() || !t || !t.ini) return; fetch(
 
 /* ================= Sonido: raíles, viento, silbato y una cajita de música ================= */
 const Son = (()=>{ let c = null, m = null, tac = 0, vel = 0, clima = null, base = null, apaga = 0, mudo = false;
-  const pref = () => { try{ return JSON.parse(localStorage.getItem("vachi-sonido")) || {}; }catch(e){ return {}; } };
+  const pref = () => { try{ return JSON.parse(localStorage.getItem("vachi-sonido")) || {}; }catch(e){ return {}; } }; let cine = false;
   function ruido(seg){ const b = c.createBuffer(1,c.sampleRate*seg,c.sampleRate), x = b.getChannelData(0); let u = 0; for(let i=0;i<x.length;i++){ u = (u+.02*(Math.random()*2-1))/1.02; x[i] = u*3.2; } const k = c.sampleRate*.05|0; for(let i=0;i<k;i++){ const t = i/k; x[i] = x[i]*t + x[x.length-k+i]*(1-t); } return b; }
   const bucle = (tipo,f,q,g0)=>{ const s = c.createBufferSource(), f1 = c.createBiquadFilter(), g = c.createGain(); s.buffer = Son.buf || (Son.buf = ruido(4)); s.loop = true; s.loopEnd = 3.95; f1.type = tipo; f1.frequency.value = f; f1.Q.value = q; g.gain.value = g0; s.connect(f1).connect(g).connect(m); s.start(); return { f:f1, g, s }; };
   const golpe = (f,t,d,v,tipo="sine",gl=0)=>{ if(!c) return; const o = c.createOscillator(), g = c.createGain(), a = c.currentTime+t; o.type = tipo; o.frequency.setValueAtTime(f,a); if(gl) o.frequency.exponentialRampToValueAtTime(f*gl,a+d); g.gain.setValueAtTime(.0001,a); g.gain.linearRampToValueAtTime(v,a+.012); g.gain.exponentialRampToValueAtTime(.0001,a+d); o.connect(g).connect(m); o.start(a); o.stop(a+d+.05); };
@@ -53,15 +53,17 @@ const Son = (()=>{ let c = null, m = null, tac = 0, vel = 0, clima = null, base 
     /* se pide al abrir el billete, para que esté lista al subir */
     trae(p){ if(!MUS[p.id] || (mId===p.id && mTrae)) return; mId = p.id; mBuf = null; mTrae = fetch(`tren-musica/${p.id}.mp3?v=${MUS[p.id][2]}`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>{ mTrae = null; return null; }); },
     /* cada corte de la película: empieza la música o, si se ha desfasado (por "Ir más rápido"), la recoloca al llegar */
-    banda(q){ enPeli = q in DON; if(!c) return; if(q==="cristal"){ mG.gain.setTargetAtTime(.72,c.currentTime,.9); return; } if(!enPeli) return; const pos = DON[q]; if(!mS && !mPide) toca(pos); else if(q==="llegada"){ const va = mS ? c.currentTime-mCero : mPide.pos+c.currentTime-mPide.t; if(Math.abs(va-pos)>.12) toca(pos); } },
+    banda(q){ if(cine || Pel.on) return; enPeli = q in DON; if(!c) return; if(q==="cristal"){ mG.gain.setTargetAtTime(.72,c.currentTime,.9); return; } if(!enPeli) return; const pos = DON[q]; if(!mS && !mPide) toca(pos); else if(q==="llegada"){ const va = mS ? c.currentTime-mCero : mPide.pos+c.currentTime-mPide.t; if(Math.abs(va-pos)>.12) toca(pos); } },
+    /* con vídeo: calla mientras dura la película y entra en la parte del vagón al acabar */
+    cine(q){ cine = q; }, vagon(){ cine = false; enPeli = false; if(!c || !MUS[mId]) return; mG.gain.setValueAtTime(.0001,c.currentTime); mG.gain.linearRampToValueAtTime(.72,c.currentTime+2.5); toca(MUS[mId][0]); },
     /* a dormir: la música se va apagando y queda solo el tren */
     nana(){ if(!c || !mG) return; const t = c.currentTime, g = mG.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(.24,t+8); g.setValueAtTime(.24,t+45); g.linearRampToValueAtTime(0,t+100); },
     get musica(){ return mS ? c.currentTime-mCero : -1; },
     abre(){ const p = pref(); if(p.son===false) mudo = true; if(c){ c.resume().catch(()=>{}); return; } const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return; try{ c = new AC(); m = c.createGain(); m.gain.value = 0; { const k = c.createDynamicsCompressor(); k.threshold.value = -8; k.ratio.value = 4; m.connect(k).connect(c.destination); mG = c.createGain(); mG.gain.value = 1; mG.connect(m); descifra(); } base = { rail:bucle("lowpass",140,.6,0), viento:bucle("bandpass",420,.7,0), clima:bucle("highpass",1800,.3,0) }; m.gain.linearRampToValueAtTime(mudo?0:(p.vol||.6), c.currentTime+1.6); }catch(e){ c = null; } },
     get mudo(){ return mudo; }, alterna(){ mudo = !mudo; if(c){ m.gain.cancelScheduledValues(c.currentTime); m.gain.setTargetAtTime(mudo?0:(pref().vol||.6), c.currentTime, .15); } return mudo; },
-    pon(p){ clima = p ? p.clima : null; if(!c) return; const t = c.currentTime, g = clima==="lluvia" ? .34 : p && ["mar","costa"].includes(p.suelo) ? .1 : clima==="nieve" ? .03 : 0; base.clima.g.gain.setTargetAtTime(g,t,1.2); base.clima.f.frequency.setTargetAtTime(clima==="lluvia"?1500:600,t,1); },
+    pon(p){ if(cine) return; clima = p ? p.clima : null; if(!c) return; const t = c.currentTime, g = clima==="lluvia" ? .34 : p && ["mar","costa"].includes(p.suelo) ? .1 : clima==="nieve" ? .03 : 0; base.clima.g.gain.setTargetAtTime(g,t,1.2); base.clima.f.frequency.setTargetAtTime(clima==="lluvia"?1500:600,t,1); },
     /* se llama en cada fotograma con la velocidad del tren (0–1) */
-    late(dt, v){ vel = v; if(!c || c.state!=="running") return; const t = c.currentTime; const q = enPeli?.24:1; base.rail.g.gain.setTargetAtTime((.06+v*.5)*q,t,.3); base.viento.g.gain.setTargetAtTime(v*.1*q,t,.4);
+    late(dt, v){ if(Pel.on) v = .5; if(cine) v = 0; vel = v; if(!c || c.state!=="running") return; const t = c.currentTime; const q = enPeli?.24:1; base.rail.g.gain.setTargetAtTime((.06+v*.5)*q,t,.3); base.viento.g.gain.setTargetAtTime(v*.1*q,t,.4);
       if(v>.04){ tac -= dt*(.35+v*.65); if(tac<=0){ tac = .86; golpe(92,0,.09,.2*v+.04,"triangle",.6); golpe(78,.13,.1,.17*v+.03,"triangle",.6); } }
       if(mS){ const [V,F] = MUS[mId]; if(t>mCero+F-1.2){ mS = fuente(mCero+F,V,0); mCero += F-V; } } },
     silbato(){ if(!c) return; for(const [f,v] of [[466,.05],[587,.045],[698,.035]]){ golpe(f,0,.5,v,"triangle"); golpe(f,.62,1.5,v,"triangle",.97); } },
@@ -69,15 +71,49 @@ const Son = (()=>{ let c = null, m = null, tac = 0, vel = 0, clima = null, base 
     baja(seg){ if(c) m.gain.setTargetAtTime(0.0001, c.currentTime, seg/4); }, cierra(){ if(!c) return; const x = c; c = null; enPeli = false; mS = mBuf = mPide = mG = mTrae = null; mId = ""; Son.buf = null; tac = 0; mudo = false; try{ m.gain.setTargetAtTime(0,x.currentTime,.15); }catch(e){} setTimeout(()=>x.close().catch(()=>{}),700); }, pausa(s){ if(c) s ? c.suspend() : c.resume(); } };
 })();
 
+/* ================= Los episodios en vídeo =================
+   (Achi, 28–30 dic) Cada destino con vídeo se ve como una película de una sola toma, con Vale, Achi y el invitado de muñecas de lana.
+   VID[id] = versión de tren-video/<id>.mp4 (el viaje, con su sonido) y <id>-vagon.mp4 (el compartimento en bucle, de fondo mientras hablan).
+   Un destino sin vídeo, o si el vídeo no arranca, usa el viaje dibujado de siempre. */
+const VID = {"valparaiso":"5aa2dbab"};
+const Pel = (()=>{ let v = null, b = null, id = "", us = [], bl = {}, on = false;
+  const dir = (i,q="")=>`tren-video/${i}${q}.mp4?v=${VID[i]}`;
+  const nuevo = (q,cl)=>{ const e = document.createElement("video"); e.className = "trn-vid "+cl; e.playsInline = true; e.setAttribute("playsinline",""); e.setAttribute("webkit-playsinline",""); e.preload = "auto"; e.disablePictureInPicture = true; e.src = bl[q] || dir(id,q); return e; };
+  const baja = (i,q)=>fetch(dir(i,q)).then(r=>r.ok?r.blob():null).then(x=>{ if(!x || id!==i) return; const u = URL.createObjectURL(x.type?x:new Blob([x],{ type:"video/mp4" })); us.push(u); bl[q] = u; }).catch(()=>{});
+  return { hay:p=>!!VID[p.id], get on(){ return on; }, get v(){ return v; },
+    /* se baja al abrir el billete; si se sube antes de que acabe, se ve mientras llega */
+    trae(p){ if(!VID[p.id] || id===p.id) return; id = p.id; baja(id,"").then(()=>baja(p.id,"-vagon")); },
+    /* tiene que llamarse dentro del toque, o el iPhone no deja sonar. Devuelve true si la película se ha visto (o saltado) */
+    pon(caja){ on = true; v = nuevo("","ver"); const p = pref(); v.muted = Son.mudo; try{ v.volume = Math.min(1,(p.vol||.6)*1.5); }catch(e){} caja.insertBefore(v,caja.querySelector(".trn-top")); const pl = v.play(); if(pl && pl.catch) pl.catch(()=>{});
+      return new Promise(res=>{ const e = v; let ult = 0, quieto = 0, ya = false; const fin = ok=>{ if(ya) return; ya = true; clearInterval(tm); res(ok); };
+        e.addEventListener("ended",()=>fin(true)); e.addEventListener("error",()=>fin(ult>2)); e.salta = ()=>fin(true);
+        const tm = setInterval(()=>{ if(!e.isConnected){ fin(false); return; } if(document.hidden) return; if(e.currentTime>ult+.05){ ult = e.currentTime; quieto = 0; return; } quieto += .5; if(quieto>=(ult?14:9)) fin(ult>2); else if(e.paused && quieto%1===0) e.play().catch(()=>{}); },500); }); },
+    /* el compartimento de fondo, en bucle y sin sonido */
+    vagon(caja){ if(b) return; b = nuevo("-vagon","fondo"); b.muted = true; b.loop = true; caja.insertBefore(b,v||caja.querySelector(".trn-top")); const pl = b.play(); if(pl && pl.catch) pl.catch(()=>{}); },
+    acaba(){ if(!v) return; const e = v; v = null; e.classList.remove("ver"); const g = setInterval(()=>{ try{ e.volume = Math.max(0,e.volume-.12); }catch(x){} },60); setTimeout(()=>{ clearInterval(g); e.pause(); e.remove(); },900); },
+    calla(m){ if(v) v.muted = m; }, pausa(s){ [v,b].forEach(e=>{ if(e) s ? e.pause() : e.play().catch(()=>{}); }); },
+    quita(){ on = false; [v,b].forEach(e=>{ if(e){ e.pause(); e.removeAttribute("src"); e.load(); e.remove(); } }); v = b = null; us.forEach(u=>URL.revokeObjectURL(u)); us = []; bl = {}; id = ""; } };
+})();
+const pref = () => { try{ return JSON.parse(localStorage.getItem("vachi-sonido")) || {}; }catch(e){ return {}; } };
+async function pelicula(){ const c = corre, caja = document.querySelector("#trn .trn-in"), k = $id("trnC"); panel(`<button class="trn-lnk" id="trnPr">Saltar hasta el compartimento</button>`,"trn-mapa trn-cine");
+  Z.tapa = 1; const vista = Pel.pon(caja); $id("trnPr").onclick = ()=>Pel.v && Pel.v.salta();
+  let paso = 0; const e = Pel.v, tit = (h,cl="")=>{ k.className = "trn-cartel "+cl; k.innerHTML = h; void k.offsetWidth; k.classList.add("ver"); };
+  e.addEventListener("timeupdate",()=>{ if(Pel.v!==e) return; const t = e.currentTime; if(paso===0 && t>9.5){ paso = 1; tit(`<small>${P.b} ${esc(P.p)}</small><b>${esc(P.c)}</b><span>Allí son las ${horaAlli(P)}</span>`); } else if(paso===1 && t>15){ paso = 2; k.classList.remove("ver"); } else if(paso===2 && t>57.5){ paso = 3; tit(`<small>Esta noche sube</small><b>${esc(P.q.nom)}</b>`,"trn-credito"); } else if(paso===3 && t>62){ paso = 4; k.classList.remove("ver"); } });
+  const ok = await vista; if(!sigue(c)) return true; k.classList.remove("ver"); panel("");
+  if(!ok){ Pel.quita(); Z.tapa = 0; return false; }
+  Pel.vagon(caja); Z.viaja(P,false,()=>{}); if(Z.viaje) Z.viaje.prisa = 1; Pel.acaba(); Son.vagon(); await espera(1300); if(!sigue(c)) return true;
+  if(vuelta(n0)>1) await di([[P.q.nom,"¡Otra vez vosotras! Sentaos, que esto ya lo conocéis, pero hoy lo cuento mejor."]],c);
+  await di(P.h.map(l=>[P.q.nom,l]),c); if(sigue(c)) pregunta(c); return true; }
+
 /* ================= La pantalla ================= */
 let Z = null, n0 = 0, P = null, fin = null, wl = null, tmDor = 0, corre = 0, conHist = false;
 const sigue = c => c===corre && $id("trn");
 function monta(P0){ document.body.insertAdjacentHTML("beforeend",`<div id="trn" class="trn" role="dialog" aria-modal="true" aria-label="Tren nocturno"><div class="trn-in"><canvas id="trnCv"></canvas><div class="trn-top"><button class="trn-b" id="trnX" aria-label="Salir del tren">✕</button><span></span><button class="trn-b" id="trnS" aria-label="Sonido">🔊</button></div><div class="trn-cartel" id="trnC"></div><div class="trn-panel" id="trnP" aria-live="polite"></div><div class="trn-negro" id="trnN"></div></div></div>`);
-  Son.trae(P);
-  document.documentElement.classList.add("trn-abre"); $id("trnX").onclick = cierraTren; $id("trnS").onclick = e=>{ e.currentTarget.textContent = Son.alterna() ? "🔇" : "🔊"; }; Z = An.crea($id("trnCv"),{ p:P0, hora:()=>{ const a = partes(zona()); return [a.h,a.m]; }, late:(dt,v)=>Son.late(dt,v), rotulo, son:(q,p)=>q==="pon"?Son.pon(p):q==="plano"?Son.banda(p):q==="tic"?Son.toque():q==="tunel"?0:Son[q] && Son[q]() }); Z.balda = balda(); Z.arranca(); cargaMundo().then(()=>mundo()); window._trZ = Z; window._trSon = Son; addEventListener("resize",medir); addEventListener("keydown",tecla); document.addEventListener("visibilitychange",oculta); try{ history.pushState({ tren:1 },""); conHist = true; }catch(e){} }
+  Son.trae(P); Pel.trae(P);
+  document.documentElement.classList.add("trn-abre"); $id("trnX").onclick = cierraTren; $id("trnS").onclick = e=>{ e.currentTarget.textContent = Son.alterna() ? "🔇" : "🔊"; Pel.calla(Son.mudo); }; Z = An.crea($id("trnCv"),{ p:P0, hora:()=>{ const a = partes(zona()); return [a.h,a.m]; }, late:(dt,v)=>Son.late(dt,v), rotulo:(b,s)=>{ if(!Pel.on) rotulo(b,s); }, son:(q,p)=>Pel.on?0:q==="pon"?Son.pon(p):q==="plano"?Son.banda(p):q==="tic"?Son.toque():q==="tunel"?0:Son[q] && Son[q]() }); Z.balda = balda(); Z.arranca(); cargaMundo().then(()=>mundo()); window._trZ = Z; window._trSon = Son; addEventListener("resize",medir); addEventListener("keydown",tecla); document.addEventListener("visibilitychange",oculta); try{ history.pushState({ tren:1 },""); conHist = true; }catch(e){} }
 const rotulo = (b,s="")=>{ const k = $id("trnC"); if(!k) return; if(!b){ k.classList.remove("ver"); return; } k.className = "trn-cartel trn-credito"; k.innerHTML = `${s?`<small>${esc(s)}</small>`:""}<b>${esc(b)}</b>`; void k.offsetWidth; k.classList.add("ver"); const v = document.querySelector("#trnP .trn-via"); if(v) v.classList.add("fin"); };
-const medir = ()=>Z && Z.medir(), tecla = e=>{ if(e.key==="Escape") cierraTren(); }, oculta = ()=>{ Son.pausa(document.hidden && !(Z && Z.dormir)); };
-function desmonta(){ corre++; clearTimeout(tmDor); if(!$id("trn")) return; Z.cierra(); Z = null; Son.cierra(); try{ wl && wl.release(); }catch(e){} wl = null; removeEventListener("resize",medir); removeEventListener("keydown",tecla); document.removeEventListener("visibilitychange",oculta); $id("trn").remove(); document.documentElement.classList.remove("trn-abre"); try{ pintar(); }catch(e){} }
+const medir = ()=>Z && Z.medir(), tecla = e=>{ if(e.key==="Escape") cierraTren(); }, oculta = ()=>{ Son.pausa(document.hidden && !(Z && Z.dormir)); Pel.pausa(document.hidden || !!document.querySelector(".trn-noche")); };
+function desmonta(){ corre++; clearTimeout(tmDor); if(!$id("trn")) return; Pel.quita(); Z.cierra(); Z = null; Son.cierra(); try{ wl && wl.release(); }catch(e){} wl = null; removeEventListener("resize",medir); removeEventListener("keydown",tecla); document.removeEventListener("visibilitychange",oculta); $id("trn").remove(); document.documentElement.classList.remove("trn-abre"); try{ pintar(); }catch(e){} }
 function cierraTren(){ if(conHist){ conHist = false; history.back(); setTimeout(desmonta,60); } else desmonta(); }
 addEventListener("popstate",()=>{ if($id("trn")){ conHist = false; desmonta(); } });
 const panel = (h,c="")=>{ const p = $id("trnP"); if(!p) return null; p.className = "trn-panel "+c; p.innerHTML = h; void p.offsetWidth; p.classList.add("ver"); return p; };
@@ -87,7 +123,7 @@ const hechas = ()=>Object.keys((S.tren||{}).r||{}).map(Number).filter(n=>reg(n,"
 window.TRsubir = n => { if(!yoQ()){ elegirPersona(); return; } const h = noche(); if(h==null){ ir("tren"); return; } if(n==null) n = h; if(n<0){ toast(`🚂 El tren sale a las ${HORA}:00. Falta ${falta()}`); return; } if($id("trn")) return; if(document.querySelector("dialog[open]")) cerrar();
   n0 = n; P = par(n); corre++; monta(n ? par(n-1) : P); const f = fechaNoche(n), v = vuelta(n);
   panel(`<div class="trn-bill"><div class="trn-bill-a"><small>BILLETE DE NOCHE · Nº ${n+1}${v>1?` · ${v}ª VUELTA`:""}</small><b>${esc(P.c)} <i>${P.b}</i></b><span>${esc(P.p)} · ${f.toLocaleDateString("es",{ weekday:"long", day:"numeric", month:"long" })}</span></div><div class="trn-bill-b"><span>Pasajera</span><b>${esc(yoQ())}</b><small>Ventanilla</small></div></div><button class="trn-go" id="trnGo">Subir al tren</button>`,"trn-anden");
-  $id("trnGo").onclick = ()=>{ Son.abre(); Son.pon(Z.E.p); Son.silbato(); viaja(); }; };
+  $id("trnGo").onclick = async()=>{ const c = corre; if(Pel.hay(P)){ Son.cine(true); Son.abre(); if(await pelicula()) return; if(!sigue(c)) return; Son.cine(false); } Son.abre(); Son.pon(Z.E.p); Son.silbato(); viaja(); }; };
 const espera = ms => new Promise(r=>setTimeout(r,ms));
 async function viaja(){ const c = corre, N0 = $id("trnN"), de = n0 ? par(n0-1) : null; panel(""); await new Promise(r=>Z.embarca(r)); if(!sigue(c)) return; N0.classList.add("ver"); await espera(260); if(!sigue(c)) return; N0.classList.remove("ver");
   if(de){ let x1 = X(de.lon), x2 = X(P.lon); if(x2-x1>500) x1 += 1000; else if(x1-x2>500) x2 += 1000; Z.ruta = { x1, y1:Y(de.lat), x2, y2:Y(P.lat), de:de.c, a:P.c, tierra:tierra?new Path2D(tierra):null }; }
@@ -111,7 +147,7 @@ function almohada(c){ const o = laOtra(yoQ()), ro = reg(n0,o)||{}, mia = (reg(n0
   $id("trnGo").onclick = ()=>{ const v = $id("trnNo").value.trim(); if(v!==mia) anota(n0,{ nota:v }); buenas(c); }; }
 function buenas(c){ Z.luzO = .55; const h = noche(), ult = n0===h; panel(`<p class="trn-pide">${ult?`Mañana a las ${HORA}:00, <b>otro sitio</b>.`:"Una parada más en vuestro mapa."}</p><button class="trn-go" id="trnD">🌙 Dormir con el tren</button><div class="trn-min">${[10,20,40].map(m=>`<button data-m="${m}" class="${m===20?"on":""}">${m} min</button>`).join("")}</div><button class="trn-lnk" id="trnGo">Bajar del tren</button>`,"trn-buenas"); let min = 20; const p = $id("trnP"); p.querySelectorAll("[data-m]").forEach(b=>b.onclick = ()=>{ min = +b.dataset.m; p.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b)); }); $id("trnGo").onclick = cierraTren; $id("trnD").onclick = ()=>duerme(min); }
 /* el tren sigue rodando con la luz apagada; la pantalla se queda casi negra y no se bloquea hasta el final */
-async function duerme(min){ Son.silbato(); Son.nana(); Z.duerme(); panel(`<p class="trn-pide">Buenas noches, ${esc(yoQ())}.<br><small>El sonido se apaga solo en ${min} minutos. Deja la app abierta.</small></p>`,"trn-buenas"); try{ wl = await navigator.wakeLock.request("screen"); }catch(e){} const t = $id("trn"); if(!t) return; const c = corre, osc = ()=>{ if(sigue(c)) t.classList.add("trn-noche"); }; let to = setTimeout(osc,9000); t.addEventListener("pointerdown",()=>{ t.classList.remove("trn-noche"); clearTimeout(to); to = setTimeout(osc,8000); });
+async function duerme(min){ Son.silbato(); Son.nana(); Z.duerme(); panel(`<p class="trn-pide">Buenas noches, ${esc(yoQ())}.<br><small>El sonido se apaga solo en ${min} minutos. Deja la app abierta.</small></p>`,"trn-buenas"); try{ wl = await navigator.wakeLock.request("screen"); }catch(e){} const t = $id("trn"); if(!t) return; const c = corre, osc = ()=>{ if(sigue(c)){ t.classList.add("trn-noche"); setTimeout(()=>{ if(t.classList.contains("trn-noche")) Pel.pausa(true); },5200); } }; let to = setTimeout(osc,9000); t.addEventListener("pointerdown",()=>{ t.classList.remove("trn-noche"); Pel.pausa(false); clearTimeout(to); to = setTimeout(osc,8000); });
   tmDor = setTimeout(()=>{ if(!sigue(c)) return; Son.baja(24); setTimeout(()=>{ if(sigue(c)) cierraTren(); },26000); },min*60000); }
 
 /* ================= Mapa de la ruta ================= */
@@ -156,6 +192,7 @@ const st = document.createElement("style"); st.textContent = `
 .trn button{box-shadow:none}.trn-top{position:absolute;z-index:4;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between}
 .trn .trn-b{width:44px;height:44px;border-radius:50%;padding:0;background:rgba(20,10,40,.6);color:var(--b);font-size:1rem}
 .trn-negro{position:absolute;inset:0;background:var(--ne);opacity:0;pointer-events:none;transition:opacity .35s;z-index:3}.trn-negro.ver{opacity:1}
+.trn-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05070d;opacity:0;transition:opacity .8s;z-index:0}.trn-vid.ver,.trn-vid.fondo{opacity:1}.trn-vid.fondo{transition:none}.trn-vid.fondo~.trn-panel{background:linear-gradient(transparent,rgba(6,8,18,.62) 45%,rgba(6,8,18,.85))}
 .trn-cartel{position:absolute;z-index:2;left:44px;right:44px;top:19%;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .9s cubic-bezier(.2,.9,.25,1);pointer-events:none;text-shadow:0 2px 16px var(--n0),0 0 4px var(--n0)}.trn-cartel.ver{opacity:1;transform:none}
 .trn-cartel small{display:block;font-weight:700;font-size:.9rem}.trn-cartel b{display:block;font:700 clamp(2rem,10vw,2.9rem)/1 Fredoka,system-ui;margin:4px 0 6px;text-wrap:balance}.trn-cartel span{color:var(--or);font-weight:700;font-size:.92rem}
 .trn-panel{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:0 18px calc(20px + env(safe-area-inset-bottom));min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;opacity:0;transform:translateY(14px)}.trn-panel.ver{opacity:1;transform:none;transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.25,1)}

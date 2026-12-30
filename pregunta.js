@@ -41,6 +41,7 @@ const REAC = ["❤️","😂","🥹","🔥","🤗"];
 /* Orden fijo y barajado: el mismo para las dos */
 const ORDEN = (()=>{ const a = PREGUNTAS.map((_,i)=>i); let s = 20241216; for(let i=a.length-1;i>0;i--){ s = (s*1103515245+12345)%2147483648; const j = s%(i+1); [a[i],a[j]] = [a[j],a[i]]; } return a; })();
 const preguntaDe = f => { const n = Math.floor(new Date(f+"T12:00").getTime()/864e5); return PREGUNTAS[ORDEN[((n%ORDEN.length)+ORDEN.length)%ORDEN.length]]; };
+window.PQde = preguntaDe;
 const priv = () => { try{ return JSON.parse(localStorage.getItem(LPRIV)) || {}; }catch(e){ return {}; } };
 const resp = (f,p) => ((S.respuestas||{})[f]||{})[p];
 const yoA = () => { try{ return yo }catch(e){ return "" } };

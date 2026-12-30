@@ -319,9 +319,7 @@ function ponerDeco(){
 }
 setInterval(ponerDeco, 1500);
 // stickers en la puerta de la nevera
-const POS = [[22,18,-8],[150,26,10],[34,120,6],[170,150,-6],[90,70,4],[140,250,-10],[30,230,8],[180,90,-4],[80,190,12]];
-function stickersHTML(){ const st = ((S.deco||{}).stickers||[]); if(!st.length) return "";
-  return `<div class="fi-nev-st">${st.map((id,i)=>{ const [x,y,r] = POS[i%POS.length]; return `<span style="left:${x}px;top:${y}px;transform:rotate(${r}deg)">${stickerSVG(id, 1)}</span>`; }).join("")}</div>`; }
+window.FIsticker = stickerSVG; // los pega nevera3d.js, y se pueden mover
 
 /* ---------- vales canjeables ---------- */
 function misVales(y){
@@ -392,9 +390,6 @@ document.addEventListener("DOMContentLoaded", ()=>{
   V.juegos = () => { let h = bj(); const y = yoA() || "Achi";
     const bloque = `<button class="fi-tile" onclick="ir('tiendita')"><span class="fi-tile-toldo"></span><span class="fi-tile-m">🪙</span><span class="grow"><b>${saldo(y)} fichas</b><small>La tiendita: armario, combate, cartas y decoración</small></span><i>›</i></button>${marcadorHTML()}`;
     const k = h.indexOf('<button class="pl-tile"'); return k>=0 ? h.slice(0,k) + bloque + h.slice(k) : bloque + h; };
-  const bn = V.nevera;
-  if(bn) V.nevera = () => { const h = bn(); const marca = `<div class="puerta n"`; const i = h.indexOf(marca); if(i<0) return h;
-    const j = h.indexOf('<div class="manilla"></div>', i); if(j<0) return h; const k = j + '<div class="manilla"></div>'.length; return h.slice(0,k) + stickersHTML() + h.slice(k); };
   const bm = V.mas;
   if(bm) V.mas = () => bm().replace('<div class="grid2">', `<div class="grid2"><button class="tile fi-tile-mas" onclick="ir('tiendita')"><span>🛍️</span><b>La tiendita</b><small>${saldo(yoA()||"Achi")} 🪙 fichas</small></button>`);
   ponerDeco();
@@ -420,7 +415,7 @@ body.marco-luces .vivo .esc,.fi-marco-prev.marco-luces .esc{border:5px dotted #f
 body.marco-neon .vivo .esc,.fi-marco-prev.marco-neon .esc{border:2px solid #7ff0ff;box-shadow:0 0 10px #7ff0ff,0 0 22px #7C5CFF,inset 0 0 10px #7ff0ff;animation:fi-neon 3s infinite}
 @keyframes fi-neon{0%,92%,100%{opacity:1}94%{opacity:.6}96%{opacity:1}97%{opacity:.7}}
 /* stickers en la nevera */
-.fi-nev-st{position:absolute;inset:0;pointer-events:none;z-index:2}.fi-nev-st span{position:absolute;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+
 /* tienda */
 .fi-puesto{position:relative;margin:-4px -4px 10px}
 .fi-puesto-svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 22px rgba(240,80,140,.2))}

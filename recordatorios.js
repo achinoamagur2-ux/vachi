@@ -33,7 +33,7 @@ V.recordatorios = () => {
     ${k<=0?`<button class="small" onclick="hechoRec('${r.id}')">✓</button><button class="small ghost" onclick="posponerRec('${r.id}')" title="Mañana">⏭</button>`:`<button class="small ghost" onclick="hechoRec('${r.id}')">✓</button>`}</div>`; };
   const sec = (t, l) => l.length ? `<div class="card"><h2>${t}</h2>${l.map(fila).join("")}</div>` : "";
   return `
-  <div class="rc-hero"><div><small>Recordatorios</small><b>${ya.length?`${ya.length} para hoy`:"Nada para hoy ✨"}</b><span>${SERVIDOR?"Os aviso a las 9:00 del día que toque 🔔":"Las notificaciones se activan al publicar con el servidor de avisos"}</span></div><button onclick="formRecordatorio()">＋</button></div>
+  <div class="rc-hero"><div><small>Recordatorios</small><b>${ya.length?`${ya.length} para hoy`:"Nada para hoy ✨"}</b><span>${SERVIDOR?"Os aviso a las 9:30 del día que toque 🔔":"Las notificaciones se activan al publicar con el servidor de avisos"}</span></div><button onclick="formRecordatorio()">＋</button></div>
   ${rs.length ? sec("🔔 Hoy y atrasados", ya) + sec("📆 Esta semana", semana) + sec("🗓️ Más adelante", luego)
     : `<div class="card" style="text-align:center"><div style="font-size:2.6rem">⏰</div><h2>Que no se os pase nada</h2><p class="muted">Elige uno para empezar:</p><div class="fe-pres">${PRESETS.map((p,i)=>`<button class="chip" onclick="formRecordatorio(null,${i})">${p[0]} ${p[1]}</button>`).join("")}</div></div>`}`;
 };

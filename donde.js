@@ -76,8 +76,8 @@ function dibujoMueble(t,w,h){
 }
 
 /* Objetos: emoji automático */
-const OBJ = [["llave","🔑"],["coche","🚗"],["cartera","👛"],["monedero","👛"],["billetera","👛"],["dinero","💶"],["tarjeta","💳"],["casco","🎧"],["auricular","🎧"],["airpod","🎧"],["cargador","🔌"],["cable","🔌"],["enchufe","🔌"],["pasaporte","🛂"],["dni","🪪"],["carnet","🪪"],["documento","📄"],["papeles","📄"],["contrato","📄"],["factura","🧾"],["gafas de sol","🕶️"],["gafa","👓"],["lentilla","👁️"],["medicina","💊"],["pastilla","💊"],["ibuprofeno","💊"],["paracetamol","💊"],["tirita","🩹"],["termometro","🌡️"],["pila","🔋"],["bateria","🔋"],["powerbank","🔋"],["tijera","✂️"],["cinta","📎"],["celo","📎"],["boli","🖊️"],["lapiz","✏️"],["libreta","📓"],["cuaderno","📓"],["libro","📚"],["linterna","🔦"],["herramienta","🧰"],["destornillador","🪛"],["martillo","🔨"],["taladro","🔧"],["paraguas","☂️"],["mando","📺"],["consola","🎮"],["portatil","💻"],["ordenador","💻"],["tablet","📱"],["ipad","📱"],["movil","📱"],["telefono","📱"],["camara","📷"],["reloj","⌚"],["anillo","💍"],["joya","💍"],["collar","📿"],["pendiente","💎"],["maquillaje","💄"],["pintalabios","💄"],["perfume","🧴"],["crema","🧴"],["protector","🧴"],["cepillo","🪥"],["peine","🪮"],["secador","💨"],["plancha","🔥"],["bufanda","🧣"],["guante","🧤"],["gorro","🧢"],["gorra","🧢"],["zapatilla","👟"],["zapato","👞"],["bota","🥾"],["chaqueta","🧥"],["abrigo","🧥"],["camiseta","👕"],["ropa","👕"],["bañador","🩱"],["bikini","👙"],["sabana","🛏️"],["toalla","🧺"],["manta","🛋️"],["vela","🕯️"],["mechero","🔥"],["regalo","🎁"],["bolsa","🛍️"],["mochila","🎒"],["maleta","🧳"],["bolso","👜"],["costura","🧵"],["aguja","🪡"],["hilo","🧵"],["pegamento","🧪"],["bombilla","💡"],["alargador","🔌"],["router","📡"],["wifi","📡"],["contraseña","🔐"],["pin","🔐"],["mascarilla","😷"],["tupper","🥡"],["termo","🧉"],["botella","🍶"],["yoga","🧘"],["esterilla","🧘"],["pesa","🏋️"],["bici","🚲"],["casco de bici","⛑️"],["raqueta","🎾"],["pala","🎾"],["pelota","⚽"],["juego","🎲"],["puzzle","🧩"],["foto","🖼️"],["album","📔"],["pendrive","💾"],["usb","💾"],["disco","💽"],["sello","📮"],["sobre","✉️"],["carta","✉️"],["vino","🍷"],["chocolate","🍫"]];
-const emojiObjeto = n => { const s=sinT(n); for(const [k,e] of OBJ.sort((a,b)=>b[0].length-a[0].length)) if(s.includes(k)) return e; return "📦"; };
+const OBJ = [["billetera","👛"],["audifono","🎧"],["lentes de sol","🕶️"],["lente","👓"],["anteojo","👓"],["celular","📱"],["notebook","💻"],["computador","💻"],["polera","👕"],["poleron","🧥"],["encendedor","🔥"],["remedio","💊"],["parche","🩹"],["aro","💎"],["control","📺"],["llave","🔑"],["coche","🚗"],["cartera","👛"],["monedero","👛"],["billetera","👛"],["dinero","💶"],["tarjeta","💳"],["casco","🎧"],["auricular","🎧"],["airpod","🎧"],["cargador","🔌"],["cable","🔌"],["enchufe","🔌"],["pasaporte","🛂"],["dni","🪪"],["carnet","🪪"],["documento","📄"],["papeles","📄"],["contrato","📄"],["factura","🧾"],["gafas de sol","🕶️"],["gafa","👓"],["lentilla","👁️"],["medicina","💊"],["pastilla","💊"],["ibuprofeno","💊"],["paracetamol","💊"],["tirita","🩹"],["termometro","🌡️"],["pila","🔋"],["bateria","🔋"],["powerbank","🔋"],["tijera","✂️"],["cinta","📎"],["celo","📎"],["boli","🖊️"],["lapiz","✏️"],["libreta","📓"],["cuaderno","📓"],["libro","📚"],["linterna","🔦"],["herramienta","🧰"],["destornillador","🪛"],["martillo","🔨"],["taladro","🔧"],["paraguas","☂️"],["mando","📺"],["consola","🎮"],["portatil","💻"],["ordenador","💻"],["tablet","📱"],["ipad","📱"],["movil","📱"],["telefono","📱"],["camara","📷"],["reloj","⌚"],["anillo","💍"],["joya","💍"],["collar","📿"],["pendiente","💎"],["maquillaje","💄"],["pintalabios","💄"],["perfume","🧴"],["crema","🧴"],["protector","🧴"],["cepillo","🪥"],["peine","🪮"],["secador","💨"],["plancha","🔥"],["bufanda","🧣"],["guante","🧤"],["gorro","🧢"],["gorra","🧢"],["zapatilla","👟"],["zapato","👞"],["bota","🥾"],["chaqueta","🧥"],["abrigo","🧥"],["camiseta","👕"],["ropa","👕"],["bañador","🩱"],["bikini","👙"],["sabana","🛏️"],["toalla","🧺"],["manta","🛋️"],["vela","🕯️"],["mechero","🔥"],["regalo","🎁"],["bolsa","🛍️"],["mochila","🎒"],["maleta","🧳"],["bolso","👜"],["costura","🧵"],["aguja","🪡"],["hilo","🧵"],["pegamento","🧪"],["bombilla","💡"],["alargador","🔌"],["router","📡"],["wifi","📡"],["contraseña","🔐"],["pin","🔐"],["mascarilla","😷"],["tupper","🥡"],["termo","🧉"],["botella","🍶"],["yoga","🧘"],["esterilla","🧘"],["pesa","🏋️"],["bici","🚲"],["casco de bici","⛑️"],["raqueta","🎾"],["pala","🎾"],["pelota","⚽"],["juego","🎲"],["puzzle","🧩"],["foto","🖼️"],["album","📔"],["pendrive","💾"],["usb","💾"],["disco","💽"],["sello","📮"],["sobre","✉️"],["carta","✉️"],["vino","🍷"],["chocolate","🍫"]].sort((a,b)=>b[0].length-a[0].length);
+const emojiObjeto = n => { const s=sinT(n); for(const [k,e] of OBJ) if(k.length<4 ? new RegExp("\\b"+k+"s?\\b").test(s) : s.includes(k)) return e; return "📦"; };
 const FAVS = [["Llaves","🔑"],["Cartera","👛"],["Cascos","🎧"],["Cargador","🔌"],["Pasaporte","🛂"]];
 
 /* ---------- Casa por defecto (se puede cambiar todo) ---------- */
@@ -117,7 +117,36 @@ const habs = () => { casaReal(); return S.casaHabs || (S.casaV2 = true, S.casaHa
 const muebles = () => S.casaMuebles || (S.casaMuebles = casaInicial().muebles);
 const mueble = id => muebles().find(x=>x.id===id);
 const habDe = m => { if(!m) return null; const t=MUEBLES[m.tipo]||{w:1,h:1}, cx=m.x+t.w/2, cy=m.y+t.h/2; return habs().find(h=>cx>=h.x&&cx<=h.x+h.w&&cy>=h.y&&cy<=h.y+h.h) || null; };
-const rutaDe = c => { const m=mueble(c.mueble), h=habDe(m); return [h&&h.nombre, m&&m.nombre].filter(Boolean).join(" › "); };
+/* Sitios que no son un mueble del plano: se guardan como mueble "x:…" */
+const FUERA = { "x:Vale":["🙋‍♀️","Lo tiene Vale"], "x:Achi":["🙋","Lo tiene Achi"], "x:mochila":["🎒","En una mochila o bolso"], "x:coche":["🚗","En el coche"], "x:trabajo":["💼","En el trabajo"], "x:prestado":["🤝","Prestado"], "x:nada":["❔","Sin sitio apuntado"] };
+const FUERA_ELEGIBLES = Object.keys(FUERA).filter(k=>k!=="x:nada");
+const sitioTxt = id => { if(FUERA[id]) return FUERA[id][1]; const m=mueble(id); if(!m) return FUERA["x:nada"][1]; const h=habDe(m); return [h&&h.nombre, m.nombre].filter(Boolean).join(" › "); };
+const rutaDe = c => sitioTxt(c.mueble);
+const sinSitio = c => !FUERA[c.mueble] && !mueble(c.mueble) || c.mueble==="x:nada";
+/* Cambiar una cosa de sitio: recuerda los tres últimos y no arrastra la nota del sitio viejo */
+function ponEn(c,mId,nota){
+  if(c.mueble!==mId){ if(c.mueble && !sinSitio(c)) c.antes=[{m:c.mueble,n:c.nota||"",f:c.fecha||""},...(c.antes||[]).filter(x=>x.m!==c.mueble&&x.m!==mId)].slice(0,3); c.nota=""; }
+  c.mueble=mId; if(nota) c.nota=nota; c.fecha=hoy(); c.por=yo;
+}
+const hace = f => { const n=f?-diasHasta(String(f).slice(0,10)):NaN; return isNaN(n)?"":n<=0?"hoy":n===1?"ayer":n<14?`hace ${n} días`:n<60?`hace ${Math.round(n/7)} semanas`:`hace ${Math.round(n/30)} meses`; };
+const frescura = c => { const h=hace(c.fecha); return h?`Visto ahí ${h}${c.por?` por ${esc(c.por)}`:""}`:""; };
+
+/* ---------- Vida de una petición de ayuda ----------
+   Sin contestar: 3 días en el Inicio de la otra y 7 en la sección.
+   Contestada: en el Inicio hasta que se abre la sección (o 7 días); la respuesta se queda en la sección hasta cerrarla (o 7 días).
+   Así ningún aviso se queda pegado aunque nadie lo toque. */
+const DIA = 864e5, edad = f => { const t=Date.parse(f||""); return isNaN(t)?999:(Date.now()-t)/DIA; };
+const ayudas = () => S.ayudasDonde || (S.ayudasDonde=[]);
+const ayuda = id => ayudas().find(a=>a.id===id);
+const sinResp = a => !a.resp && !a.fin && edad(a.fecha)<7;
+const conResp = a => !!a.resp && !a.fin && edad(a.resp.fecha)<7;
+/* Abrir la sección ya cuenta como verlas, se llegue desde donde se llegue */
+function darPorVistas(){
+  if(!yo || document.visibilityState==="hidden") return;
+  const l=(S.ayudasDonde||[]).filter(a=>a.de===yo&&a.resp&&!a.visto); if(!l.length) return;
+  l.forEach(a=>a.visto=1); guardar();
+}
+function quitarPush(){ try{ navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications&&r.getNotifications()).then(l=>(l||[]).forEach(n=>/^donde-/.test(n.tag)&&n.close())).catch(()=>{}); }catch(e){} }
 
 /* ---------- Estado de la vista ---------- */
 let modo = "ver", busca = "", foco = null, selMueble = null;   // modo: ver | editar | responder
@@ -170,7 +199,7 @@ function puertas(hs){
 /* ---------- Plano SVG ---------- */
 function planoSVG(){
   const W=COLS*C, H=FILAS*C, hs=habs(), ms=muebles();
-  const objetivo = foco ? cosaPorId(foco) : null, mObj = objetivo ? mueble(objetivo.mueble) : null, hObj = habDe(mObj);
+  const mObj = foco ? mueble((cosaPorId(foco)||{}).mueble) : null, objetivo = mObj, hObj = habDe(mObj);
   const entrada = hs.find(h=>h.tipo==="entrada") || hs[0];
   const pat = `<defs>
     <pattern id="p-madera" width="${C}" height="8" patternUnits="userSpaceOnUse"><rect width="${C}" height="8" fill="transparent"/><path d="M0 7.5 H${C}" stroke="#0000000f" stroke-width="1"/><path d="M${C*0.6} 0 v8" stroke="#00000009"/></pattern>
@@ -216,39 +245,98 @@ function planoSVG(){
 /* ---------- Cosas ---------- */
 const cosasDe = id => (S.cosas||[]).filter(c=>c.mueble===id);
 const cosaPorId = id => (S.cosas||[]).find(c=>c.id===id);
-function buscar(q){ q=sinT(q).trim(); if(!q) return []; return (S.cosas||[]).filter(c=>sinT(c.nombre+" "+(c.nota||"")).includes(q)); }
+const VACIAS = new Set("donde esta estan mi mis tu tus el la lo los las un una unos unas de del al en que hay busco buscar encuentro encontrar no se y a he dejado deje puse puesto guarde guardado guardada guardados guardadas".split(" "));
+const raiz = w => w.length>3 ? w.replace(/(es|s|e)$/,"") : w;
+const IGUALES = {};
+["cartera billetera monedero","cascos auriculares audifonos airpods","gafas lentes anteojos","mando control","movil telefono celular","portatil ordenador notebook computador","chaqueta abrigo parka","camiseta polera","sudadera poleron","zapatillas tenis","pastillas medicinas remedios medicamentos","tiritas parches curitas","pendientes aros aretes","pintalabios labial","coche auto carro","mechero encendedor","mochila bolso","celo cinta"].forEach(l=>{ const g=l.split(" ").map(raiz); g.forEach(w=>IGUALES[w]=g[0]); });
+const palabras = s => sinT(s).split(/[^a-z0-9ñ]+/).filter(w=>w&&!VACIAS.has(w)).map(raiz);
+function unaErrata(a,b){ // una letra de más, de menos, cambiada o dos bailadas
+  if(a.length<4||b.length<4||Math.abs(a.length-b.length)>1) return false;
+  let i=0; while(i<a.length&&a[i]===b[i]) i++;
+  return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
+const casa1 = (p,t) => p===t || (p.length>1&&t.startsWith(p)) || (IGUALES[p]&&IGUALES[p]===IGUALES[t]);
+function buscar(q){
+  const ps=palabras(q), l=S.cosas||[]; if(!ps.length) return [];
+  const todas=(f,texto)=>l.filter(c=>{const ts=palabras(texto(c));return ps.every(p=>ts.some(t=>f(p,t)))});
+  const N=c=>c.nombre, D=c=>c.nombre+" "+(c.nota||"");
+  for(const [f,t] of [[casa1,N],[casa1,D],[unaErrata,N],[casa1,c=>D(c)+" "+rutaDe(c)]]){ const r=todas(f,t); if(r.length) return r; }
+  return [];
+}
+/* «llaves en el zapatero», «el cargador está en la mesilla de Vale»: qué cosa y en qué sitios puede ser */
+function frase(q){
+  const m=String(q||"").trim().match(/^(.+?)\s+(?:est[aá]n?\s+)?(?:en|dentro de|encima de|sobre)\s+(.+)$/i); if(!m) return null;
+  const que=m[1].replace(/^\s*(?:(?:he )?(?:dejado|dej[eé]|puse|puesto|guard[eé]|guardado)\s+)?(?:(?:el|la|los|las|mi|mis|un|una)\s+)?/i,"").replace(/\s+(?:est[aá]n?|guardad[oa]s?)$/i,"").trim();
+  const ps=palabras(m[2]); if(!palabras(que).length||!ps.length) return null;
+  const pares=[...muebles().map(x=>{ const h=habDe(x), tm=palabras(x.nombre+" "+MUEBLES[x.tipo].n), th=palabras(h?h.nombre+" "+HABS[h.tipo].n:"");
+      const a=ps.filter(p=>tm.some(t=>casa1(p,t)||unaErrata(p,t))).length, b=ps.filter(p=>!tm.some(t=>casa1(p,t))&&th.some(t=>casa1(p,t))).length; return [x.id, a?a*2+b:b*.5]; }),
+    ...FUERA_ELEGIBLES.filter(k=>k!=="x:Vale"&&k!=="x:Achi").map(k=>[k, ps.some(p=>palabras(FUERA[k][1]).some(t=>casa1(p,t)))?2:0])];
+  const max=Math.max(...pares.map(p=>p[1])); if(max<=0) return null;
+  const ids=pares.filter(p=>p[1]===max).map(p=>p[0]).slice(0,6);
+  const sabe=palabras(sitioTxt(ids[0])), sobra=ps.some(p=>!sabe.some(t=>casa1(p,t)||unaErrata(p,t)));
+  return { que:que.charAt(0).toUpperCase()+que.slice(1), ids, nota:sobra?m[2].trim():"" };
+}
 
 /* ---------- Vista ---------- */
+let orden = "az", todas = false;
+const fila = c => `<button class="dn-item" onclick="dnFoco('${c.id}')"><span>${esc(c.emoji||"📦")}</span><b>${esc(c.nombre)}</b><small>${esc(rutaDe(c))}${c.nota?` · ${esc(c.nota)}`:""}</small></button>`;
+function peticionesHTML(){
+  const otraP = yo ? otra(yo) : "Vale", l = [...(S.ayudasDonde||[])].reverse(), out = [];
+  if(!yo) return "";
+  l.filter(a=>sinResp(a)&&a.de!==yo).forEach(a=>{ const c=cosaIgual(a.que), sabe=c&&!sinSitio(c);
+    out.push(`<div class="dn-sos"><div class="dn-sos-t"><span class="latido">🆘</span><div class="grow"><b>${esc(a.de)} busca: ${esc(a.que)}</b><small>${esc(hace(a.fecha))}${sabe?` · lo último apuntado: ${esc(rutaDe(c))}`:""}</small></div></div>
+      <div class="dn-sos-b">${sabe?`<button onclick="dnSigue('${a.id}')">Sigue ahí 👍</button>`:""}<button onclick="responderAyuda('${a.id}')">${sabe?"Está en otro sitio":"Sé dónde está"}</button><button class="ghost" onclick="noLoHeVisto('${a.id}')">No lo he visto 🤷</button></div></div>`); });
+  l.filter(a=>conResp(a)&&a.de===yo).forEach(a=>{
+    if(a.resp.novisto){ out.push(`<div class="dn-espera"><b>🤷 ${esc(a.resp.por)} tampoco ha visto: ${esc(a.que)}</b>${a.resp.nota?`<small>💭 «${esc(a.resp.nota)}»</small>`:""}<div class="dn-acc"><button onclick="dnAparecio('${a.id}')">¡Ya apareció! 🎉</button><button class="ghost" onclick="dnFin('${a.id}')">Cerrar</button></div></div>`); return; }
+    const c=cosaPorId(a.resp.cosa); if(!c) return;
+    out.push(`<div class="dn-espera dn-resp"><b>${esc(c.emoji||"📍")} ${esc(c.nombre)}: ${esc(rutaDe(c))}</b><small>${c.nota?`${esc(c.nota)} · `:""}te lo dijo ${esc(a.resp.por)} ${esc(hace(a.resp.fecha))}</small><div class="dn-acc"><button onclick="dnFin('${a.id}',1)">¡Lo tengo! 🎉</button>${mueble(c.mueble)?`<button class="sec" onclick="dnFoco('${c.id}')">Ver en el plano</button>`:""}<button class="ghost" onclick="noEsta('${c.id}')">No está ahí</button></div></div>`); });
+  l.filter(a=>sinResp(a)&&a.de===yo).forEach(a=>out.push(`<div class="dn-espera"><b>⏳ Le has preguntado a ${esc(otraP)}: ${esc(a.que)}</b><small>${esc(hace(a.fecha))}, aún sin respuesta</small><div class="dn-acc"><button onclick="dnAparecio('${a.id}')">¡Ya apareció! 🎉</button><button class="ghost" onclick="dnFin('${a.id}')">Ya no hace falta</button></div></div>`));
+  l.filter(a=>conResp(a)&&a.de!==yo&&a.resp.novisto).forEach(a=>out.push(`<div class="dn-espera"><b>🔦 ${esc(a.de)} sigue buscando: ${esc(a.que)}</b><div class="dn-acc"><button onclick="responderAyuda('${a.id}')">Ahora sí sé dónde está</button></div></div>`));
+  return out.join("");
+}
+function chipsHTML(){ // primero lo que más buscáis, luego lo típico
+  const usadas=(S.cosas||[]).filter(c=>c.vb>0).sort((a,b)=>b.vb-a.vb).slice(0,6), ya=new Set(usadas.map(c=>c.id));
+  return usadas.map(c=>`<button class="chip" onclick="dnFoco('${c.id}')">${esc(c.emoji||"📦")} ${esc(c.nombre)}</button>`).join("")
+    + FAVS.filter(([n])=>!buscar(n).some(c=>ya.has(c.id))).map(([n,e])=>`<button class="chip" onclick="dnBuscar('${n}',true)">${e} ${n}</button>`).join("");
+}
+function listaHTML(){
+  const l=[...(S.cosas||[])].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es",{sensitivity:"base"}));
+  if(!l.length) return `<div class="card dn-todo"><h2>Todo lo guardado</h2><div class="muted">Aún no hay nada. Escribe arriba «llaves en el zapatero» y queda apuntado.</div></div>`;
+  const cab=`<div class="dn-cab"><h2>Todo lo guardado</h2><div class="dn-orden"><button class="${orden==="az"?"on":""}" aria-pressed="${orden==="az"}" onclick="dnOrden('az')">A–Z</button><button class="${orden==="sitio"?"on":""}" aria-pressed="${orden==="sitio"}" onclick="dnOrden('sitio')">Por sitio</button></div></div>`;
+  if(orden==="sitio"){ const g=new Map(); l.forEach(c=>{ const m=mueble(c.mueble), h=habDe(m), k=h?HABS[h.tipo].e+" "+h.nombre:sinSitio(c)?"❔ Sin sitio apuntado":"🎒 Fuera de los muebles"; g.set(k,[...(g.get(k)||[]),c]); });
+    return `<div class="card dn-todo">${cab}${[...g].map(([k,v])=>`<h3>${esc(k)}</h3><div class="dn-lista">${v.map(fila).join("")}</div>`).join("")}</div>`; }
+  const n=todas?l.length:8;
+  return `<div class="card dn-todo">${cab}<div class="dn-lista">${l.slice(0,n).map(fila).join("")}</div>${l.length>8?`<button class="sec dn-mas" onclick="dnTodas()">${todas?"Ver menos":`Ver las ${l.length}`}</button>`:""}</div>`;
+}
 V.donde = () => {
-  const otraP = yo ? otra(yo) : "Vale";
-  const pendientesParaMi = (S.ayudasDonde||[]).filter(a=>!a.resp&&a.de!==yo);
-  const misPend = (S.ayudasDonde||[]).filter(a=>a.de===yo&&!a.resp);
+  const otraP = yo ? otra(yo) : "Vale", n=(S.cosas||[]).length;
   const salvada = (S.ayudasDonde||[]).filter(a=>a.de===yo&&a.resp&&!a.resp.novisto).length;
-  const noVistas = (S.ayudasDonde||[]).filter(a=>a.de===yo&&a.resp&&a.resp.novisto&&!a.visto);
-  const res = busca ? buscar(busca) : [];
-  const obj = foco ? cosaPorId(foco) : null;
+  const res = busca ? buscar(busca) : [], obj = foco ? cosaPorId(foco) : null;
+  const mov = String(DN_RESP||"").startsWith("mover:") ? cosaPorId(DN_RESP.slice(6)) : null, queResp = mov ? mov.nombre : (ayuda(DN_RESP)||{}).que||"";
   return `
-  <div class="dn-hero"><div><small>${(S.cosas||[]).length} cosas guardadas · ${muebles().length} muebles</small><b>¿Dónde está…?</b>
+  <div class="dn-hero"><div><small>${n} ${n===1?"cosa guardada":"cosas guardadas"} · ${muebles().length} muebles</small><b>¿Dónde está…?</b>
     <span>${salvada?`${otraP} te ha salvado ${salvada} ${salvada===1?"vez":"veces"} 🦸‍♀️`:"El mapa del tesoro de casa"}</span></div><div class="dn-lupa">🔎</div></div>
-  ${pendientesParaMi.map(a=>`<div class="dn-sos"><div class="latido">🆘</div><div class="grow"><b>${esc(a.de)} busca: ${esc(a.que)}</b><small>Toca el mueble donde está y lo guardo</small></div><div class="dn-sos-b"><button onclick="responderAyuda('${a.id}')">Sé dónde está</button><button class="ghost" onclick="noLoHeVisto('${a.id}')">No lo he visto 🤷</button></div></div>`).join("")}
-  ${noVistas.map(a=>`<div class="dn-espera dn-novisto">🤷 <b>${esc(a.resp.por)}</b> tampoco ha visto <b>${esc(a.que)}</b>${a.resp.nota?`<br><small>💭 «${esc(a.resp.nota)}»</small>`:""}<div class="row" style="gap:6px;margin-top:8px"><button class="small" onclick="dnNoVistoOk('${a.id}',1)">¡Ya lo encontré! 🎉</button><button class="small ghost" onclick="dnNoVistoOk('${a.id}')">Vale, gracias</button></div></div>`).join("")}
-  ${misPend.map(a=>`<div class="dn-espera">⏳ Esperando a que ${esc(otraP)} te diga dónde está <b>${esc(a.que)}</b>…</div>`).join("")}
-  ${modo==="responder"?`<div class="dn-modo">👆 Toca el mueble donde está <b>${esc(((S.ayudasDonde||[]).find(a=>a.id===DN_RESP)||{}).que||"")}</b> <button class="ghost" onclick="dnModo('ver')">Cancelar</button></div>`:""}
-  ${modo==="editar"?`<div class="dn-modo">✏️ Arrastra habitaciones y muebles. El círculo rosa cambia el tamaño. <button onclick="dnModo('ver')">Listo ✓</button></div>`:`
-  <div class="dn-busca"><input id="dnBusca" placeholder="¿Qué buscas? (llaves, cargador…)" value="${esc(busca)}" oninput="dnBuscar(this.value)" autocomplete="off"></div>
-  <div class="dn-favs">${FAVS.map(([n,e])=>`<button class="chip" onclick="dnBuscar('${n}',true)">${e} ${n}</button>`).join("")}</div>`}
-  <div id="dnRes">${resultadosHTML(res,obj)}</div>
+  ${modo==="ver"?peticionesHTML():""}
+  ${modo==="responder"?`<div class="dn-modo"><span class="grow">👆 Toca el mueble donde está <b>${esc(queResp)}</b></span><button class="ghost" onclick="dnModo('ver')">Cancelar</button></div>
+  <div class="dn-chips dn-fuera"><small>¿No está en un mueble?</small>${FUERA_ELEGIBLES.map(k=>`<button class="chip" onclick="dnResponde('${k}')">${FUERA[k][0]} ${FUERA[k][1]}</button>`).join("")}</div>`:""}
+  ${modo==="editar"?`<div class="dn-modo">✏️ Arrastra habitaciones y muebles. El círculo rosa cambia el tamaño. <button onclick="dnModo('ver')">Listo ✓</button></div>`:""}
+  ${modo==="ver"?`<div class="dn-busca"><input id="dnBusca" placeholder="¿Qué buscas?" aria-label="¿Qué buscas?" value="${esc(busca)}" oninput="dnBuscar(this.value)" autocomplete="off" enterkeyhint="search"><small>Para apuntar algo, escríbelo tal cual: «llaves en el zapatero»</small></div>
+  <div class="dn-favs">${chipsHTML()}</div>`:""}
+  <div id="dnRes">${modo==="ver"?resultadosHTML(res,obj):""}</div>
   <div class="dn-casa">${planoSVG()}</div>
-  ${modo==="ver"?`<div class="row" style="gap:8px;margin-top:10px"><button class="sec" style="flex:1" onclick="dnModo('editar')">✏️ Editar el plano</button><button class="sec" style="flex:1" onclick="nuevaCosa()">➕ Guardar una cosa</button></div>`:""}
+  ${modo==="ver"?`<div class="row" style="gap:8px;margin:10px 0 14px"><button class="sec" style="flex:1" onclick="dnModo('editar')">✏️ Editar el plano</button><button class="sec" style="flex:1" onclick="nuevaCosa()">➕ Guardar una cosa</button></div>${listaHTML()}`:""}
   ${modo==="editar"?editarHTML():""}`;
 };
 function resultadosHTML(res,obj){
   const otraP = yo ? otra(yo) : "Vale";
-  if(obj) return `<div class="dn-encontrado"><span class="e">${obj.emoji}</span><div class="grow"><b>${esc(obj.nombre)}</b><small>${esc(rutaDe(obj))}${obj.nota?` · <i>${esc(obj.nota)}</i>`:""}</small></div>
-     <div class="dn-acc"><button onclick="loEncontre('${obj.id}')">¡Lo encontré! +5⭐</button><button class="sec" onclick="noEsta('${obj.id}')">No está ahí</button><button class="ghost" onclick="dnFoco(null)">✕</button></div></div>`;
-  if(!busca) return "";
-  if(!res.length) return `<div class="dn-nada"><b>No tengo apuntado dónde está «${esc(busca)}»</b><div class="row" style="gap:8px;margin-top:8px"><button onclick="pedirAyudaDonde()">🆘 ¡${esc(otraP)}, ayuda!</button><button class="sec" onclick="nuevaCosa('${esc(busca).replace(/'/g,"")}')">Ya sé dónde, lo guardo</button></div></div>`;
-  return `<div class="dn-lista">${res.map(c=>`<button class="dn-item" onclick="dnFoco('${c.id}')"><span>${c.emoji}</span><b>${esc(c.nombre)}</b><small>${esc(rutaDe(c))}</small></button>`).join("")}</div>`;
+  if(obj){ const viejo=(obj.antes||[]).filter(x=>FUERA[x.m]||mueble(x.m));
+    return `<div class="dn-encontrado"><span class="e">${esc(obj.emoji||"📦")}</span><div class="grow"><b>${esc(obj.nombre)}</b><small>${esc(rutaDe(obj))}${obj.nota?` · <i>${esc(obj.nota)}</i>`:""}</small>${frescura(obj)&&!sinSitio(obj)?`<small class="dn-fresca">${frescura(obj)}</small>`:""}${viejo.length?`<small class="dn-fresca">Antes: ${viejo.map(x=>esc(sitioTxt(x.m))).join(", ")}</small>`:""}</div><button class="ghost dn-x" aria-label="Cerrar" onclick="dnFoco(null)">✕</button>
+     <div class="dn-acc">${sinSitio(obj)?`<button onclick="moverCosa('${obj.id}')">Decir dónde está</button>`:`<button onclick="loEncontre('${obj.id}')">¡Lo encontré! +5⭐</button><button class="sec" onclick="noEsta('${obj.id}')">No está ahí</button>`}<button class="ghost" onclick="editarCosa('${obj.id}')">✏️ Editar</button></div></div>`; }
+  if(!busca.trim()) return "";
+  const f=frase(busca);
+  if(f) return `<div class="dn-nada"><b>${emojiObjeto(f.que)} ¿Apunto «${esc(f.que)}» aquí?</b><div class="dn-acc">${f.ids.map((id,k)=>`<button class="${k?"sec":""}" onclick="dnApunta('${id}')">📍 ${esc(sitioTxt(id))}</button>`).join("")}</div></div>`;
+  if(!res.length) return `<div class="dn-nada"><b>No tengo apuntado dónde está «${esc(busca)}»</b><div class="dn-acc"><button onclick="pedirAyudaDonde()">🆘 ¡${esc(otraP)}, ayuda!</button><button class="sec" onclick="dnGuardaBusca()">Ya sé dónde, lo guardo</button></div></div>`;
+  return `<div class="dn-lista">${res.map(fila).join("")}</div>`;
 }
 function editarHTML(){
   return `<div class="card dn-paleta"><h2>Añadir habitación</h2><div class="dn-chips">${Object.entries(HABS).map(([k,t])=>`<button class="chip" onclick="nuevaHab('${k}')">${t.e} ${t.n}</button>`).join("")}</div>
@@ -259,44 +347,63 @@ function editarHTML(){
 /* ---------- Acciones ---------- */
 let DN_RESP = null;
 window.dnModo = m => { modo=m; selMueble=null; if(m!=="responder") DN_RESP=null; if(m==="editar"){foco=null;busca=""} pintar(); };
-window.dnBuscar = (q,ya) => { busca=q; const r=buscar(q); foco = (ya||r.length===1)&&r.length===1 ? r[0].id : null;
+const cosaIgual = que => { const k=palabras(que).sort().join(" "), l=S.cosas||[]; return l.find(c=>sinT(c.nombre).trim()===sinT(que).trim()) || (k&&l.find(c=>palabras(c.nombre).sort().join(" ")===k)) || null; };
+window.dnOrden = o => { orden=o; pintar(); };
+window.dnTodas = () => { todas=!todas; pintar(); };
+window.dnGuardaBusca = () => nuevaCosa(busca.trim());
+window.dnApunta = mId => { const f=frase(busca); if(!f) return; let c=cosaIgual(f.que);
+  if(!c){ c={id:uid(),nombre:f.que,emoji:emojiObjeto(f.que),mueble:mId,nota:""}; S.cosas=S.cosas||[]; S.cosas.push(c); }
+  ponEn(c,mId,f.nota); busca=""; foco=c.id; const i=$("#dnBusca"); if(i) i.blur(); guardar(); toast(`📍 ${esc(c.nombre)}: ${esc(rutaDe(c))}`); };
+window.dnBuscar = (q,ya) => { busca=q; const r=frase(q)?[]:buscar(q); foco = r.length===1 ? r[0].id : null;
   if(ya){pintar();return} const d=$("#dnRes"); if(d) d.innerHTML=resultadosHTML(r,foco?cosaPorId(foco):null); const p=$("#plano"); if(p) p.outerHTML=planoSVG(); conectarPlano(); };
-window.dnFoco = id => { foco=id; if(!id) busca=""; pintar(); setTimeout(()=>{const o=document.querySelector(".mueble.objetivo");o&&o.scrollIntoView({block:"center",behavior:"smooth"})},60); };
-window.loEncontre = id => { const c=cosaPorId(id); if(!c) return; const k=id+"|"+hoy();
+window.dnFoco = id => { foco=id; if(!id) busca=""; modo="ver"; DN_RESP=null; pintar(); if(id) setTimeout(()=>{const o=document.querySelector(".dn-encontrado");o&&o.scrollIntoView({block:"start",behavior:"smooth"})},60); };
+window.loEncontre = id => { const c=cosaPorId(id); if(!c) return; c.vb=(c.vb||0)+1; c.fecha=hoy(); c.por=yo; ayudas().forEach(a=>{ if(a.de===yo&&!a.fin&&(a.resp?a.resp.cosa===id:cosaIgual(a.que)===c)) a.fin=1; }); const k=id+"|"+hoy();
   S.encontradas=S.encontradas||[]; const ya=S.encontradas.some(x=>x.k===k&&x.quien===yo);
   if(!ya){S.encontradas.push({id:uid(),k,quien:yo,fecha:hoy()});darPuntos(yo,5,`Encontró ${c.nombre} sin preguntar 🕵️‍♀️`,"encontrado")}
   foco=null;busca="";guardar();toast(ya?"¡Bien! 🎉":"🕵️‍♀️ ¡Encontrado sin preguntar! +5⭐");typeof confeti==="function"&&confeti(); };
-window.noEsta = id => { const c=cosaPorId(id); abrir(`<div class="focus"><div style="font-size:2.4rem">${c.emoji}</div><div class="task">¿No está en ${esc(rutaDe(c))}?</div>
-  <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap"><button onclick="cerrar();moverCosa('${id}')">Ya sé dónde está ahora</button><button class="sec" onclick="cerrar();busca='${esc(c.nombre).replace(/'/g,"")}';pedirAyudaDonde()">🆘 Pedir ayuda</button></div></div>`); };
-window.moverCosa = id => { modo="responder"; DN_RESP="mover:"+id; pintar(); toast("👆 Toca el mueble donde está ahora"); };
+window.noEsta = id => { const c=cosaPorId(id); if(!c) return; const viejo=(c.antes||[]).filter(x=>FUERA[x.m]||mueble(x.m));
+  abrir(`<div class="focus"><div style="font-size:2.4rem">${esc(c.emoji||"📦")}</div><div class="task">¿No está en ${esc(rutaDe(c))}?</div>
+  ${viejo.length?`<div class="muted" style="margin-top:8px">Mira donde estaba antes: <b>${viejo.map(x=>esc(sitioTxt(x.m)+(x.n?` (${x.n})`:""))).join(", ")}</b></div>`:""}
+  <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap"><button onclick="cerrar();moverCosa('${id}')">Ya sé dónde está ahora</button><button class="sec" onclick="cerrar();pedirAyudaDonde('${id}')">🆘 Pedir ayuda</button></div></div>`); };
+window.moverCosa = id => { modo="responder"; DN_RESP="mover:"+id; foco=null; busca=""; pintar(); scrollTo(0,0); };
 
 /* «¡Vale, ayuda!» */
-window.pedirAyudaDonde = () => {
-  const que = (busca||"").trim() || "algo";
-  S.ayudasDonde=S.ayudasDonde||[]; S.ayudasDonde.push({id:uid(),de:yo,que,fecha:new Date().toISOString(),resp:null});
-  guardar(); if(window.avisarA) avisarA(otra(yo),`🆘 ${yo} no encuentra: ${que}`,"Toca y dile dónde está, queda guardado","./?v=donde","donde-"+sinT(que));
-  busca=""; foco=null; pintar(); toast(`🆘 Aviso enviado a ${otra(yo)}`);
+window.pedirAyudaDonde = id => {
+  const c=id?cosaPorId(id):null, que=c?c.nombre:busca.trim(); if(!que) return;
+  if(!yo){ elegirPersona(); return; }
+  if(c) c.vb=(c.vb||0)+1;
+  // si ya se lo habías preguntado, se renueva esa petición en vez de abrir otra
+  ayudas().filter(x=>x.de===yo&&!x.fin&&(sinT(x.que)===sinT(que)||(c&&((x.resp||{}).cosa===c.id||cosaIgual(x.que)===c)))).forEach(x=>x.fin=1);
+  ayudas().push({id:uid(),de:yo,que,fecha:new Date().toISOString(),resp:null});
+  busca=""; foco=null; const i=$("#dnBusca"); if(i) i.blur(); guardar();
+  if(window.avisarA) avisarA(otra(yo),`🆘 ${yo} no encuentra: ${que}`,"Toca y dile dónde está, queda guardado","./?v=donde","donde-"+sinT(que));
+  toast(`🆘 Se lo he preguntado a ${otra(yo)}`);
 };
-window.responderAyuda = id => { modo="responder"; DN_RESP=id; foco=null; busca=""; pintar(); setTimeout(()=>{const p=$("#plano");p&&p.scrollIntoView({block:"center",behavior:"smooth"})},50); };
+/* Cerrar una petición; «¡Lo tengo!» confirma además que el sitio era bueno */
+window.dnFin = (id,ok) => { const a=ayuda(id); if(!a) return; a.fin=1; a.visto=1; const c=ok&&a.resp&&cosaPorId(a.resp.cosa); if(c){ c.vb=(c.vb||0)+1; c.fecha=hoy(); } guardar(); if(ok){ toast("🎉 ¡Encontrado!"); typeof confeti==="function"&&confeti(); } };
+/* «¡Ya apareció!»: se cierra y se apunta el sitio en el momento */
+window.dnAparecio = id => { const a=ayuda(id); if(!a) return; a.fin=1; a.visto=1; guardar(); const c=cosaIgual(a.que); if(c) moverCosa(c.id); else nuevaCosa(a.que.charAt(0).toUpperCase()+a.que.slice(1)); };
+window.dnSigue = id => { const a=ayuda(id), c=a&&cosaIgual(a.que); if(!c) return; contesta(a,c.mueble,""); };
+window.dnResponde = mId => guardarRespuesta(mId);
+window.responderAyuda = id => { modo="responder"; DN_RESP=id; foco=null; busca=""; pintar(); scrollTo(0,0); };
 function guardarRespuesta(mId){
-  if(String(DN_RESP).startsWith("mover:")){const c=cosaPorId(DN_RESP.slice(6));if(c){c.mueble=mId;c.fecha=hoy();c.por=yo}modo="ver";DN_RESP=null;foco=c&&c.id;guardar();pintar();toast("📍 Apuntado el nuevo sitio");return}
+  if(String(DN_RESP).startsWith("mover:")){const c=cosaPorId(DN_RESP.slice(6));if(c){ponEn(c,mId);ayudas().forEach(a=>{if(a.de===yo&&!a.fin&&(a.resp?a.resp.cosa===c.id:cosaIgual(a.que)===c))a.fin=1})}modo="ver";DN_RESP=null;foco=c?c.id:null;guardar();if(c)toast(`📍 ${esc(c.nombre)}: ${esc(rutaDe(c))}`);return}
   const a=(S.ayudasDonde||[]).find(x=>x.id===DN_RESP); if(!a) return;
-  const m=mueble(mId);
-  abrir(`<h3 style="margin-top:0">${emojiObjeto(a.que)} ${esc(a.que)}</h3><div class="muted">En: ${esc([habDe(m)&&habDe(m).nombre,m.nombre].filter(Boolean).join(" › "))}</div>
+  abrir(`<h3 style="margin-top:0">${emojiObjeto(a.que)} ${esc(a.que)}</h3><div class="muted">${esc(sitioTxt(mId))}</div>
     <label>¿Dónde exactamente? (opcional)</label><input id="dnNota" placeholder="cajón de arriba, a la izquierda">
     <div class="row" style="margin-top:12px;gap:8px"><button class="sec" onclick="cerrar()">Cancelar</button><button style="flex:1" onclick="enviarRespuestaDonde('${mId}')">Decírselo a ${esc(a.de)} 💌</button></div>`,d=>setTimeout(()=>d.querySelector("#dnNota").focus(),50));
 }
-window.enviarRespuestaDonde = mId => {
-  const a=(S.ayudasDonde||[]).find(x=>x.id===DN_RESP); if(!a) return; const nota=$("#dnNota").value.trim();
-  let c=(S.cosas||[]).find(x=>sinT(x.nombre)===sinT(a.que));
-  if(c){c.mueble=mId;c.nota=nota||c.nota;c.fecha=hoy();c.por=yo}else{c={id:uid(),nombre:a.que.charAt(0).toUpperCase()+a.que.slice(1),emoji:emojiObjeto(a.que),mueble:mId,nota,por:yo,fecha:hoy()};S.cosas.push(c)}
-  a.resp={por:yo,cosa:c.id,fecha:new Date().toISOString()};
+window.enviarRespuestaDonde = mId => { const a=ayuda(DN_RESP); if(!a) return; const nota=$("#dnNota").value.trim(); cerrar(); contesta(a,mId,nota); };
+function contesta(a,mId,nota){
+  let c=cosaIgual(a.que); S.cosas=S.cosas||[];
+  if(!c){ c={id:uid(),nombre:a.que.charAt(0).toUpperCase()+a.que.slice(1),emoji:emojiObjeto(a.que),mueble:mId,nota:""}; S.cosas.push(c); }
+  ponEn(c,mId,nota);
+  a.resp={por:yo,cosa:c.id,fecha:new Date().toISOString()}; a.visto=0;
   darPuntos(yo,3,`Salvó a ${a.de}: ${a.que} 🦸‍♀️`,"ayuda");
-  guardar(); cerrar(); modo="ver"; DN_RESP=null; pintar();
-  if(window.avisarA) avisarA(a.de,`📍 ${a.que}: ${rutaDe(c)}`,nota||`${yo} te lo ha dejado apuntado en el plano`,"./?v=donde","donde-"+sinT(a.que));
-  toast(`💌 Se lo dije a ${a.de} y quedó guardado`);
-};
-
+  modo="ver"; DN_RESP=null; guardar();
+  if(window.avisarA) avisarA(a.de,`📍 ${a.que}: ${rutaDe(c)}`,c.nota||`${yo} te lo ha dejado apuntado`,"./?v=donde","donde-"+sinT(a.que));
+  toast(`💌 Se lo dije a ${esc(a.de)} y quedó guardado`);
+}
 
 /* «No lo he visto» (idea de Vale): la otra contesta aunque no sepa dónde está */
 window.noLoHeVisto = id => { const a=(S.ayudasDonde||[]).find(x=>x.id===id); if(!a) return;
@@ -304,11 +411,9 @@ window.noLoHeVisto = id => { const a=(S.ayudasDonde||[]).find(x=>x.id===id); if(
     <label>¿Alguna pista? (opcional)</label><input id="dnPista" placeholder="Quizás en el coche, o en la mochila…">
     <div class="row" style="margin-top:12px;gap:8px"><button class="sec" onclick="cerrar()">Cancelar</button><button style="flex:1" onclick="enviarNoVisto('${id}')">Enviar a ${esc(a.de)} 💌</button></div>`,d=>setTimeout(()=>d.querySelector("#dnPista").focus(),50)); };
 window.enviarNoVisto = id => { const a=(S.ayudasDonde||[]).find(x=>x.id===id); if(!a) return; const nota=($("#dnPista")||{}).value?.trim()||"";
-  a.resp={por:yo,novisto:true,nota,fecha:new Date().toISOString()}; guardar(); cerrar(); pintar();
+  a.resp={por:yo,novisto:true,nota,fecha:new Date().toISOString()}; a.visto=0; cerrar(); guardar();
   if(window.avisarA) avisarA(a.de,`🤷 ${yo} no ha visto: ${a.que}`,nota?`Pista: ${nota}`:"Tendréis que buscarlo juntas 🔦","./?v=donde","donde-"+sinT(a.que));
   toast(`💌 Le he dicho a ${a.de} que no lo has visto`); };
-window.dnNoVistoOk = (id, encontrado) => { const a=(S.ayudasDonde||[]).find(x=>x.id===id); if(!a) return; a.visto=1; guardar();
-  if(encontrado){ busca=a.que; pintar(); toast("🎉 ¡Genial! Dime dónde estaba para la próxima vez: búscalo y toca «Ya sé dónde está ahora», o apúntalo con ＋"); } else pintar(); };
 
 /* Abrir un mueble (la cajita) */
 window.abrirMueble = id => {
@@ -325,7 +430,7 @@ window.editarCosa = (id, nombre="", mId="") => {
   const opts = habs().map(h=>{const ms=muebles().filter(m=>habDe(m)===h);return ms.length?`<optgroup label="${HABS[h.tipo].e} ${esc(h.nombre)}">${ms.map(m=>`<option value="${m.id}"${m.id===c.mueble?" selected":""}>${esc(m.nombre)}</option>`).join("")}</optgroup>`:""}).join("");
   abrir(`<h3 style="margin-top:0">${id?"Editar":"Guardar"} una cosa</h3>
     <div class="row" style="gap:8px"><button type="button" class="emo-actual" id="dnEmo" onclick="this.nextElementSibling.focus()">${c.emoji}</button><input id="dnNom" placeholder="Cargador del móvil" value="${esc(c.nombre)}" oninput="document.getElementById('dnEmo').textContent=emojiObjeto(this.value)" style="flex:1"></div>
-    <label>¿En qué mueble?</label><select id="dnMue">${opts}</select>
+    <label>¿Dónde está?</label><select id="dnMue">${opts}<optgroup label="🎒 Fuera de los muebles">${Object.keys(FUERA).map(k=>`<option value="${k}"${k===c.mueble||(k==="x:nada"&&id&&sinSitio(c))?" selected":""}>${FUERA[k][1]}</option>`).join("")}</optgroup></select>
     <label>¿Dónde exactamente? (opcional)</label><input id="dnNot" placeholder="cajón de arriba, izquierda" value="${esc(c.nota||"")}">
     <div class="row" style="margin-top:12px;gap:8px">${id?`<button class="sec" onclick="S.cosas=S.cosas.filter(x=>x.id!=='${id}');guardar();cerrar();pintar()">🗑️</button>`:""}<button class="sec" onclick="cerrar()">Cancelar</button><button style="flex:1" onclick="guardarCosa('${id||""}')">Guardar 📍</button></div>`,
     d=>setTimeout(()=>{const n=d.querySelector("#dnNom");!n.value&&n.focus()},50));
@@ -333,9 +438,11 @@ window.editarCosa = (id, nombre="", mId="") => {
 window.emojiObjeto = emojiObjeto;
 window.guardarCosa = id => {
   const nombre=$("#dnNom").value.trim(); if(!nombre){toast("Ponle un nombre 🙂");return}
-  const datos={nombre,emoji:$("#dnEmo").textContent,mueble:$("#dnMue").value,nota:$("#dnNot").value.trim(),por:yo,fecha:hoy()};
-  S.cosas=S.cosas||[]; if(id) Object.assign(cosaPorId(id),datos); else S.cosas.push({id:uid(),...datos});
-  guardar(); cerrar(); busca=""; foco=null; pintar(); toast(`📍 ${nombre}: ${rutaDe(datos)}`);
+  const mId=$("#dnMue").value, nota=$("#dnNot").value.trim(); S.cosas=S.cosas||[];
+  let c=id?cosaPorId(id):cosaIgual(nombre); // si ya existe con ese nombre, se mueve en vez de duplicarla
+  if(!c){ c={id:uid(),mueble:mId}; S.cosas.push(c); }
+  c.nombre=nombre; c.emoji=$("#dnEmo").textContent; ponEn(c,mId); c.nota=nota;
+  busca=""; foco=null; cerrar(); guardar(); toast(`📍 ${esc(nombre)}: ${esc(rutaDe(c))}`);
 };
 
 /* Editar plano */
@@ -348,7 +455,7 @@ function editarHab(id){ const h=habs().find(x=>x.id===id); if(!h) return;
    <div class="row" style="margin-top:12px;gap:8px"><button class="sec" onclick="S.casaHabs=S.casaHabs.filter(x=>x.id!=='${id}');guardar();cerrar();pintar()">🗑️ Quitar</button><button style="flex:1" onclick="(()=>{const h=S.casaHabs.find(x=>x.id==='${id}');h.nombre=$('#dnHn').value.trim()||h.nombre;h.tipo=$('#dnHt').value;guardar();cerrar();pintar()})()">Guardar</button></div>`); }
 function editarMuebleDatos(id){ const m=mueble(id); if(!m) return;
   abrir(`<h3 style="margin-top:0">${esc(MUEBLES[m.tipo].n)}</h3><label>Nombre</label><input id="dnMn" value="${esc(m.nombre)}" placeholder="Mesilla de Achi">
-   <div class="row" style="margin-top:12px;gap:8px"><button class="sec" onclick="S.casaMuebles=S.casaMuebles.filter(x=>x.id!=='${id}');S.cosas=(S.cosas||[]).filter(c=>c.mueble!=='${id}');guardar();cerrar();pintar()">🗑️ Quitar</button><button style="flex:1" onclick="(()=>{const m=S.casaMuebles.find(x=>x.id==='${id}');m.nombre=$('#dnMn').value.trim()||m.nombre;guardar();cerrar();pintar()})()">Guardar</button></div>`); }
+   <div class="row" style="margin-top:12px;gap:8px"><button class="sec" onclick="S.casaMuebles=S.casaMuebles.filter(x=>x.id!=='${id}');(S.cosas||[]).forEach(c=>{if(c.mueble==='${id}'){c.mueble='x:nada';c.nota=''}});cerrar();guardar()">🗑️ Quitar</button><button style="flex:1" onclick="(()=>{const m=S.casaMuebles.find(x=>x.id==='${id}');m.nombre=$('#dnMn').value.trim()||m.nombre;guardar();cerrar();pintar()})()">Guardar</button></div>`); }
 
 /* Gestos sobre el plano: tocar / arrastrar / redimensionar */
 function conectarPlano(){
@@ -383,22 +490,35 @@ function conectarPlano(){
 }
 window.conectarPlano = conectarPlano;
 /* Tras cada pintado, conectar gestos */
-new MutationObserver(()=>{ try{ if(vista==="donde") conectarPlano(); }catch(e){} }).observe(document.documentElement,{childList:true,subtree:true});
+let enSeccion = false;
+document.addEventListener("visibilitychange",()=>{ try{ if(vista==="donde"&&document.visibilityState==="visible"){ quitarPush(); darPorVistas(); } }catch(e){} });
+new MutationObserver(()=>{ try{ if(vista==="donde"){ conectarPlano(); if(!enSeccion){ enSeccion=true; quitarPush(); } darPorVistas(); } else enSeccion=false; }catch(e){} }).observe(document.documentElement,{childList:true,subtree:true});
 
 /* ---------- Integración ---------- */
 window.DN_RESP_get = () => DN_RESP;
+/* La ✕ del aviso de Inicio: lo quita de ahí; en la sección sigue */
+window.dnCalla = id => { const a=ayuda(id); if(!a) return; if(a.de===yo) a.visto=1; else a.callado={...(a.callado||{}),[yo]:1}; guardar(); };
 (function(){ const b=window.avisosSuaves; window.avisosSuaves=function(){ const a=b?b():[];
-  const p=yo?(S.ayudasDonde||[]).filter(x=>!x.resp&&x.de!==yo):[]; if(p.length) a.unshift(["🆘",`${p[0].de} no encuentra: ${p[0].que}. ¿Le dices dónde está?`,"ir('donde')"]);
-  const nv=yo?(S.ayudasDonde||[]).filter(x=>x.de===yo&&x.resp&&x.resp.novisto&&!x.visto):[]; if(nv.length) a.unshift(["🤷",`${nv[0].resp.por} tampoco ha visto: ${nv[0].que}`,"ir('donde')"]);
-  const r=yo?(S.ayudasDonde||[]).filter(x=>x.de===yo&&x.resp&&!x.resp.novisto&&!x.visto):[]; if(r.length){const c=cosaPorId(r[0].resp.cosa); if(c) a.unshift(["📍",`${c.nombre}: ${rutaDe(c)}${c.nota?" · "+c.nota:""}`,`(()=>{const x=S.ayudasDonde.find(y=>y.id==='${r[0].id}');x.visto=1;guardar();ir('donde');dnFoco('${c.id}')})()`])}
+  if(!yo) return a; const l=[...(S.ayudasDonde||[])].reverse();
+  const p=l.filter(x=>sinResp(x)&&x.de!==yo&&!(x.callado||{})[yo]&&edad(x.fecha)<3); if(p.length) a.unshift(["🆘",`${p[0].de} no encuentra: ${p[0].que}. ¿Le dices dónde está?`,"ir('donde')",`dnCalla('${p[0].id}')`]);
+  const r=l.find(x=>conResp(x)&&x.de===yo&&!x.visto), c=r&&!r.resp.novisto&&cosaPorId(r.resp.cosa);
+  if(r&&(c||r.resp.novisto)) a.unshift([c?"📍":"🤷",c?`${c.nombre}: ${rutaDe(c)}${c.nota?" · "+c.nota:""}`:`${r.resp.por} tampoco ha visto: ${r.que}`,"ir('donde')",`dnCalla('${r.id}')`]);
   return a; }; })();
 (function(){ const b=V.mas; V.mas=()=>b().replace('<div class="grid2">',`<div class="grid2"><button class="tile tile-donde" onclick="ir('donde')"><span>🗝️</span><b>¿Dónde está…?</b><small>${(S.cosas||[]).length} cosas en el plano</small></button>`); })();
 
 /* ---------- Estilos ---------- */
 const st=document.createElement("style");st.textContent=`
-.dn-sos-b{display:flex;flex-direction:column;gap:6px}.dn-sos-b button{white-space:nowrap}.dn-sos-b .ghost{font-size:.8rem;padding:6px 10px}.dn-novisto small{opacity:.85}
+#app:has(>.dn-hero){overflow-x:clip}.dn-encontrado{scroll-margin-top:72px}
+.dn-sos-t{display:flex;align-items:center;gap:10px}.dn-sos-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.dn-sos-b button{padding:9px 12px;font-size:.86rem;flex:1 1 auto}
+.dn-busca small{display:block;color:var(--muted);font-size:.78rem;padding:6px 4px 0}
+.dn-espera b,.dn-espera small{display:block}.dn-espera small{color:var(--ink2);margin-top:2px}.dn-espera .dn-acc{margin-top:10px}.dn-resp{border:2px solid #ffd36b}
+.dn-fresca{opacity:.8;font-size:.76rem;margin-top:2px}.dn-x{align-self:flex-start;padding:6px 10px;min-width:36px;min-height:36px}
+.dn-fuera{align-items:center}.dn-fuera small{flex-basis:100%;color:var(--ink2)}
+.dn-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.dn-cab h2{margin:0}
+.dn-orden{display:flex;gap:4px}.dn-orden button{background:transparent;color:var(--ink2);box-shadow:none;padding:7px 12px;font-size:.82rem;border-radius:999px;border:1.5px solid var(--line)}.dn-orden button.on{background:#7c5cff;color:#fff;border-color:#7c5cff}
+.dn-todo h3{font-size:.86rem;margin:14px 0 4px;color:var(--ink2)}.dn-mas{width:100%;margin-top:8px}
 .dn-hero{display:flex;align-items:center;gap:12px;padding:18px;border-radius:24px;background:radial-gradient(120% 140% at 0% 0%,#3b2a55,#1e1528);color:#fff;margin-bottom:12px;position:relative;overflow:hidden}
-.dn-hero::after{content:"";position:absolute;inset:auto -30px -40px auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(#ffd36b55,transparent 70%)}
+.dn-hero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle 80px at calc(100% - 50px) calc(100% - 40px),#ffd36b55,transparent 70%)}
 .dn-hero>div:first-child{flex:1;z-index:1}.dn-hero small{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:700}
 .dn-hero b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:2.1rem;line-height:1.05;margin:2px 0}
 .dn-hero span{font-family:Caveat,cursive;font-size:1.2rem;color:#ffd36b}
@@ -423,11 +543,11 @@ const st=document.createElement("style");st.textContent=`
 .dn-encontrado{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 10px 30px #f0508c22;border:2px solid #ffd36b;margin-top:6px}
 .dn-encontrado .e{font-size:2.2rem}.dn-encontrado b{font-family:Fredoka,system-ui;font-size:1.15rem}.dn-encontrado small{display:block;color:var(--ink2)}
 .dn-acc{display:flex;gap:6px;flex-basis:100%;flex-wrap:wrap}.dn-acc button{padding:9px 12px;font-size:.86rem}
-.dn-lista{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.dn-lista{display:flex;flex-direction:column;gap:6px;margin-top:6px}.dn-nada .dn-acc{margin-top:8px}
 .dn-item{display:grid;grid-template-columns:34px 1fr;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:10px 12px;border-radius:14px;align-items:center}
 .dn-item span{grid-row:span 2;font-size:1.5rem}.dn-item small{color:var(--muted);font-weight:500}
 .dn-nada{background:#fff;border-radius:18px;padding:14px;border:1px dashed #e0d4ee;margin-top:6px}
-.dn-sos{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#ff7a8a,#f0508c);color:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.dn-sos{background:linear-gradient(135deg,#ff7a8a,#f0508c);color:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px}
 .dn-sos b{display:block}.dn-sos small{opacity:.85}.dn-sos button{background:#fff;color:#c43a6f;box-shadow:none}.dn-sos .latido{font-size:1.6rem}
 .dn-espera{background:#f6f2f9;border-radius:14px;padding:10px 12px;font-size:.88rem;margin-bottom:10px}
 .dn-modo{background:#1e1528;color:#fff;border-radius:14px;padding:10px 12px;font-size:.88rem;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dn-modo button{margin-left:auto;padding:6px 12px}

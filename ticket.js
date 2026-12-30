@@ -183,7 +183,7 @@ window.meterTicket=function(){
 /* ---------- Botones en Nevera y Compras ---------- */
 document.addEventListener("DOMContentLoaded",()=>{
   const bt=t=>`<button class="tk-lanzar" onclick="escanearTicket()"><span>🧾</span><b>${t}</b><small>Foto del ticket → todo a la nevera</small><i>›</i></button>`;
-  if(V.nevera){const b=V.nevera;V.nevera=()=>bt("Escanear el ticket del súper")+b()}
+  /* en la nevera el ticket va junto al buscador (nevera3d.js) */
   if(V.compras){const b=V.compras;V.compras=()=>b()+bt("¿Ya compraste? Escanea el ticket")}
   if(typeof pintar==="function"&&(vista==="nevera"||vista==="compras"))pintar();
 });

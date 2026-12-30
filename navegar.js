@@ -83,7 +83,7 @@ const OTRAS = { // palabras con las que también se puede buscar cada sección
   horario:"libre huecos planes eventos semana buscador radar gustos ayuda instagram", calendario:"eventos planes cuenta atrás", cita:"martes dados romántica", cine:"peli película serie netflix tele", fechas:"aniversario cumple cumpleaños días juntas", viajes:"mapa países pasaporte viajar", deseos:"regalo regalos",
   estamos:"ánimo check-in diario emociones sueño", pregunta:"día", corazones:"amor tarro", rachas:"días seguidos fuego", musica:"canción canciones playlist", frases:"gracias graciosas", recuerdos:"fotos foto", capsula:"carta futuro", logros:"nivel trofeos", retos:"medallas semana", resumen:"semana domingo",
   juegos:"jugar combate portera buceo trivia dibujar ruleta besos aventura entrevista sintonía", tiendita:"fichas armario ropa mascotas comprar", tren:"noche dormir mundo", epocas:"disfraz época pasado", planeta:"himno bandera leyes parlamento pasear", TUcatalogo:"guías diploma examen", teletrabajo:"concentrarme foco trabajar estudiar",
-  Notificacion:"avisos push", elegirTema:"modo oscuro claro tema", ajustesSonido:"vibración silencio", verCopias:"recuperar nube sincronizar copia" };
+  Notificacion:"avisos push horas apagar silenciar", elegirTema:"modo oscuro claro tema", ajustesSonido:"vibración silencio", verCopias:"recuperar nube sincronizar copia" };
 const sinT = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const TODAS = GRUPOS.flatMap(g=>g[2]);
 const claveDe = b => { const o = b.getAttribute("onclick")||"", m = o.match(/^ir\('(\w+)'\)/); return m ? m[1] : TODAS.find(k=>o.includes(k)) || ""; };

@@ -12,8 +12,11 @@
 const SRV = () => (window.VYA_CONFIG||{}).push || "";
 const HOG = () => (window.VYA_CONFIG||{}).codigoHogar || "vale-y-achi";
 const LS = "vachi-horoscopo";
-let H = null, cargando = false;
+let H = null, cargando = false, fallos = 0;
 const leer = () => { try{ const x = JSON.parse(localStorage.getItem(LS)); return x && x.fecha === hoy() ? x : null; }catch(e){ return null; } };
+
+/* La app instalada puede seguir abierta de un día para otro: el de ayer ya no vale */
+const deHoy = () => (H && H.fecha===hoy() ? H : null) || leer();
 
 function contexto(){
   const c = { dia: new Date().toLocaleDateString("es", { weekday:"long" }) };
@@ -30,21 +33,25 @@ async function cargar(otro){
     if(r.ok){ const j = await r.json(); if(j.mensaje){ H = j; localStorage.setItem(LS, JSON.stringify(j)); repintar(otro); } }
   }catch(e){}
   cargando = false;
+  if(deHoy()) fallos = 0; else if(!otro && ++fallos <= 5) setTimeout(()=>{ if(!deHoy()) cargar(); }, fallos*8000); else if(!otro) repintar();   // mala cobertura: lo intenta cinco veces más
 }
 function repintar(nuevo){ const el = document.getElementById("hrCard"); if(el){ el.outerHTML = tarjeta(nuevo); } const d = document.getElementById("hrDlg"); if(d) HRver(); }
 const zodiaco = () => `<svg class="hr-rueda" viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="#ffffff33" stroke-width="1"/><circle r="34" fill="none" stroke="#ffffff22" stroke-width="1" stroke-dasharray="2 3"/>
   ${["🧺","🛋️","🚿","🧦","🍳","🔑","🛒","🧽","🪴","📺","🥶","💤"].map((e,i)=>{ const a = i*30*Math.PI/180; return `<text x="${(Math.sin(a)*40).toFixed(1)}" y="${(-Math.cos(a)*40+3).toFixed(1)}" text-anchor="middle" font-size="8">${e}</text>`; }).join("")}</svg>`;
 function tarjeta(nuevo){
   if(!SRV()) return "";
-  const h = H || leer();
-  if(!h){ setTimeout(()=>cargar(), 50);
+  const h = deHoy();
+  if(!h && fallos > 5) return `<div class="card hr" id="hrCard" onclick="HRreintenta()"><div class="hr-estrellas"></div><div class="hr-bola">🔮</div><div class="hr-t"><small>HORÓSCOPO DE LA CONVIVENCIA</small><b class="hr-cargando">Los astros no contestan. Toca para volver a llamar</b></div></div>`;
+  if(!h){ if(!fallos) setTimeout(()=>cargar(), 50);
     return `<div class="card hr" id="hrCard"><div class="hr-estrellas"></div><div class="hr-bola">🔮</div><div class="hr-t"><small>HORÓSCOPO DE LA CONVIVENCIA</small><b class="hr-cargando">Consultando a los astros<i>.</i><i>.</i><i>.</i></b></div></div>`; }
   return `<div class="card hr${nuevo?" hr-nuevo":""}" id="hrCard" onclick="HRver()"><div class="hr-estrellas"></div>${zodiaco()}
     <div class="hr-cab"><span class="hr-bola">🔮</span><div><small>HORÓSCOPO DE LA CONVIVENCIA</small><b>${esc(h.signo||"Los astros dicen")}</b></div><span class="hr-compat">💞 ${h.compat||90}%</span></div>
     <p class="hr-msg">${esc(h.mensaje)}</p>
     <div class="hr-pie"><span>🍀 ${esc(h.suerte||"")}</span><span class="hr-mas">Tu lectura →</span></div></div>`;
 }
-window.HRver = () => { const h = H || leer(); if(!h) return; const y = (typeof yo!=="undefined" && yo) || "";
+window.HRreintenta = () => { fallos = 0; repintar(); };
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden || deHoy()) return; fallos = 0; repintar(); });
+window.HRver = () => { const h = deHoy(); if(!h) return; const y = (typeof yo!=="undefined" && yo) || "";
   const voto = localStorage.getItem(LS+"-voto-"+h.fecha);
   abrir(`<div class="hr-dlg" id="hrDlg"><div class="hr-dlg-top"><div class="hr-estrellas"></div>${zodiaco()}<span class="hr-bola grande">🔮</span><small>${new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</small><h3>${esc(h.signo||"")}</h3></div>
     <p class="hr-msg grande">${esc(h.mensaje)}</p>
@@ -56,15 +63,15 @@ window.HRver = () => { const h = H || leer(); if(!h) return; const y = (typeof y
 };
 window.HRaviso = () => { S.horoAviso = S.horoAviso === false; guardar(); HRver(); toast(S.horoAviso ? "🔔 Os aviso cada mañana a las 9:00" : "🔕 Sin aviso del horóscopo");
   fetch(SRV()+"/horoscopo", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG(), fecha:hoy(), aviso: S.horoAviso }) }).catch(()=>{}); };
-window.HRvoto = v => { const h = H || leer(); if(!h) return; localStorage.setItem(LS+"-voto-"+h.fecha, String(v)); HRver();
+window.HRvoto = v => { const h = deHoy(); if(!h) return; localStorage.setItem(LS+"-voto-"+h.fecha, String(v)); HRver();
   fetch(SRV()+"/horoscopo-voto", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ hogar:HOG(), fecha:h.fecha, voto:v }) }).catch(()=>{}); };
 window.HRotro = btn => { if(btn){ btn.disabled = true; btn.textContent = "🔮 Leyendo las estrellas…"; } cargar(true); };
-window.HRcompartir = () => { const h = H || leer(); if(!h) return; const t = `🔮 ${h.signo}\n${h.mensaje}\n\nVale: ${h.vale}\nAchi: ${h.achi}\n🍀 ${h.suerte}`;
+window.HRcompartir = () => { const h = deHoy(); if(!h) return; const t = `🔮 ${h.signo}\n${h.mensaje}\n\nVale: ${h.vale}\nAchi: ${h.achi}\n🍀 ${h.suerte}`;
   if(navigator.share) navigator.share({ text:t }).catch(()=>{}); else { try{ navigator.clipboard.writeText(t); toast("📋 Copiado"); }catch(e){} } };
 
 /* desde el aviso de las 9:00: abre la lectura */
 window.addEventListener("load", ()=>{ if(!/[?&]horoscopo=1/.test(location.search)) return; history.replaceState(null, "", location.pathname + "?v=inicio");
-  let n = 0; const t = setInterval(()=>{ if(H || leer()){ clearInterval(t); HRver(); } else if(++n > 30) clearInterval(t); else if(n===1) cargar(); }, 500); });
+  let n = 0; const t = setInterval(()=>{ if(deHoy()){ clearInterval(t); HRver(); } else if(++n > 30) clearInterval(t); else if(n===1) cargar(); }, 500); });
 /* arriba en Inicio, encima de "¿Cómo estamos hoy?" */
 document.addEventListener("DOMContentLoaded", ()=>{ const b = window.animoHoyHTML; if(typeof b!=="function") return;
   window.animoHoyHTML = function(){ let x = ""; try{ x = tarjeta(); }catch(e){} return x + b.apply(this, arguments); }; });
