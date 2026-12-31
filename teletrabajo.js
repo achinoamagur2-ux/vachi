@@ -14,6 +14,12 @@
      S.teleCana[q]     entre tanda y tanda: {k:"elige"|"desc", t, hasta, m,
                        n, acum…}. "vuelve" no se guarda: es "desc" con la
                        hora pasada. Bucle: tanda → elige → desc → vuelve → tanda
+     S.teleMeta[q]     minutos que se pone cada día · S.teleGrito[q] {id,t,x} grito en directo
+     S.teleLlama[q]    "teletrabajar juntas": {id, m, t} la llamada de q
+     S.teleResp[q]     lo que contesta q: {id, r:"si"|"luego"|"no", t}
+                       Al decir que sí empieza ella y la que llamó entra sola
+                       en la misma tanda. "par" (en sesión y teleCana) une a las
+                       dos: mismo descanso y misma tanda siguiente.
      S.teleLog         sesiones acabadas · S.teleTot  minutos de siempre
      S.teleHoy[q]      {f, c:[{id,t,tid,est,ok}]} las tres cosas
      S.teleHechas      cosas acabadas con lo calculado y lo real
@@ -25,6 +31,9 @@
    Avisos con el móvil bloqueado: ruta /reloj del servidor.
    Achi (30 dic): "somos muy de dar caña", avisos de entrenadora que grita y
    hace gracia. Por eso Guardia es lo normal y avisa en CADA salida.
+   Achi (31 dic): "mucho más intensa y que da caña". Pista de entrenamiento: 3-2-1,
+   calor que sube, esprint, tarjetas que recortan el descanso, duelo del día.
+   Quien quiera calma tiene el modo Compañera.
    Una web no puede bloquear otras apps ni distingue siempre entre apagar
    la pantalla y cambiar de app: por eso solo "Guardia" cuenta escapadas.
    ===================================================================== */
@@ -61,6 +70,11 @@ function arma(f, d, r){ const o = []; for(let i=1;i<=r;i++){ o.push({k:"f",m:f})
 const cana = q => { const c = (S.teleCana||{})[q]; return c && c.k && Date.now()-(c.k==="elige"?c.t:c.hasta) < 2*3600e3 && !sesion(q) ? c : null; };
 const canaF = c => c.k==="elige" ? "elige" : c.hasta>Date.now() ? "desc" : "vuelve";
 
+/* ---------- teletrabajar juntas: llamada y respuesta ---------- */
+const respDe = (q, id) => { const r = (S.teleResp||{})[q]; return r && r.id===id ? r : null; };
+function llamada(de){ const l = (S.teleLlama||{})[de]; if(!l || !l.id) return null; const r = respDe(otra(de), l.id); return Date.now() < (r && r.r==="luego" ? r.t+10*MIN : l.t)+45*MIN ? { ...l, de, r } : null; }
+const recibida = q => { const l = llamada(otra(q)); return l && (!l.r || l.r.r==="luego") ? l : null; };
+
 /* ---------- cómo está cada una ---------- */
 function estado(q){
   const s = sesion(q), e = (S.teleEstado||{})[q], ahora = Date.now();
@@ -74,6 +88,7 @@ const ocupadaQ = q => ["foco","reunion"].includes(estado(q).k);
 const LUZ = { foco:["#f0508c","Concentrada"], reunion:["#e5484d","En una reunión, no entrar"], descanso:["#2fb37a","Descansando"], pausa:["#f2a93b","En pausa"], libre:["#2fb37a","Ven cuando quieras"], tarde:["#e5484d","Se le ha acabado el descanso"], fuera:["#b9aec7","Sin trabajar"] };
 const textoEstado = e => LUZ[e.k][1] + (e.hasta && e.k!=="libre" ? ` hasta las ${hora(e.hasta)}` : "");
 /* El trabajo de una nunca interrumpe a la otra: si está concentrada o reunida, no se manda nada */
+const avisa2 = (o, t, c) => { try{ return window.avisarA && avisarA(o, t, c, "./?v=teletrabajo", "tt-juntas"); }catch(e){} }; // lo de estar juntas llega siempre: es lo que está esperando
 const avisa = (o, ...a) => { try{ if(!ocupadaQ(o)) window.avisarA && avisarA(o, ...a, "./?v=teletrabajo", "tt-otra"); }catch(e){} };
 
 /* ---------- avisos al minuto (móvil bloqueado) ---------- */
@@ -87,11 +102,12 @@ function programa(huye){ // huye = momento en que se ha salido de la app con la 
     fs.forEach((f,i)=>{ t += f.m*MIN; const g = fs[i+1]; if(t<=ahora) return;
       if(g) pon(t, g.k==="d"?"ronda":"arriba", { m:hm(g.m), h:hora(t+g.m*MIN) });
       else if(s.mini) pon(t, "mini"); else if(!s.cana) pon(t, "fin");
-      else { pon(t, "elige", { m:hm(f.m) }); pon(t+5*MIN, "elige2"); pon(t+15*MIN, "elige2"); } });
+      else { if(s.modo==="dormido" && f.m>=45){ pon(t-f.m*MIN/2, "mitad", { m:hm(f.m/2) }); pon(t-5*MIN, "esprint"); } pon(t, "elige", { m:hm(f.m) }); pon(t+5*MIN, "elige2"); pon(t+15*MIN, "elige2"); } });
     if(huye){ const d = donde(s); [15e3,MIN,3*MIN,6*MIN,10*MIN].forEach((x,i)=>{ if(x>=d.rest) return; pon(huye+x, i?"huye2":"huye", { m:hm(x/MIN) }); if(!i) pon(huye+x, "chivata", {}, { para:o, tag:"tt-esc" }); }); } }
-  if(s && s.pausa && s.cana) [10,20].forEach(m=>pon(s.pausa+m*MIN, "pausa", { m:hm(m) }));
+  if(s && s.pausa && s.cana) [5,10,20].forEach(m=>pon(s.pausa+m*MIN, "pausa", { m:hm(m) }));
   if(c && c.k==="elige") [5,15].forEach(m=>pon(c.t+m*MIN, "elige2"));
-  if(c && c.k==="desc"){ pon(c.hasta, "arriba"); [2,5,10].forEach(m=>pon(c.hasta+m*MIN, "tarde", { m:hm(m) })); pon(c.hasta+5*MIN, "chivataT", {}, { para:o, tag:"tt-esc" }); }
+  if(c && c.k==="desc"){ if(c.hasta-c.ini>=4*MIN) pon(c.hasta-MIN, "casi"); pon(c.hasta, "arriba"); [2,5,10].forEach(m=>pon(c.hasta+m*MIN, "tarde", { m:hm(m) })); pon(c.hasta+5*MIN, "chivataT", {}, { para:o, tag:"tt-esc" }); }
+  const li = !s && recibida(q); if(li && li.r) pon(li.r.t+10*MIN, "luego2");
   if(e && e.k==="reunion" && e.hasta>ahora) l.push({ t:e.hasta, titulo:"🎧 Reunión terminada", cuerpo:"Estírate un minuto antes de seguir" });
   if(!conAvisos()){ relojOK = false; return; }
   const n = ++relojN;
@@ -114,10 +130,24 @@ const GRITOS = {
   pausa:[["📣 ¡{m} EN PAUSA!","¿Era una pausa o te has jubilado? ¡Dale a seguir!"]],
   mini:[["🌱 ¡CINCO HECHOS!","¡Ya has calentado! ¿Y ahora vas a parar? ¡Venga, 20 más!"]],
   fin:[["🏁 ¡META! ¡QUÉ TÍA!","Entra, apunta dónde te quedas y a presumir"]],
+  llama:[["📣 ¡{q} TE LLAMA A FILAS!","{m} de teletrabajo juntas. ¡Entra y di que sí, campeona!"],["🥊 ¡{q} BUSCA COMPAÑERA!","¡{m} codo con codo! Coge el portátil y dale a «¡Voy!»"],["📣 ¡EQUIPO, A LA MESA!","{q} ya está calentando. {m} juntas. ¿Vienes o te traigo?"]],
+  si:[["🔥 ¡{q} DICE QUE SÍ!","¡El reloj ya corre! ¡Entra, que empezáis a la vez!"]],
+  luego:[["⏳ {q}: ¡DIEZ MINUTOS Y VOY!","Se lo he apuntado. Y yo no olvido"]],
+  no:[["🙅 {q} AHORA NO PUEDE","¡Pues calienta tú, y luego la llamamos otra vez!"]],
+  luego2:[["⏰ ¡YA HAN PASADO LOS DIEZ!","¡{o} te está esperando en la mesa! ¡Corre!"]],
+  casi:[["⏱️ ¡60 SEGUNDOS!","¡Ve volviendo! A cero te quiero SENTADA, no levantándote"],["📣 ¡ÚLTIMO MINUTO DE DESCANSO!","¡Suelta eso, sea lo que sea! ¡A la silla!"]],
+  mitad:[["🔥 ¡MITAD!","¡{m} hechos y {m} por delante! ¡NI SE TE OCURRA AFLOJAR!"]],
+  esprint:[["🏃‍♀️ ¡ESPRINT FINAL!","¡Cinco minutos! ¡Todo lo que te quede, AHORA!"]],
+  adelanta:[["😱 ¡{q} TE HA ADELANTADO!","Lleva {m} hoy. ¿Lo vas a permitir? ¡PUES A LA SILLA!"],["🏁 ¡{q} VA GANANDO!","{m} hoy. ¡Y tú ahí, tan tranquila!"]],
+  meta:[["🏆 ¡{q} HA CUMPLIDO SU META!","{m} hoy. ¡Aplausos, y luego supérala!"]],
   mano:[["📣 ¡{q} TE ESTÁ GRITANDO!","¡QUE VUELVAS A LA SILLA! (Lo dice con amor, pero lo dice)"],["🥊 ¡ORDEN DIRECTA DE {q}!","¡Arriba, campeona! ¡La esperan en el despacho!"]]
 };
 const grito = (k, x) => { const [a,b] = GRITOS[k][(Math.random()*GRITOS[k].length)|0], f = t => t.replace(/\{(\w)\}/g, (_,c)=>x[c]??""); return { titulo:f(a), cuerpo:f(b) }; };
-const VOCES = { elige:["¡Eso es una tanda! ¿Cuánto paras?","¡Bestia! Agua y dime cuánto descansas","¡Así se suda la camiseta!"], vuelve:["¡Arriba! ¡A la silla!","¡Suelta la galleta!","¡Se acabó el recreo!","¡Quiero ver teclas echando humo!"] };
+const VOCES = { elige:["¡ESO es una tanda! ¿Cuánto paras?","¡BESTIA! Agua y dime cuánto descansas","¡Así se suda la camiseta!"], vuelve:["¡ARRIBA! ¡A LA SILLA!","¡SUELTA LA GALLETA!","¡SE ACABÓ EL RECREO!","¡QUIERO TECLAS ECHANDO HUMO!"],
+  salida:["¡VAMOS, VAMOS, VAMOS!","¡Móvil quieto y manos al teclado!","¡Desde ya, que no estamos de visita!"], medio:["¡NO PARES AHORA!","¡Más ritmo en esas teclas!","¡Que te estoy viendo! 👀","¿Eso es todo? ¡Yo sé que hay más!","¡Tú puedes con esto y con tres más!","¡Espalda recta y a por ello!","¡Aquí no se viene a mirar por la ventana!","¡Venga, venga, venga!"], fuerte:["¡YA HUELE A META!","¡Ahora es cuando se gana!","¡No me aflojes, que te conozco!"], esprint:["¡ESPRINT! ¡TODO LO QUE TENGAS!","¡NO MIRES EL RELOJ! ¡DALE!","¡ÚLTIMA RECTA, CAMPEONA!"] };
+const NIVELES = ["CALENTANDO","EN FORMA","BESTIA","MÁQUINA","LEYENDA"], nivel = n => NIVELES[Math.min(NIVELES.length, n||1)-1];
+const brava = s => s && s.modo!=="comp"; // Compañera es para el día que se quiera calma
+const alAzar = l => l[(Math.random()*l.length)|0];
 
 /* ---------- textos ---------- */
 const CONSEJOS = ["Bebe un vaso de agua","Mira por la ventana, lejos","Sube y baja los hombros diez veces","Levántate y da una vuelta por casa","Abre la ventana un minuto","Estira el cuello, despacio","Cierra los ojos y respira hondo tres veces","Come algo si no te acuerdas de la última vez"];
@@ -132,13 +162,18 @@ const CARINOS = [["💋","un beso"],["🫂","un abrazo"],["☕","un café a medi
 const CARAS = { vigila:["normal","🔍",["¡Venga, venga, venga! 📣","¡No pares ahora!","¡Que te estoy viendo! 👀","¡Más ritmo en esas teclas!","¡Respira y dale!"]], senala:["normal","☝️",["¡De aquí no sale nadie! ☝️","¡Vuelve a la tarea, campeona!"]], orgullosa:["celebra","✨",["¡Así se hace! 🥹","¡Qué máquina!"]], enfadada:["triste","💢",["¡¿Dónde estabas?! 😠","¡Diez flexiones! …bueno, mejor trabaja","¡Eso ha sido tarjeta amarilla!"]] };
 let cara = "vigila", frase = "", caraHasta = 0;
 function ponCara(c, ms, f){ cara = c; const l = CARAS[c][2]; frase = f || l[(Math.random()*l.length)|0]; caraHasta = Date.now()+(ms||25000); }
-const guardia = q => { let g = ""; try{ g = modeloSVG(q, CARAS[cara][0]); }catch(e){} return `<div class="tt-g ${cara}"><svg viewBox="-110 -105 220 215">${g}</svg><i>${CARAS[cara][1]}</i><span class="tt-boc">${esc(frase)}</span></div>`; };
+const GESTO = { vigila:"vigila", senala:"grita", orgullosa:"contenta", enfadada:"grita" };
+const guardia = q => `<div class="tt-g ${cara}">${ttEntrenadora(q, GESTO[cara])}<span class="tt-boc">${esc(frase)}</span></div>`;
+/* Cartelón a pantalla completa. No recibe toques, así que nunca estorba */
+function flash(t, sub, cls, ms){ document.getElementById("ttFlash")?.remove(); document.body.insertAdjacentHTML("beforeend", `<div id="ttFlash" class="${cls||""}" role="status"><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:""}</div>`); const e = document.getElementById("ttFlash"); setTimeout(()=>e.remove(), ms||1900); }
+function salida(txt){ let n = 3; const da = ()=>{ if(!mia()) return; if(n){ flash(String(n), n===3?txt||"¡Preparada!":n===2?"¡Lista!":"", "num", 960); sonar("tic"); n--; setTimeout(da, 900); } else { flash("¡DALE!", "", "ya", 1000); sonar("silbato"); } }; da(); }
+const TARJETA = n => n>1 ? ["¡TARJETA ROJA!","roja"] : ["¡TARJETA AMARILLA!","amarilla"], castigo = n => Math.min(6, 2*(n||0)), tarjetas = n => n ? n>3 ? "🟥×"+(n-1) : n===1 ? "🟨" : "🟨"+"🟥".repeat(n-1) : "";
 const LSAL = "vachi-tele-sal";
 function vuelve(){ // ¿se ha ido más de 15 s con la guardia puesta?
   let sal = null; try{ sal = JSON.parse(localStorage.getItem(LSAL)); localStorage.removeItem(LSAL); }catch(e){}
   const q = yoQ(), s = q && sesion(q); if(!sal || !s || sal.id!==s.id || s.modo!=="guardia" || s.pausa) return;
   const d = donde(s, sal.t), fuera = Math.min(Date.now()-sal.t, d ? d.rest : 0); if(!d || d.k!=="f" || fuera<=15000) return; // solo cuenta lo que faltó de ese foco
-  s.esc = (s.esc||0)+1; ponCara("enfadada", 9000); sonar("error"); const m = Math.round(fuera/MIN);
+  s.esc = (s.esc||0)+1; ponCara("enfadada", 9000); if(s.cana){ const [a,b] = TARJETA(s.esc); flash(a, `Escapada número ${s.esc}. Tu descanso baja ${castigo(s.esc)} minutos`, b, 2600); sonar("bocina"); } else sonar("error"); const m = Math.round(fuera/MIN);
   if(!sal.srv) try{ const g = grito("chivata", { q, o:otra(q) }); window.avisarA && avisarA(otra(q), g.titulo, g.cuerpo, "./?v=teletrabajo", "tt-esc"); }catch(e){} // si el servidor puede, ya se lo ha dicho en el momento
   guardar(); capa(true);
 }
@@ -186,69 +221,123 @@ function esconde(luego){ // por botón: se quita la capa y también su paso del 
 const horas = ()=>{ const t = S.teleTot||{}; return (total("Vale")+total("Achi"))/60; };
 function total(q){ return Math.max((S.teleTot||{})[q]||0, lista("teleLog").filter(r=>r.q===q).reduce((a,r)=>a+(r.min||0),0)); }
 const escena = ()=> ttDespacho({ Vale:estado("Vale").k.replace("tarde","fuera"), Achi:estado("Achi").k.replace("tarde","fuera") }, horas());
-const ico = { pausa:'<path d="M8 5v14M16 5v14"/>', sigue:'<path d="M8 5l11 7-11 7z"/>', aparca:'<path d="M6 3h12v18l-6-4-6 4z"/>', taza:'<path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2 2 0 0 1 0 5h-2M8 3v2M12 3v2"/>', lluvia:'<path d="M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8a3.500 3.500 0 0 1 0 7M8 18l-1 3M12 17l-1 3M16 18l-1 3"/>', baja:'<path d="M6 9l6 6 6-6"/>', cama:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>' };
+const ico = { pausa:'<path d="M8 5v14M16 5v14"/>', sigue:'<path d="M8 5l11 7-11 7z"/>', aparca:'<path d="M6 3h12v18l-6-4-6 4z"/>', taza:'<path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2 2 0 0 1 0 5h-2M8 3v2M12 3v2"/>', lluvia:'<path d="M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8a3.500 3.500 0 0 1 0 7M8 18l-1 3M12 17l-1 3M16 18l-1 3"/>', baja:'<path d="M6 9l6 6 6-6"/>', grito:'<path d="M4 10v4h4l9 5V5L8 10zM20 9v6"/>', cama:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>' };
 const bot = (k, t, on, act) => `<button class="tt-b${act?" on":""}" onclick="${on}"${act!=null?` aria-pressed="${!!act}"`:""}><svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg><span>${t}</span></button>`;
 
 function capa(todo){
   const el = document.getElementById("tt"); if(!el || !abierta) return; const q = yoQ(), s = mia(), o = q && otra(q);
   if(panel){ if(claveCapa!=="panel"||todo==="panel"){ claveCapa = "panel"; el.className = "tt tt-dia"; el.innerHTML = panelHTML(); el.scrollTop = 0; } return; }
   if(!s){ const c = q && cana(q); c ? capaCana(el, c, q, o, todo===true) : quita(); return; }
-  const d = donde(s), eo = estado(o), R = 112, C = 2*Math.PI*R, k = [s.id,d.i,!!s.pausa,s.tl,eo.k,eo.hasta?Math.round(eo.hasta/MIN):0,s.esc,relojOK,PREF().lluvia,s.modo==="guardia"?cara+frase:"",(S.telePark||[]).length,cafe()?.t?1:0].join("|");
+  const d = donde(s), eo = estado(o), R = 112, C = 2*Math.PI*R, k = [s.id,d.i,!!s.pausa,s.tl,eo.k,eo.hasta?Math.round(eo.hasta/MIN):0,s.esc,relojOK,PREF().lluvia,s.modo==="guardia"?cara+frase:"",(S.telePark||[]).length,cafe()?.t?1:0,JSON.stringify(llamada(q))].join("|");
   if(k!==claveCapa || todo===true){ claveCapa = k;
-    const f = d.k==="f", g = s.modo==="guardia" && f && !s.pausa, z = s.modo==="dormido" && f && !s.pausa, c = f && !s.pausa && cafe();
-    el.className = "tt"+(f?"":" tt-desc")+(s.pausa?" tt-enpausa":"")+(z?" tt-dorm":"");
-    el.innerHTML = `<div class="tt-top"><span>${s.pausa?"En pausa":f?(d.de>1?`Ronda ${d.n} de ${d.de}`:s.cana?`Tanda ${s.n||1}`:s.mini?"Solo 5 minutos":"Concentrada"):"Descanso"}</span>${g?`<span class="tt-esc">${s.esc?`${s.esc} escapada${s.esc>1?"s":""}`:"Sin escapadas"}</span>`:`<button class="tt-min" onclick="TTesconder()">Ver Vachi <svg viewBox="0 0 24 24" aria-hidden="true">${ico.baja}</svg></button>`}</div>
+    const le = llamada(q), f = d.k==="f", g = s.modo==="guardia" && f && !s.pausa, z = s.modo==="dormido" && f && !s.pausa, c = f && !s.pausa && cafe();
+    const br = brava(s), jt = f && !s.pausa && eo.k==="foco"; el.className = "tt"+(f?"":" tt-desc")+(s.pausa?" tt-enpausa":"")+(z?" tt-dorm":"")+(br&&f&&!z?" tt-brava":"");
+    el.innerHTML = `<div class="tt-top"><span>${s.pausa?"En pausa":f?(d.de>1?`Ronda ${d.n} de ${d.de}`:s.cana?`Tanda ${s.n||1} · ${nivel(s.n)}`:s.mini?"Solo 5 minutos":"Concentrada"):"Descanso"}</span>${g?`<span class="tt-esc">${s.esc?tarjetas(s.esc):"Tanda limpia"}</span>`:`<button class="tt-min" onclick="TTesconder()">Ver Vachi <svg viewBox="0 0 24 24" aria-hidden="true">${ico.baja}</svg></button>`}</div>
       ${g?guardia(o):`<div class="tt-esce">${escena()}</div>`}
-      <div class="tt-linea-o"><i style="background:${LUZ[eo.k][0]}"></i>${o}: ${textoEstado(eo).toLowerCase()}</div>
+      <div class="tt-linea-o"><i style="background:${LUZ[eo.k][0]}"></i>${o}: ${textoEstado(eo).toLowerCase()}${f&&!s.pausa&&eo.k==="fuera"?le?` · ${entrega[le.id]==="movil"?"no le llega el aviso":le.r&&le.r.r==="no"?"ahora no puede":"llamada"}`:` <button class="tt-txt" onclick="TTjuntarse()">Llamarla</button>`:""}</div>
       <div class="tt-reloj"><svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="${R}" class="tt-fondo"/><circle id="ttArco" cx="130" cy="130" r="${R}" class="tt-arco" stroke-dasharray="${C}"/></svg>
         <div class="tt-num"><b id="ttT"></b><em>${s.pausa?"el reloj te espera":`hasta las ${hora(Date.now()+d.rest)}`}</em></div></div>
-      <div class="tt-que">${s.pausa?`<b>Sin prisa</b><small>Vuelve cuando puedas. Nadie se entera.</small>`:f?`<b>${esc(s.paso||s.tarea||ANIMOS[(new Date().getMinutes()+d.i)%ANIMOS.length])}</b>${s.paso&&s.tarea?`<small>${esc(s.tarea)}</small>`:""}`:`<b>${consejo(d.i-1)}</b><small>Luego: ${esc(s.paso||s.tarea||"otra ronda")}</small>`}</div>
+      <div class="tt-que">${s.pausa?br?`<b>¿Y esta pausa?</b><small>Lo justo. ¡Te cuento los minutos!</small>`:`<b>Sin prisa</b><small>Vuelve cuando puedas. Nadie se entera.</small>`:f?`<b>${esc(s.paso||s.tarea||(br?"¡A por ello!":0)||ANIMOS[(new Date().getMinutes()+d.i)%ANIMOS.length])}</b>${s.paso&&s.tarea?`<small>${esc(s.tarea)}</small>`:""}`:`<b>${consejo(d.i-1)}</b><small>Luego: ${esc(s.paso||s.tarea||"otra ronda")}</small>`}</div>
       ${z?`<div class="tt-nota">${relojOK===false?`Hoy no puedo avisarte con el móvil bloqueado, así que dejo la pantalla encendida.${conAvisos()||!SERV?"":` <button class="tt-txt" onclick="activarNotificaciones()">Activar los avisos</button>`}`:"Bloquea el móvil y déjalo boca abajo. Te aviso cuando acabe."}</div>`:""}
       ${c?`<button class="tt-cafe" onclick="TTcafe()">☕ Descansar a la vez que ${o}, a las ${hora(c.t)}</button>`:""}
-      <div class="tt-pie"><div class="tt-bs">${s.pausa?bot("sigue","Volver","TTpausa()"):f?bot("pausa","Pausa","TTpausa()")+bot("aparca","Aparcar","TTaparcar()")+(d.sig?bot("taza","Descanso","TTsalta()"):"")+bot("lluvia","Lluvia","TTlluvia()",PREF().lluvia):bot("sigue","Seguir ya","TTsalta()")+bot("taza","5 min más","TTmas()")+bot("aparca","Aparcar","TTaparcar()")}</div>
-        <button class="tt-dejo" id="ttDejo">${g?"Mantén para dejarlo aquí":"Lo dejo aquí"}</button></div>`;
+      <div class="tt-pie"><div class="tt-bs">${s.pausa?bot("sigue","Volver","TTpausa()"):f?bot("pausa","Pausa","TTpausa()")+bot("aparca","Aparcar","TTaparcar()")+(d.sig?bot("taza","Descanso","TTsalta()"):"")+(jt?bot("grito","¡Dale!","TTdale()"):"")+bot("lluvia","Lluvia","TTlluvia()",PREF().lluvia):bot("sigue","Seguir ya","TTsalta()")+bot("taza","5 min más","TTmas()")+bot("aparca","Aparcar","TTaparcar()")}</div>
+        <button class="tt-dejo" id="ttDejo">${g?s.cana?"Mantén para rendirte":"Mantén para dejarlo aquí":"Lo dejo aquí"}</button></div>`;
     const b = document.getElementById("ttDejo"); clearInterval(reglaMant);
     if(!g) b.onclick = ()=>acabar(false);
     else { let t0 = 0; const suelta = ()=>{ clearInterval(reglaMant); b.style.setProperty("--p","0%"); };
-      b.addEventListener("pointerdown", e=>{ e.preventDefault(); t0 = Date.now(); clearInterval(reglaMant); reglaMant = setInterval(()=>{ const x = Math.min(1,(Date.now()-t0)/2000); b.style.setProperty("--p",(x*100)+"%"); if(x>=1){ suelta(); acabar(false); } }, 50); });
+      b.addEventListener("pointerdown", e=>{ e.preventDefault(); t0 = Date.now(); clearInterval(reglaMant); reglaMant = setInterval(()=>{ const x = Math.min(1,(Date.now()-t0)/2000); b.style.setProperty("--p",(x*100)+"%"); if(x>=1){ suelta(); s.cana ? rendirse() : acabar(false); } }, 50); });
       ["pointerup","pointerleave","pointercancel"].forEach(v=>b.addEventListener(v, suelta)); }
   }
   const t = document.getElementById("ttT"), a = document.getElementById("ttArco"); if(t){ t.textContent = mmss(d.rest); t.classList.toggle("largo", t.textContent.length>5); } if(a) a.setAttribute("stroke-dashoffset", C*Math.min(1, d.va/(d.m*MIN)));
+  if(el.classList.contains("tt-brava")){ const x = Math.min(1, d.va/(d.m*MIN)), sp = d.rest<=Math.min(5*MIN, d.m*MIN*.2), r = Math.ceil(d.rest/1000); el.style.setProperty("--calor", (.08+x*.92).toFixed(3)); el.classList.toggle("tt-esprint", sp);
+    if(sp && !s.mini && sprint!==s.id+d.i){ sprint = s.id+d.i; if(!document.hidden && r>12){ flash("¡ESPRINT FINAL!", "Todo lo que te quede, ahora", "ya", 2000); sonar("silbato"); ponCara("orgullosa", 20000, alAzar(VOCES.esprint)); } }
+    if(r<=10 && r>0 && tic!==r){ tic = r; flash(String(r), "", "num", 900); sonar("tic"); } } else tic = 0;
 }
+let sprint = "", tic = 0;
+function rendirse(){ const s = mia(), d = s && donde(s); if(!d) return; window._ttRinde = ()=>{ cerrar(); if(mia()) acabar(false); };
+  abrir(`<div class="tt-llega"><h3>¿TE RINDES?</h3><p style="margin:0 0 12px">Quedan ${mmss(d.rest)}. ${otra(yoQ())} no se lo va a creer.</p><button class="tt-go" onclick="cerrar()">¡NI HABLAR! Sigo</button><button class="ghost" style="width:100%;margin-top:6px" onclick="_ttRinde()">Me rindo</button></div>`); }
+let daleT = 0; const DALES = ["¡VENGA YA!","¡MÁS RÁPIDO!","¡DALE, DALE, DALE!","¡A ESE TECLADO LE FALTA CAÑA!","¡TE VOY GANANDO!","¡QUÉ MÁQUINA ERES!"];
+window.TTdale = ()=>{ const q = yoQ(); if(Date.now()-daleT<8000){ toast("¡Deja que coja aire! 😮‍💨"); return; } daleT = Date.now(); const x = alAzar(DALES); mapa("teleGrito")[q] = { id:uid(), t:Date.now(), x }; guardar(); sonar("silbato"); toast(`📣 A ${otra(q)}: ${x}`); };
+let visto = "", escO = ""; // lo que pasa en la mesa de al lado, en grande
+function mesaDeAlLado(q){ const o = otra(q), s = sesion(q), so = sesion(o), g = (S.teleGrito||{})[o]; if(document.hidden) return;
+  if(g && g.id!==visto){ const era = visto; visto = g.id; if(s && Date.now()-g.t<45e3 && (era || Date.now()-g.t<15e3)){ flash(g.x, `Te lo grita ${o}`, "ya", 2400); sonar("silbato"); vibra(); } }
+  const k = so ? so.id+"|"+(so.esc||0) : ""; if(k!==escO){ const a = escO.split("|"); escO = k; if(so && a[0]===so.id && (so.esc||0)>+a[1] && s && abierta){ const [t,c] = TARJETA(so.esc); flash(t, `¡${o} se ha escapado! Tú, a lo tuyo`, c, 2400); } } }
 
 /* ---------- entre tandas: cuánto descanso y otra vez a la silla ---------- */
 let voz = "";
 function capaCana(el, c, q, o, todo){
   const f = canaF(c), R = 112, C = 2*Math.PI*R, eo = estado(o), so = sesion(o), co = cana(o), con = f==="elige" && co && co.k==="desc" && co.hasta-Date.now()>2*MIN ? co.hasta : 0;
-  const k = ["cana",f,c.t,c.hasta,c.mas,eo.k,con,so?.id,c.min].join("|");
+  const k = ["cana",f,c.t,c.hasta,c.mas,eo.k,con,so?.id,c.min,c.hecho].join("|");
   if(k!==claveCapa || todo){ if(claveCapa.split("|")[1]!==f || !voz) voz = f==="desc" ? "" : VOCES[f][(Math.random()*VOCES[f].length)|0]; claveCapa = k;
     const x = c.cid && cosas(q).find(z=>z.id===c.cid), sug = c.m>=90?20:c.m>=50?10:5, m = c.m||60, cab = `<div class="tt-top"><span>${f==="desc"?"Descanso":f==="elige"?"¡Tiempo!":"Se acabó el descanso"}</span><button class="tt-min" onclick="TTesconder()">Ver Vachi <svg viewBox="0 0 24 24" aria-hidden="true">${ico.baja}</svg></button></div>`;
+    const cs = castigo(c.esc), desc = [...new Set([5,10,15,20,30].map(n=>Math.max(3,n-cs)))], sg = Math.max(3,sug-cs);
     const cara0 = cara, fr0 = frase; cara = f==="vuelve"?"enfadada":"orgullosa"; frase = voz; const coach = f==="desc" ? "" : guardia(o); cara = cara0; frase = fr0;
     const linea = `<div class="tt-linea-o"><i style="background:${LUZ[eo.k][0]}"></i>${o}: ${textoEstado(eo).toLowerCase()}</div>`, fuera = `<button class="tt-dejo" onclick="TTcanaFin()">Por hoy basta</button>`;
-    el.className = "tt"+(f==="desc"?" tt-desc":"");
+    el.className = "tt"+(f==="desc"?" tt-desc":f==="vuelve"?" tt-brava tt-furia":""); if(f==="vuelve") el.style.setProperty("--calor", 1);
     el.innerHTML = cab + (f==="desc" ? `<div class="tt-esce">${escena()}</div>${linea}
       <div class="tt-reloj"><svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="${R}" class="tt-fondo"/><circle id="ttArco" cx="130" cy="130" r="${R}" class="tt-arco" stroke-dasharray="${C}"/></svg><div class="tt-num"><b id="ttT"></b><em>hasta las ${hora(c.hasta)}</em></div></div>
       <div class="tt-que"><b>${consejo(c.n||1)}</b><small>Luego, otra tanda. Yo te aviso.</small></div><div class="tt-pie"><div class="tt-bs">${bot("sigue","Volver ya",`TTcanaSigue(${m})`)}${bot("aparca","Aparcar","TTaparcar()")}</div>${fuera}</div>`
-    : f==="elige" ? `${coach}${linea}<div class="tt-que tt-q2"><b>${c.min?`${hm(c.min)} de trabajo`:"Tanda terminada"}</b><small>Tanda ${c.n||1}${c.acum>c.min?` · ${hm(c.acum)} en total`:""}${c.f?` · +${c.f} ${c.f>1?"fichas":"ficha"}`:""}${c.esc?` · ${c.esc} escapada${c.esc>1?"s":""}`:""}</small>${c.tarde&&c.min?`<button class="tt-txt" onclick="TTnoCuenta()">No cuenta, lo dejé antes</button>`:""}</div>
-      ${x?hecha(x)?`<div class="tt-chk si"><i></i>${esc(x.t)}, terminado</div>`:`<button class="tt-chk" onclick="TThecha('${x.id}');TTabrir()"><i></i>¿Has terminado «${esc(x.t)}»?</button>`:""}
-      <h2 class="tt-preg">¿Cuánto descanso quieres?</h2><div class="tt-elige">${[5,10,15,20,30].map(n=>`<button class="${n===sug?"on":""}" onclick="TTcanaDesc(${n})"><b>${n}</b>min</button>`).join("")}</div>
-      ${con?`<button class="tt-cafe" onclick="TTcanaDesc(0,${con})">☕ Hasta las ${hora(con)}, a la vez que ${o}</button>`:""}<div class="tt-pie"><button class="tt-cafe" onclick="TTcanaSigue(${m})">🔥 Sin descanso, otra de ${hm(m)}</button>${fuera}</div>`
+    : f==="elige" ? `${coach}${linea}<div class="tt-que tt-q2"><b>${c.min?`${hm(c.min)} de trabajo`:"Tanda terminada"}</b><small>Tanda ${c.n||1} · ${nivel(c.n)}${c.acum>c.min?` · ${hm(c.acum)} en total`:""}${c.f?` · +${c.f} ${c.f>1?"fichas":"ficha"}`:""}${c.esc?` · ${tarjetas(c.esc)}`:""}</small>${c.tarde&&c.min?`<button class="tt-txt" onclick="TTnoCuenta()">No cuenta, lo dejé antes</button>`:""}</div>
+      ${x?hecha(x)?`<div class="tt-chk si"><i></i>${esc(x.t)}, terminado</div>`:`<button class="tt-chk" onclick="TThecha('${x.id}');TTabrir()"><i></i>¿Has terminado «${esc(x.t)}»?</button>`:c.tarea?c.hecho?`<div class="tt-chk si"><i></i>${esc(c.tarea)}, ¡HECHO!</div>`:`<button class="tt-chk" onclick="TTlogro()"><i></i>¿«${esc(c.tarea)}» está HECHO?</button>`:""}
+      <h2 class="tt-preg">¿Cuánto descanso quieres?</h2>${cs?`<div class="tt-nota">${tarjetas(c.esc)} Te he quitado ${cs} min por escaparte.</div>`:""}<div class="tt-elige" style="grid-template-columns:repeat(${desc.length},1fr)">${desc.map(n=>`<button class="${n===sg?"on":""}" onclick="TTcanaDesc(${n})"><b>${n}</b>min</button>`).join("")}</div>
+      ${con?`<button class="tt-cafe" onclick="TTcanaDesc(0,${con})">☕ Hasta las ${hora(con)}, a la vez que ${o}</button>`:so&&so.par===c.par?`<button class="tt-cafe" onclick="TTcanaCon()">🪑 ${o} ya ha seguido. Sentarme con ella</button>`:""}<div class="tt-pie"><button class="tt-cafe" onclick="TTcanaSigue(${m})">🔥 Sin descanso, otra de ${hm(m)}</button>${fuera}</div>`
     : `${coach}${linea}<div class="tt-que tt-q2"><b>¡Venga, otra tanda!</b><small id="ttTarde"></small></div>
       <button class="tt-go tt-otra" onclick="TTcanaSigue(${m})">Otra de ${hm(m)}</button><div class="tt-elige tt-e4">${[25,45,60,90,120].filter(n=>n!==m).slice(0,4).map(n=>`<button onclick="TTcanaSigue(${n})"><b>${n<60?n:String(n/60).replace(".",",")}</b>${n<60?"min":"h"}</button>`).join("")}</div>
-      ${so&&so.juntas?`<button class="tt-cafe" onclick="TTcanaCon()">🪑 Sentarme con ${o}, hasta las ${hora(finDe(so))}</button>`:""}<div class="tt-pie">${c.mas?`<div class="tt-nota">Los 5 de propina ya los has gastado.</div>`:`<button class="tt-cafe" onclick="TTcanaMas()">5 min más, y ni uno más</button>`}${fuera}</div>`);
+      ${so?`<button class="tt-cafe" onclick="TTcanaCon()">🪑 Sentarme con ${o}, hasta las ${hora(finDe(so))}</button>`:""}<div class="tt-pie">${c.mas?`<div class="tt-nota">Los 5 de propina ya los has gastado.</div>`:`<button class="tt-cafe" onclick="TTcanaMas()">5 min más, y ni uno más</button>`}${fuera}</div>`);
   }
-  if(f==="desc"){ const r = c.hasta-Date.now(); document.getElementById("ttT").textContent = mmss(r); document.getElementById("ttArco").setAttribute("stroke-dashoffset", C*Math.min(1, Math.max(0, 1-r/Math.max(1,c.hasta-c.ini)))); }
+  if(f==="desc"){ const r = c.hasta-Date.now(), al = r<=MIN; if(al!==el.classList.contains("tt-alarma")){ el.classList.toggle("tt-alarma", al); if(al){ const b = el.querySelector(".tt-que b"), z = el.querySelector(".tt-que small"); b.textContent = "¡VE VOLVIENDO!"; z.textContent = "A cero te quiero sentada"; if(!document.hidden && c.hasta-c.ini>=2*MIN){ flash("¡60 SEGUNDOS!", "¡A la silla!", "ya", 1800); sonar("silbato"); } } } if(r<=5000 && r>0 && tic!==Math.ceil(r/1000)){ tic = Math.ceil(r/1000); sonar("tic"); } document.getElementById("ttT").textContent = mmss(r); document.getElementById("ttArco").setAttribute("stroke-dashoffset", C*Math.min(1, Math.max(0, 1-r/Math.max(1,c.hasta-c.ini)))); }
   if(f==="vuelve"){ const m = Math.floor((Date.now()-c.hasta)/MIN), t = (m?`Llegas ${hm(m)} tarde. `:"")+(c.paso||c.tarea||"El reloj está listo"), z = document.getElementById("ttTarde"); if(z.textContent!==t) z.textContent = t; }
 }
 const canaPon = c => { mapa("teleCana")[yoQ()] = c; guardar(); programa(); };
 window.TTcanaDesc = (m, hasta) => { const c = cana(yoQ()), n = Date.now(); if(!c) return; hasta = hasta || n+m*MIN; canaPon({ ...c, k:"desc", ini:n, hasta, tarde:false }); faseCana = "desc"; sonar("suave"); capa(true); };
 window.TTcanaMas = ()=>{ const c = cana(yoQ()); if(!c || c.mas) return; const n = Date.now(); canaPon({ ...c, ini:n, hasta:n+5*MIN, mas:1 }); faseCana = "desc"; capa(true); toast("¡Cinco! ¡Y los estoy contando! 📣"); };
+window.TTlogro = ()=>{ const q = yoQ(), c = cana(q); if(!c || !c.tarea) return; lista("teleHechas").push({ id:c.id+"t", q, t:c.tarea, f:hoy(), est:0, real:c.min||0 }); S.teleHechas = S.teleHechas.slice(-80); canaPon({ ...c, hecho:1 }); sonar("exito"); flash("¡HECHO!", c.tarea, "ya", 1600); capa(true); };
 function canaTarea(c){ // si lo de antes está terminado, la siguiente de las tres cosas
-  const q = yoQ(), x = c.cid && cosas(q).find(z=>z.id===c.cid); if(!x || !hecha(x)) return { tarea:c.tarea, paso:c.paso, cid:c.cid }; const s = cosas(q).find(z=>!hecha(z)); return s ? { tarea:s.t, paso:"", cid:s.id } : { tarea:"", paso:"", cid:"" }; }
-window.TTcanaSigue = m => { const c = cana(yoQ()); if(!c) return; pon({ m }); empieza({ tl:"f"+m, ...canaTarea(c), cana:true, n:(c.n||1)+1, acum:c.acum||0 }); };
-window.TTcanaCon = ()=>{ const c = cana(yoQ()), so = sesion(otra(yoQ())); if(!c) return; if(!so){ toast("Acaba de terminar 🌿"); capa(true); return; } empieza({ tl:so.tl||"f"+so.min, ...canaTarea(c), con:so, cana:true, n:(c.n||1)+1, acum:c.acum||0 }); };
+  const q = yoQ(), x = c.cid && cosas(q).find(z=>z.id===c.cid); if(!c.hecho && (!x || !hecha(x))) return { tarea:c.tarea, paso:c.paso, cid:c.cid }; const s = cosas(q).find(z=>!hecha(z)); return s ? { tarea:s.t, paso:"", cid:s.id } : { tarea:"", paso:"", cid:"" }; }
+window.TTcanaSigue = m => { const c = cana(yoQ()); if(!c) return; pon({ m }); empieza({ tl:"f"+m, ...canaTarea(c), cana:true, n:(c.n||1)+1, acum:c.acum||0, par:c.par }); };
+window.TTcanaCon = ()=>{ const c = cana(yoQ()), so = sesion(otra(yoQ())); if(!c) return; if(!so){ toast("Acaba de terminar 🌿"); capa(true); return; } empieza({ tl:so.tl||"f"+so.min, ...canaTarea(c), con:so, cana:true, acum:c.acum||0 }); };
 window.TTcanaFin = ()=>{ const c = cana(yoQ()); if(!c) return; canaPon(null); panel = { s:{ id:c.id, ini:c.t, tarea:c.tarea, paso:c.paso, cid:c.cid, juntas:c.juntas, cana:true, esc:0 }, min:c.acum||0, f:0, entera:true, cierreT:c.t }; capa("panel"); barra(); };
+window.TTcana2 = ()=>{ const q = yoQ(); if(!q){ elegirPersona(); return; } if(ocupadaQ(otra(q))){ toast(`${otra(q)} ya está trabajando. ¡Esa es mi chica! 🥹`); return; } TTgritar(); };
 window.TTgritar = ()=>{ const q = yoQ(), g = grito("mano", { q }); try{ window.avisarA && avisarA(otra(q), g.titulo, g.cuerpo, "./?v=teletrabajo", "tt-esc"); }catch(e){} toast(`¡Grito enviado a ${otra(q)}! 📣`); };
+
+/* ---------- teletrabajar juntas ---------- */
+const entrega = {}; let llamVista = ""; // entrega[id]: "ok" | "movil" (no está apuntado) | "red"
+function llama(m){ const q = yoQ(), o = otra(q), id = uid(); mapa("teleLlama")[q] = { id, m, t:Date.now() }; if((S.teleCierre||{})[q]===hoy()) S.teleCierre[q] = ""; guardar(); sonar("envio");
+  const g = grito("llama", { q, m:hm(m) }), p = avisa2(o, g.titulo, g.cuerpo); Promise.resolve(p).then(r=>{ entrega[id] = r && r.falla ? r.falla : r && r.ok ? "ok" : ""; claveCapa = ""; if(vista==="teletrabajo" && !abierta) pintarSeguro(); else capa(true); if(entrega[id]==="movil") toast(`A ${o} no le ha llegado el aviso`, 3500); });
+  toast(`📣 Llamando a ${o}…`); if(vista==="teletrabajo") pintar(); capa(true); }
+window.TTjuntarse = ()=>{ const q = yoQ(); if(!q){ elegirPersona(); return; } const o = otra(q), s = sesion(q); if(!s && sesion(o)){ TTsentarme(); return; } if(s){ llama(Math.max(1, Math.round(donde(s).rest/MIN))); return; }
+  window._ttLl = m => { cerrar(); pon({ m }); llama(m); }; const p = PREF();
+  abrir(`<h3 style="margin-top:0">Teletrabajar juntas</h3><p class="muted" style="margin:0 0 10px">Le llega un aviso a ${o}. Cuando diga que sí, el reloj empieza para las dos.</p><div class="tt-gestos tt-tres">${[25,45,60,90,120].map(m=>`<button class="${m===p.m?"on":""}" onclick="_ttLl(${m})">${hm(m)}</button>`).join("")}</div><div class="row"><span class="grow"></span><button class="ghost" onclick="cerrar()">Cerrar</button></div>`); };
+window.TTrellama = ()=>{ const l = llamada(yoQ()); llama(l ? l.m : PREF().m); };
+window.TTcuelga = ()=>{ mapa("teleLlama")[yoQ()] = null; guardar(); if(vista==="teletrabajo") pintar(); };
+window.TTsola = ()=>{ const m = (llamada(yoQ())||PREF()).m; const x = queToca(); empieza({ tl:"f"+m, cana:true, callada:true, par:(S.teleLlama[yoQ()]||{}).id, ...x }); };
+const contesta = (l, r) => { mapa("teleResp")[yoQ()] = { id:l.id, r, t:Date.now() }; };
+window.TTvoy = ()=>{ const q = yoQ(), l = q && recibida(q); cerrar(); if(!l){ toast("Esa llamada ya ha pasado"); pintar(); return; } const o = otra(q), so = sesion(o), x = queToca(); contesta(l, "si");
+  if(so) empieza({ tl:so.tl||"f"+so.min, ...x, con:so, cana:true });
+  else { empieza({ tl:"f"+l.m, ...x, cana:true, par:l.id, callada:true }); const g = grito("si", { q }); avisa2(o, g.titulo, g.cuerpo); } };
+window.TTluego = ()=>{ const q = yoQ(), l = recibida(q); cerrar(); if(!l) return; contesta(l, "luego"); guardar(); programa(); const g = grito("luego", { q }); avisa2(otra(q), g.titulo, g.cuerpo); toast("Diez minutos. ¡Los cuento! ⏳"); pintar(); };
+window.TTahorano = ()=>{ const q = yoQ(), l = recibida(q); cerrar(); if(!l) return; contesta(l, "no"); guardar(); programa(); const g = grito("no", { q }); avisa2(otra(q), g.titulo, g.cuerpo); pintar(); };
+const vozLlama = l => l.r && Date.now()>=l.r.t+10*MIN ? "¡Ya han pasado los diez minutos!" : `${hm(l.m)} codo con codo. El reloj empieza para las dos.`;
+const botLlama = l => `<button class="tt-go" onclick="TTvoy()">¡Voy!</button><div class="tt-fbs"><button class="tt-sec" onclick="TTluego()">En 10 min</button><button class="tt-sec" onclick="TTahorano()">Ahora no</button></div>`;
+function mesaJuntas(q, o, s, so, cn){
+  const li = !s && recibida(q), le = llamada(q);
+  if(li) return `<div class="tt-llam"><b>📣 ¡${o} te llama!</b><p>${li.r && Date.now()<li.r.t+10*MIN ? `Has dicho que vas a las ${hora(li.r.t+10*MIN)}.` : vozLlama(li)}</p>${botLlama(li)}</div>`;
+  if(s || cn) return "";
+  if(so) return `<button class="tt-sienta" onclick="TTsentarme()">Teletrabajar con ${o}<small>${so.pausa?"Está en pausa":`Ya está en la mesa. Acabáis a la vez, a las ${hora(finDe(so))}`}</small></button>`;
+  if(le){ const r = le.r && le.r.r, e = entrega[le.id];
+    return `<div class="tt-llam"><b>${r==="no"?`${o} ahora no puede`:r==="luego"?`${o} viene a las ${hora(le.r.t+10*MIN)}`:`Esperando a ${o}…`}</b><p>${r==="no"?"Puedes empezar tú y llamarla luego.":e==="movil"?`No le ha llegado el aviso: su móvil no está apuntado. Dile que abra Vachi y siga lo que le sale en pantalla.`:e==="red"?"No he podido enviar el aviso. Prueba a llamarla otra vez.":r==="luego"?"En cuanto diga que sí, empezáis a la vez.":`${e==="ok"?"Aviso enviado. ":""}En cuanto diga que sí, empezáis a la vez.`}</p>
+      <button class="tt-go" onclick="TTrellama()">📣 Llamarla otra vez</button><div class="tt-fbs"><button class="tt-sec" onclick="TTsola()">Empezar yo</button><button class="tt-sec" onclick="TTcuelga()">Cancelar</button></div></div>`; }
+  return `<button class="tt-sienta" onclick="TTjuntarse()">👯 Teletrabajar juntas<small>Llamas a ${o} y empezáis a la vez</small></button>`;
+}
+function enlaza(q){ // cada segundo: une a las dos sin que nadie toque nada
+  if(document.hidden) return; const o = otra(q), s = sesion(q), so = sesion(o), le = llamada(q), li = !s && recibida(q), c = cana(q), co = cana(o);
+  if(le && le.r && le.r.r==="si"){ if(s || (so && so.par===le.id)){ S.teleLlama[q] = null; if(!s){ cerrar(); empieza({ tl:so.tl, ...queToca(), con:so, cana:true, callada:true }); toast(`🔥 ¡${o} ya está! Empezáis a la vez`, 3000); } else guardar(); return; } }
+  if(c && !s){ const f = canaF(c);
+    if(f==="elige" && co && co.k==="desc" && co.par===c.par && co.n===c.n && co.hasta-Date.now()>MIN){ canaPon({ ...c, k:"desc", ini:Date.now(), hasta:co.hasta, tarde:false }); faseCana = "desc"; claveCapa = ""; toast(`☕ ${o} ha elegido el descanso. Volvéis a la vez a las ${hora(co.hasta)}`, 3500); return; }
+    if(f==="vuelve" && so && so.par===c.par && so.n===(c.n||1)+1 && so.cana){ TTcanaCon(); toast(`🔥 ¡${o} ya ha empezado! ¡A la silla!`, 3000); return; } }
+  if(li){ const k = li.id+(li.r?Date.now()>=li.r.t+10*MIN?"|b":"|a":""); if(k===llamVista) return; if(k.endsWith("|a")){ llamVista = k; return; } if(document.querySelector("dialog[open]") || document.getElementById("splash") || document.getElementById("entrada") || (typeof ocupada==="function" && ocupada() && !abierta)) return;
+    llamVista = k; sonar("racha"); vibra(); abrir(`<div class="tt-llega"><h3>📣 ¡${o} te llama!</h3><p style="margin:0 0 12px">${vozLlama(li)}</p>${botLlama(li)}</div>`); }
+}
 
 /* ---------- cambios en la sesión ---------- */
 function toca(s){ s.fin = Math.round(finDe(s)); s.min = Math.round(fases(s).filter(f=>f.k==="f").reduce((a,f)=>a+f.m,0)); faseVista = s.id+"|"+(donde(s)?.i); guardar(); programa(); capa(true); barra(); }
@@ -277,23 +366,35 @@ window.TTpk = (id, a)=>{ const p = lista("telePark").find(x=>x.id===id); if(!p) 
 const aparcados = ()=> lista("telePark").filter(p=>p.q===yoQ());
 const pkHTML = ()=> aparcados().map(p=>`<div class="tt-pk"><b>${esc(p.t)}</b><div><button onclick="TTpk('${p.id}','tarea')">A Tareas</button><button onclick="TTpk('${p.id}','compra')">A la compra</button><button onclick="TTpk('${p.id}','')">Soltar</button></div></div>`).join("");
 
+/* ---------- duelo del día ---------- */
+const enVivo = q => { const s = sesion(q); return s && !lista("teleLog").some(r=>r.id===s.id) ? focoMs(s)/MIN : 0; };
+const minDuelo = q => minHoy(q) + Math.floor(enVivo(q)), metaDe = q => (S.teleMeta||{})[q] || 180;
+function marcador(q, antes, min){ // un solo aviso: lo más gordo que haya pasado
+  const o = otra(q), ella = minHoy(o), m = antes+min, meta = metaDe(q); if(min<1) return false; const k = antes<=ella && m>ella && ella>0 ? "adelanta" : antes<meta && m>=meta ? "meta" : ""; if(!k) return false;
+  if(antes<meta && m>=meta) setTimeout(()=>{ if(!document.hidden) flash("¡META CUMPLIDA!", `${hm(m)} hoy. ¿Y si la subes?`, "ya", 2600); }, 2100); const g = grito(k, { q, m:hm(m) }); avisa(o, g.titulo, g.cuerpo); return true; }
+window.TTmeta = x => { const q = yoQ(); mapa("teleMeta")[q] = Math.max(30, Math.min(720, metaDe(q)+x*30)); guardar(); if(vista==="teletrabajo") pintar(); };
+function duelo(q){ const o = otra(q), a = minDuelo(q), b = minDuelo(o), top = Math.max(a, b, 1), d = Math.abs(a-b), meta = metaDe(q);
+  const t = !a && !b ? "Cero a cero. ¿Quién sale primero?" : d<3 ? "¡Empate! Esto lo decide la próxima tanda." : a>b ? `Le sacas ${hm(d)}. ¡NO TE DUERMAS!` : `${o} te saca ${hm(d)}. ¿LO VAS A PERMITIR?`;
+  const fila = (p, n) => `<div class="tt-df"><b>${p}</b><i><u class="${p}" style="width:${Math.max(n?6:0, n/top*100)}%"></u></i><em>${n?hm(n):"0"}</em></div>`;
+  return `<div class="card tt-duelo"><h2>El duelo de hoy</h2>${fila(q,a)}${fila(o,b)}<p class="tt-dt">${t}</p><div class="tt-numf"><span>Tu meta de hoy<small>${a>=meta?"¡Cumplida! 🏆":`Te faltan ${hm(meta-a)}`}</small></span><button aria-label="Bajar la meta" onclick="TTmeta(-1)">−</button><b>${hm(meta)}</b><button aria-label="Subir la meta" onclick="TTmeta(1)">+</button></div><div class="tt-bar"><i style="width:${Math.max(2,Math.min(100,a/meta*100))}%"></i></div></div>`; }
+
 /* ---------- acabar ---------- */
 const minHoy = q => lista("teleLog").filter(r=>r.q===q && r.f===hoy()).reduce((a,r)=>a+r.min,0);
 function acabar(entera, tarde){
   const q = yoQ(), s = (S.teletrabajo||{})[q]; if(!s || s.fuera) return; const cierreT = entera ? Math.min(Date.now(), s.ini+(s.pausado||0)+totalMs(s)) : Date.now();
-  const min = Math.round(focoMs(s, cierreT)/MIN), antes = minHoy(q), tot = total(q); let f = 0, idF = "";
+  const min = Math.round(focoMs(s, cierreT)/MIN), antes = minHoy(q), tot = total(q); limpia = !!(s.cana && entera && s.modo==="guardia" && !s.esc && min>=25); let f = 0, idF = "";
   s.fuera = entera ? "completa" : "antes"; if(s.pausa) s.pausa = 0; s.fin = Math.min(s.fin||cierreT, Math.round(cierreT)); // las versiones de antes miran "fin"
   if(S.teleInvita && S.teleInvita.de===q) S.teleInvita = null;
   if(min>=1 && !lista("teleLog").some(r=>r.id===s.id)){
     S.teleLog.push({ id:s.id, q, ini:s.ini, min, plan:s.min, tarea:s.tarea||"", esc:s.esc||0, completa:!!entera, juntas:!!s.juntas, f:fechaLocal(new Date(cierreT)), ...(s.cid?{cid:s.cid}:{}), ...(s.mini?{}:{ r:(s.tl||"").split(",").slice(0,2).join(",") }) }); S.teleLog = S.teleLog.slice(-300);
     mapa("teleTot")[q] = tot + min;
-    f = Math.min(6, Math.floor((antes+min)/25) - Math.floor(antes/25)); // una ficha cada 25 minutos del día; los ratitos sueltos también suman
+    f = Math.min(6, Math.floor((antes+min)/25) - Math.floor(antes/25)) + (limpia?1:0); // una ficha cada 25 minutos del día; los ratitos sueltos también suman
     if(f>0) try{ darPuntos(q, f, `Teletrabajo, ${min} min 💻`, "juego"); idF = (S.fichasLog||[]).at(-1)?.id; }catch(e){}
   }
   mapa("teleCana")[q] = null;
   if(s.cana && entera){ const c = fases(s).filter(x=>x.k==="f").pop(); faseVista = ""; faseCana = "elige"; panel = null;
-    S.teleCana[q] = { k:"elige", id:s.id, t:Math.round(cierreT), m:Math.round(c.m)||60, min, f, idF, esc:s.esc||0, n:s.n||1, acum:(s.acum||0)+min, tarea:s.tarea||"", paso:s.paso||"", cid:s.cid||"", juntas:!!s.juntas, tarde:!!tarde };
-    guardar(); programa(); lluvia(false); despierta(false); sonar("exito"); vibra(); if(min>=10 && s.juntas) avisa(otra(q), `🏆 ¡${q} SE HA HECHO ${hm(min).toUpperCase()}!`, "Está en el descanso. Un beso rápido, ¡y a la silla otra vez!"); abre(); capa(true); return; }
+    S.teleCana[q] = { k:"elige", id:s.id, t:Math.round(cierreT), m:Math.round(c.m)||60, min, f, idF, esc:s.esc||0, n:s.n||1, acum:(s.acum||0)+min, tarea:s.tarea||"", paso:s.paso||"", cid:s.cid||"", juntas:!!s.juntas, tarde:!!tarde, par:s.par||s.id };
+    guardar(); programa(); lluvia(false); despierta(false); sonar("bocina"); vibra(); if(!document.hidden && !tarde){ flash("¡TIEMPO!", limpia?"Tanda limpia: +1 ficha":s.esc?"Con tarjetas, pero hecha":"", "ya", 2000); if(typeof confeti==="function") confeti(); } marcador(q, antes, min) || (min>=10 && s.juntas && sesion(otra(q))?.par!==(s.par||s.id) && avisa(otra(q), `🏆 ¡${q} SE HA HECHO ${hm(min).toUpperCase()}!`, "Está en el descanso. Un beso rápido, ¡y a la silla otra vez!")); abre(); capa(true); return; }
   faseVista = ""; panel = { s:{...s}, min, f, idF, entera, tarde:!!tarde, cierreT }; guardar(); programa(); lluvia(false); despierta(false); sonar(entera?"exito":"suave");
   if(min>=10 && s.juntas) avisa(otra(q), `🌿 ${q} ha terminado`, `${hm(min)} de trabajo. Es buen momento para un beso`);
   abre(); capa("panel");
@@ -320,13 +421,13 @@ window.TTnoCuenta = ()=>{ const q = yoQ(), c = !panel && cana(q), p = panel || c
 let txt = "", cidSel = "", masRitmo = false;
 function empieza(o){
   const q = yoQ(); if(!q){ elegirPersona(); return; } const p = PREF(), id = uid(), ini = Date.now(), modo = p.modo;
-  const s = { id, ini, tl:o.tl, pausado:0, pausa:0, tarea:(o.tarea||"").slice(0,80), paso:(o.paso||"").slice(0,80), cid:o.cid||"", modo, juntas:p.juntas, ya:0, esc:0, ...(o.mini?{mini:true}:{}), ...(o.cana?{ cana:true, n:o.n||1, acum:o.acum||0 }:{}) };
-  mapa("teletrabajo")[q] = s; mapa("teleCana")[q] = null; const e = (S.teleEstado||{})[q]; if(e) S.teleEstado[q] = null; if((S.teleCierre||{})[q]===hoy()) S.teleCierre[q] = "";
+  const s = { id, ini, tl:o.tl, pausado:0, pausa:0, tarea:(o.tarea||"").slice(0,80), paso:(o.paso||"").slice(0,80), cid:o.cid||"", modo, juntas:p.juntas, ya:0, esc:0, ...(o.mini?{mini:true}:{}), ...(o.cana?{ cana:true, n:o.n||(o.con&&o.con.n)||1, acum:o.acum||0 }:{}), par:o.par||(o.con&&(o.con.par||o.con.id))||id };
+  mapa("teletrabajo")[q] = s; mapa("teleCana")[q] = null; if((S.teleLlama||{})[q] && S.teleLlama[q].id!==s.par) S.teleLlama[q] = null; const e = (S.teleEstado||{})[q]; if(e) S.teleEstado[q] = null; if((S.teleCierre||{})[q]===hoy()) S.teleCierre[q] = "";
   if(o.con){ Object.assign(s, { ini:o.con.ini, pausado:o.con.pausado||0, pausa:o.con.pausa||0 }); s.ya = focoMs({...s, ya:0}); s.juntas = true; if(s.pausa){ s.pausado += Date.now()-s.pausa; s.pausa = 0; } }
-  else if(p.juntas && !o.mini && sesion(otra(q))?.id!==o.sigue){ S.teleInvita = { id, de:q, ini, fin:Math.round(finDe(s)), min:fases(s).filter(f=>f.k==="f").reduce((a,f)=>a+f.m,0) };
+  else if(p.juntas && !o.mini && !o.callada && sesion(otra(q))?.id!==o.sigue){ S.teleInvita = { id, de:q, ini, fin:Math.round(finDe(s)), min:fases(s).filter(f=>f.k==="f").reduce((a,f)=>a+f.m,0) };
     if(!sesion(otra(q))) avisa(otra(q), `🪑 ${q} se pone a trabajar`, "Tienes sitio a su lado, si te apetece"); }
-  if(o.con) avisa(otra(q), `💞 ${q} se ha sentado a tu lado`, "Descansáis a la vez");
-  txt = ""; cidSel = ""; panel = null; ponCara("vigila", 25000); relojOK = null; sonar("abrir"); toca(s); if(p.lluvia) lluvia(true); abre();
+  if(o.con && !o.callada) avisa2(otra(q), `💞 ¡${q} SE HA SENTADO A TU LADO!`, "¡Equipo completo! Acabáis a la vez y descansáis a la vez");
+  txt = ""; cidSel = ""; panel = null; ponCara("vigila", 25000); relojOK = null; sonar("abrir"); toca(s); if(p.lluvia) lluvia(true); abre(); if(s.cana && brava(s)){ ponCara("vigila", 25000, alAzar(VOCES.salida)); capa(true); salida(o.con||o.callada?"¡Las dos!":""); }
 }
 function pideGesto(tarea, sigue){ // el primer paso, ridículo de pequeño
   if(!tarea){ sigue(""); return; } window._ttGesto = v => { cerrar(); sigue((v||"").trim()); };
@@ -334,7 +435,7 @@ function pideGesto(tarea, sigue){ // el primer paso, ridículo de pequeño
     <form onsubmit="event.preventDefault();_ttGesto(document.getElementById('ttGe').value)"><input id="ttGe" maxlength="80" placeholder="O escribe el tuyo"><div class="row"><button type="button" class="ghost" onclick="_ttGesto('')">Sin gesto, ya</button><span class="grow"></span><button>Empezar</button></div></form>`);
 }
 const queToca = ()=>{ const q = yoQ(), l = (S.teleLinea||{})[q], c = cidSel && cosas(q).find(x=>x.id===cidSel); const t = txt.trim(); if(c && (!t || t===c.t)) return { tarea:c.t, cid:c.id }; if(t) return { tarea:t, cid:"" }; return l ? { tarea:l.tarea||l.t, cid:l.cid||"", paso:l.tarea?l.t:"" } : { tarea:"", cid:"" }; };
-const arranca = (tl, mini, cana)=>{ if(!yoQ()){ elegirPersona(); return; } const x = queToca(), va = paso => empieza({ tl, mini, cana, ...x, paso }); x.paso ? va(x.paso) : pideGesto(x.tarea, va); };
+const arranca = (tl, mini, cana)=>{ if(!yoQ()){ elegirPersona(); return; } const x = queToca(), va = paso => empieza({ tl, mini, cana, ...x, paso }); x.paso || cana ? va(x.paso) : pideGesto(x.tarea, va); };
 window.TT5 = ()=>arranca("f5", true);
 window.TTempezar = ()=>{ const p = PREF(); arranca(arma(p.f, p.d, p.r), false); };
 window.TTcana = ()=>arranca("f"+PREF().m, false, true);
@@ -443,34 +544,39 @@ function tresCosas(q){
     ${c.map(x=>{ const h = hecha(x), r = realDe(x); return `<div class="tt-cosa${h?" ya":""}"><button class="check${h?" done":""}" aria-label="${h?"Hecha":"Marcar como hecha"}: ${esc(x.t)}" onclick="TThecha('${x.id}')"></button><div class="grow"><b>${esc(x.t)}</b>${h?`<small>${r?hm(r)+" de trabajo":"Hecho"}</small>`:`<div class="tt-est"><small>${r?`llevas ${hm(r)} · `:""}¿Cuánto crees?</small>${[15,30,60,120].map(m=>`<button class="${x.est===m?"on":""}" onclick="TTest('${x.id}',${m})">${m<60?m+"'":m/60+" h"}</button>`).join("")}</div>`}</div>${h?"":`<button class="tt-ir" onclick="TTelige('${x.id}')">Empezar</button>`}<button class="ghost tt-qx" aria-label="Quitar ${esc(x.t)}" onclick="TTquita('${x.id}')">✕</button></div>`; }).join("")}
     ${c.length<3?`<form class="row tt-add" onsubmit="event.preventDefault();TTnueva()"><input id="ttCosa" maxlength="80" placeholder="${c.length?"Otra más, si hace falta":"¿Qué haría que hoy fuera un buen día?"}"><button>+</button></form><button class="tt-txt2" onclick="TTdeTareas()">Traer de Tareas</button>`:`<small class="muted">Con tres basta.</small>`}</div>`;
 }
-const MODOS = [["guardia","Guardia","Si te sales 15 segundos, os grita a las dos."],["dormido","Móvil dormido","Lo bloqueas y te aviso al acabar."],["comp","Compañera","A tu lado. No cuenta nada."]];
+const MODOS = [["guardia","Guardia","Si te sales 15 segundos, tarjeta y grito a las dos."],["dormido","Móvil dormido","Lo bloqueas y te aviso al acabar."],["comp","Compañera","Sin gritos ni tarjetas, para un día tranquilo."]];
 let rondasAb = false; window.TTrondas = v => { rondasAb = v; };
 V.teletrabajo = () => {
   const q = yoQ(); if(!q) return `<div class="card">${ttDespacho({Vale:"libre",Achi:"libre"}, horas())}<p>Primero dime quién eres.</p><button onclick="elegirPersona()">Elegir</button></div>`;
   const o = otra(q), s = sesion(q), eo = estado(o), ey = estado(q), so = sesion(o), p = PREF(), h = horas(), T = ttTesoros(h), x = queToca(), l = (S.teleLinea||{})[q], pk = aparcados(), fin = cerrado(q), rq = racha(q), pr = propuesta(q), pi = pistas(q), hist = lista("teleLog").slice().reverse().slice(0,8);
   const mesa = `<div class="card tt-mesa">${escena()}<div class="tt-luces">${filaEstado("Vale")}${filaEstado("Achi")}</div>
-    ${so&&!s&&so.juntas&&!fin?`<button class="tt-sienta" onclick="TTsentarme()">Sentarme al lado de ${o}<small>${so.pausa?"Está en pausa":`Acabáis a la vez, a las ${hora(finDe(so))}`}</small></button>`:""}
     ${eo.k==="tarde"?`<button class="tt-sienta" onclick="TTgritar()">📣 Gritarle a ${o}<small>Se le ha acabado el descanso y no vuelve</small></button>`:""}
-    <div class="tt-acc"><button class="${ey.k==="reunion"?"on":""}" onclick="TTreunion()">🎧 ${ey.k==="reunion"?"Acabar reunión":"Reunión"}</button><button class="${ey.k==="libre"?"on":""}" onclick="TTlibre()"${s?" disabled":""}>🚪 Ven</button><button onclick="TTcarino()">💗 Mandar cariño</button><button onclick="TTatasco()">🆘 Atascada</button></div></div>`;
+    <div class="tt-acc"><button class="${ey.k==="reunion"?"on":""}" onclick="TTreunion()">🎧 ${ey.k==="reunion"?"Acabar reunión":"Reunión"}</button><button onclick="TTcana2()">📣 Meterle caña</button><button onclick="TTcarino()">💗 Mandar cariño</button><button onclick="TTatasco()">🆘 Atascada</button></div></div>`;
   if(fin) return mesa + `<div class="card tt-cerrado"><h2>Hoy ya está</h2><p>${minHoy(q)?`Has trabajado ${hm(minHoy(q))}. `:""}Mañana seguimos. Ahora, a vivir.</p><button class="sec" onclick="TTreabre()">Volver a abrir el día</button></div>` + viernes();
-  const cn = cana(q), inicia = cn ? `<div class="card tt-start"><h2>${{elige:"Tanda terminada",desc:"Descansando",vuelve:"Se acabó el descanso"}[canaF(cn)]}</h2><p class="tt-act">${canaF(cn)==="desc"?`Hasta las ${hora(cn.hasta)}`:canaF(cn)==="elige"?"¿Cuánto descanso quieres?":"¡A la silla, campeona!"}</p><button class="tt-go" onclick="TTabrir()">${canaF(cn)==="vuelve"?"¡Voy!":"Abrir"}</button></div>`
-    : s ? `<div class="card tt-start"><h2>${s.pausa?"En pausa":ey.k==="descanso"?"Descansando":"En marcha"}</h2><p class="tt-act">${esc(s.paso||s.tarea||"Un ratito de concentración")}</p><button class="tt-go" onclick="TTabrir()">${s.pausa?"Volver":"Abrir"}</button></div>`
-    : `<div class="card tt-start">${l&&!txt?`<div class="tt-reto"><small>Te quedaste en</small><b>${esc(l.t)}</b></div>`:""}
-      <input id="ttTarea" maxlength="80" placeholder="${l?"¿Otra cosa?":"¿Qué toca? (puedes dejarlo vacío)"}" value="${esc(txt)}" oninput="TTtxt(this.value)">
+  const cn = cana(q), li = !s && recibida(q), le = !s && !cn && !so && llamada(q), h0 = new Date().getHours(), mio = minDuelo(q), suyo = minDuelo(o), ns = p.modo==="comp";
+  const voz = li ? "¡QUE TE LLAMAN!" : cn ? {elige:"¿Cuánto descansas?",desc:"Respira. Pero poco.",vuelve:"¡SE ACABÓ EL RECREO!"}[canaF(cn)] : s ? s.pausa ? "¿Y esta pausa?" : "¿Qué haces aquí? ¡A LO TUYO!" : ns ? "Cuando quieras, empezamos" : so ? `¡${o} ya está sudando! ¿Y TÚ?` : suyo>mio+4 ? `${o} te saca ${hm(suyo-mio)}. ¡A LA SILLA!` : mio>=metaDe(q) ? "¡Meta cumplida! ¿Otra por orgullo?" : mio ? `Llevas ${hm(mio)}. ¡ESTO NO HA ACABADO!` : h0>=5 && h0<11 ? "¡Arriba! ¡Las campeonas madrugan!" : h0<16 && h0>=5 ? `¡Las ${h0} y a CERO! ¿A qué esperas?` : "¡Aún queda día para una tanda!";
+  const cab = `<div class="tt-ac">${ttEntrenadora(o, cn&&canaF(cn)==="desc"||ns||mio>=metaDe(q)&&!li?"contenta":s&&!s.pausa?"vigila":"grita")}<b>${voz}</b></div>`, abrirB = t => `<button class="tt-go" onclick="TTabrir()">${t}</button>`;
+  const cuerpo = cn ? `${canaF(cn)==="desc"?`<p class="tt-act">Descanso hasta las ${hora(cn.hasta)}</p>`:""}${li?mesaJuntas(q,o,s,so,cn):abrirB({elige:"Elegir descanso",desc:"Ver el reloj",vuelve:"¡VOY!"}[canaF(cn)])}`
+    : s ? `<p class="tt-act">${esc(s.paso||s.tarea||"Tanda en marcha")}</p>${abrirB(s.pausa?"¡VOLVER YA!":"Volver a la tanda")}`
+    : li || le ? mesaJuntas(q,o,s,so,cn)
+    : `${l&&!txt?`<div class="tt-reto"><small>Te quedaste en</small><b>${esc(l.t)}</b></div>`:""}
+      <input id="ttTarea" maxlength="80" placeholder="${l?"¿Otra cosa?":"¿Qué va a quedar HECHO?"}" value="${esc(txt)}" oninput="TTtxt(this.value)">
       <div class="tt-elige tt-dura">${[25,45,60,90,120].map(m=>`<button class="${p.m===m?"on":""}" aria-pressed="${p.m===m}" onclick="TTm(${m})"><b>${m<60?m:String(m/60).replace(".",",")}</b>${m<60?"min":"h"}</button>`).join("")}</div>
-      <button class="tt-go tt-cana" onclick="TTcana()">🔥 Empezar, hasta las ${hora(Date.now()+p.m*MIN)}</button><small class="tt-sub">Al acabar eliges el descanso, y luego otra tanda.</small>
+      <button class="tt-go tt-cana" onclick="TTcana()">🔥 ¡A TOPE hasta las ${hora(Date.now()+p.m*MIN)}!</button>${mesaJuntas(q,o,s,so,cn)}`;
+  const inicia = `<div class="tt-arena">${cab}${cuerpo}</div>`;
+  const ajustes = s||cn ? "" : `<div class="card tt-start"><h2>A tu manera</h2>
+      <div class="tt-modos">${MODOS.map(([k,n,t])=>`<button class="${p.modo===k?"on":""}" aria-pressed="${p.modo===k}" onclick="TTmodo('${k}')"><b>${n}</b><small>${t}</small></button>`).join("")}</div>
       <button class="tt-go2 tt-cinco" onclick="TT5()">¿Cuesta arrancar? Solo 5 minutos</button>
+      <label class="tt-man"><input type="checkbox" ${p.juntas?"checked":""} onchange="TTjuntas(this.checked)"><span>${o} se entera de cuándo trabajo</span></label>
       <details class="tt-rondas"${rondasAb?" open":""} ontoggle="TTrondas(this.open)"><summary>Rondas automáticas</summary>
       ${pr&&(pr.f!==p.f||pr.d!==p.d)?`<button class="tt-pro" onclick="TTritmo(${pr.f},${pr.d})">Te propongo ${pr.f} y ${pr.d}: es lo que más acabas</button>`:""}
       <div class="tt-rit">${[[25,5],[50,10]].map(([f,d])=>`<button class="${p.f===f&&p.d===d&&!masRitmo?"on":""}" onclick="TTritmo(${f},${d})"><b>${f} y ${d}</b></button>`).join("")}<button class="${masRitmo||!((p.f===25&&p.d===5)||(p.f===50&&p.d===10))?"on":""}" onclick="TTpropio()"><b>${!masRitmo&&!((p.f===25&&p.d===5)||(p.f===50&&p.d===10))?p.f+" y "+p.d:"A tu gusto"}</b></button></div>
       ${masRitmo?[["f","Trabajar",p.f+" min"],["d","Descansar",p.d+" min"]].map(num).join(""):""}${num(["r","Rondas",p.r])}
-      <button class="tt-go2" onclick="TTempezar()">Empezar, hasta las ${hora(Date.now()+totalMs({tl:arma(p.f,p.d,p.r)}))}</button></details>
-      <div class="tt-lab">¿Cómo quieres que te acompañe ${o}?</div><div class="tt-modos">${MODOS.map(([k,n,t])=>`<button class="${p.modo===k?"on":""}" aria-pressed="${p.modo===k}" onclick="TTmodo('${k}')"><b>${n}</b><small>${t}</small></button>`).join("")}</div>
-      <label class="tt-man"><input type="checkbox" ${p.juntas?"checked":""} onchange="TTjuntas(this.checked)"><span>${o} puede sentarse a mi lado</span></label></div>`;
-  return viernes() + mesa + inicia + tresCosas(q)
+      <button class="tt-go2" onclick="TTempezar()">Empezar, hasta las ${hora(Date.now()+totalMs({tl:arma(p.f,p.d,p.r)}))}</button></details></div>`;
+  return viernes() + inicia + duelo(q) + mesa + tresCosas(q) + ajustes
     + (pk.length?`<div class="card"><h2>Aparcado</h2>${pkHTML()}</div>`:"")
     + `<div class="card tt-desp"><h2>Vuestro despacho</h2><p><b>${hm(h*60)}</b> entre las dos. ${T.sig?`${T.tengo.length?"Lo siguiente es":"Lo primero será"} ${T.sig[2]}, dentro de ${hm(Math.max(1,(T.sig[0]-h)*60))}.`:"Lo tenéis todo. La planta sigue creciendo."}</p>${T.sig?`<div class="tt-bar"><i style="width:${Math.max(3,Math.min(100,(h-(T.tengo.slice(-1)[0]||[0])[0])/(T.sig[0]-(T.tengo.slice(-1)[0]||[0])[0])*100))}%"></i></div>`:""}
-      <p>${rq.n?`Llevas <b>${rq.n} ${rq.n>1?"días":"día"}</b> de trabajo ${rq.n>1?"seguidos":""}. Ni el finde ni los días libres la rompen.`:"Tu racha empieza con cinco minutos."}</p>
+      <p>${rq.n?`Llevas <b>${rq.n} ${rq.n>1?"días":"día"}</b> de trabajo${rq.n>1?" seguidos":""}. Ni el finde ni los días libres la rompen.`:"Tu racha empieza con cinco minutos."}</p>
       ${rq.falta && rq.falta>=dia(-14) && antesDe(q,rq.falta)?`<button class="tt-txt2" onclick="TTlibro('${rq.falta}')">¿Libraste el ${fechaCorta(rq.falta)}? Apúntalo y sigue la racha</button>`:""}${!((S.teleLibre||{})[q]||[]).includes(hoy()) && !minHoy(q)?`<button class="tt-txt2" onclick="TTlibro(hoy())">Hoy libro</button>`:""}
       ${pi.length?`<div class="tt-pis">${pi.map(t=>`<p>${t}</p>`).join("")}</div>`:""}</div>`
     + (!s&&!cn?`<button class="sec tt-cd" onclick="TTcierre()">🌙 Cerrar el día</button>`:"")
@@ -497,13 +603,13 @@ function pulso(){
       if(!d){ const t = s.ini+(s.pausado||0)+totalMs(s); acabar(true, Date.now()-t > 2*MIN); }
       else { const k = s.id+"|"+d.i;
         if(faseVista!==k){ const primera = !faseVista; faseVista = k; if(!primera && !document.hidden){ sonar(d.k==="d"?"exito":"racha"); if(d.k==="d") lluvia(false); else if(abierta && PREF().lluvia) lluvia(true); if(!abierta && !(typeof ocupada==="function" && ocupada())) abre(); } }
-        if(s.modo==="guardia" && d.k==="f" && !s.pausa){ const h = Math.floor(d.va/(d.m*MIN)*4), kh = k+h; if(h && hito!==kh && d.m>=20){ hito = kh; ponCara("orgullosa", 8000, h===2?"¡Mitad hecha! ¡No aflojes! 🔥":h===3?"¡Último empujón, dalo todo! 💪":"¡Primer cuarto! ¡Esto es calentar! ✨"); } else if(Date.now()>caraHasta) ponCara("vigila", 25000); }
+        if(s.modo==="guardia" && d.k==="f" && !s.pausa){ const h = Math.floor(d.va/(d.m*MIN)*4), kh = k+h; if(h && hito!==kh && d.m>=20){ hito = kh; ponCara("orgullosa", 8000, h===2?"¡Mitad hecha! ¡No aflojes! 🔥":h===3?"¡Último empujón, dalo todo! 💪":"¡Primer cuarto! ¡Esto es calentar! ✨"); } else if(Date.now()>caraHasta){ const x = d.va/(d.m*MIN); ponCara("vigila", 25000, alAzar(d.rest<5*MIN?VOCES.esprint:x<.1?VOCES.salida:x>.7?VOCES.fuerte:VOCES.medio)); } }
         despierta(!document.hidden && !s.pausa && d.k==="f" && !(s.modo==="dormido" && relojOK!==false)); } }
   }
   const c = cana(q), fc = c ? canaF(c) : ""; if(fc!==faseCana){ const antes = faseCana; faseCana = fc; if(fc==="vuelve" && antes && !document.hidden){ sonar("racha"); vibra(); if(!(typeof ocupada==="function" && ocupada())) abre(); } }
   if(abierta && !document.getElementById("tt")) quita(); // alguien la ha quitado desde fuera
-  capa(); barra(); if(!panel) reparte();
-  const kv = ["Vale","Achi"].map(p=>{ const e = estado(p); return e.k+(e.hasta?Math.round(e.hasta/MIN):""); }).join("|")+(cerrado(q)?"c":""); // la hora de fin solo cambia si de verdad cambia algo
+  enlaza(q); mesaDeAlLado(q); capa(); barra(); if(!panel) reparte();
+  const kv = ["Vale","Achi"].map(p=>{ const e = estado(p); return e.k+(e.hasta?Math.round(e.hasta/MIN):""); }).join("|")+(cerrado(q)?"c":"")+JSON.stringify([llamada("Vale"),llamada("Achi")]); // la hora de fin solo cambia si de verdad cambia algo
   if(kv!==claveV){ const p = claveV; claveV = kv; if(p && (vista==="teletrabajo"||vista==="inicio") && !abierta) pintarSeguro(); }
 }
 let huido = false;
@@ -513,7 +619,7 @@ document.addEventListener("visibilitychange", ()=>{ const s = mia();
 
 /* ---------- Inicio y "Más" ---------- */
 function tarjeta(){ // el semáforo de la puerta, solo si alguna está trabajando
-  const q = yoQ(); if(!q || cerrado(q)) return ""; const o = otra(q), eo = estado(o); if(eo.k==="fuera") return "";
+  const q = yoQ(); if(!q) return ""; const o = otra(q), eo = estado(o); if(!sesion(q) && recibida(q)) return `<button class="tt-puerta" onclick="ir('teletrabajo')"><i style="background:#e5484d"></i><span class="grow"><b>📣 ${o} te llama</b>Para teletrabajar juntas</span><em>¡Voy!</em></button>`; if(cerrado(q) || eo.k==="fuera") return "";
   return `<button class="tt-puerta" onclick="ir('teletrabajo')"><i style="background:${LUZ[eo.k][0]}"></i><span class="grow"><b>${o}</b>${textoEstado(eo)}</span><em>${ocupadaQ(o)?"Mejor luego":eo.k==="tarde"?"¡Tráela!":"Puedes entrar"}</em></button>`;
 }
 document.addEventListener("DOMContentLoaded", ()=>{
@@ -580,7 +686,21 @@ body.pl-abierto #ttBar{display:none}
 .tt-elige{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.tt-elige.tt-e4{grid-template-columns:repeat(4,1fr)}.tt .tt-elige button,.tt-elige button{display:flex;flex-direction:column;align-items:center;padding:11px 2px;border-radius:16px;font-size:12px;font-weight:600;border:2px solid transparent;box-shadow:none}.tt-elige b{font-family:Fredoka,system-ui;font-weight:600;font-size:21px;line-height:1.1}
 .tt .tt-elige button{background:rgba(255,255,255,.13);color:#fff}.tt .tt-elige button.on{background:#ffd36b;color:#2a1d4a}.tt-dura{margin-bottom:10px}.tt-dura button{background:#f5f0fa;color:#1e1528}.tt-dura button.on{border-color:#7c5cff;background:#efe9ff}
 .tt .tt-preg{font-family:Fredoka,system-ui;font-weight:600;font-size:21px;text-align:center;margin:8px 0 2px;color:#fff;text-transform:none;letter-spacing:0}.tt-q2{margin:4px 0}.tt .tt-pie{margin-top:auto}.tt .tt-que .tt-txt{color:#fff}
-html.oscuro .tt .tt-elige button.on{background:var(--x,#ffd36b);color:var(--x,#2a1d4a)}@media(max-height:700px){.tt-desc .tt-esce{max-width:210px!important}}
+@media(max-height:700px){.tt-desc .tt-esce{max-width:210px!important}}
+.tt-llam{margin:10px 14px 0;padding:14px;border-radius:18px;background:#f5f0fa;color:#1e1528;text-align:center}.tt-llam>b{font-family:Fredoka,system-ui;font-weight:600;font-size:20px}.tt-llam p{margin:4px 0 12px;font-size:14px;line-height:1.45}.tt-llega .tt-fbs{margin-bottom:4px}.tt-gestos button.on{outline:2px solid #7c5cff}.tt-linea-o .tt-txt{color:#fff}
+.tt-arena{position:relative;overflow:hidden;border-radius:26px;padding:16px;margin-bottom:14px;color:#fff;background:radial-gradient(120% 90% at 85% 0%,#ff5a3c,#c3185c 45%,#3a1050 100%)}.tt-arena::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 16px,transparent 16px 44px);pointer-events:none}.tt-arena>*{position:relative}
+.tt-ac{display:flex;align-items:center;gap:6px;margin:-4px 0 10px -6px}.tt-ac svg{width:132px;height:135px;flex:none}.tt-ac b{font-family:Fredoka,system-ui;font-weight:700;font-size:clamp(20px,6.4vw,27px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+.tt-arena input{width:100%;margin-bottom:10px}.tt-arena .tt-go{background:#ffd36b;color:#3a1050;font-weight:700;font-size:17px;box-shadow:0 5px 0 #0003}.tt-arena .tt-go:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}.tt-arena .tt-dura button{background:rgba(255,255,255,.16);color:#fff}.tt-arena .tt-dura button.on{background:#fff;color:#c3185c;border-color:#fff}
+.tt-arena .tt-sienta{width:100%;margin:10px 0 0;background:rgba(255,255,255,.18);color:#fff;border:0;box-shadow:none}.tt-arena .tt-act{color:#fff}.tt-arena .tt-llam{margin:0;background:rgba(0,0,0,.24);color:#fff}.tt-arena .tt-sec{background:rgba(255,255,255,.18);color:#fff;border:0}
+html.oscuro body .tt-arena .tt-go,html.oscuro body .tt .tt-elige button.on{background:var(--x1,#ffd36b);color:var(--x1b,#3a1050)}html.oscuro body .tt-arena .tt-dura button.on{background:var(--x2,#fff);color:var(--x2b,#c3185c);border-color:var(--x2,#fff)}html.oscuro body .tt-boc{background:var(--x2,#fff);color:var(--x3,#1e1528)}html.oscuro body .tt-arena{background:radial-gradient(120% 90% at 85% 0%,var(--x4,#e0452a),var(--x5,#a3134c) 45%,var(--x6,#2c0c3e) 100%)}
+.tt-df{display:flex;align-items:center;gap:10px;margin-bottom:9px}.tt-df b{width:42px;font-size:15px}.tt-df i{flex:1;height:20px;border-radius:8px;background:var(--vacio,#efe8f6);overflow:hidden}.tt-df u{display:block;height:100%;border-radius:8px;background:#7c5cff;transition:width .6s}.tt-df u.Achi{background:#f0508c}.tt-df em{font-style:normal;font-weight:700;font-size:13px;min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.tt-dt{margin:2px 0 4px;font-weight:700;font-size:15px}.tt-duelo .tt-numf{margin-bottom:10px}.tt-duelo .tt-numf small{display:block;font-size:12px;color:var(--muted)}.tt-duelo .tt-bar{margin:0}
+.tt.tt-brava::before{content:"";position:fixed;inset:0;max-width:none;background:radial-gradient(130% 85% at 50% 105%,#ff6a2b,#d3164f 42%,rgba(90,10,60,.55) 80%);opacity:var(--calor,.1);transition:opacity 1s linear;pointer-events:none}.tt.tt-brava>*{position:relative}.tt-brava .tt-arco{stroke:#ffd36b}
+.tt-esprint .tt-num b{animation:tt-pum 1s ease-in-out infinite}.tt-furia::before,.tt-alarma .tt-num b{animation:tt-pum2 .9s ease-in-out infinite}@keyframes tt-pum{50%{transform:scale(1.1)}}@keyframes tt-pum2{50%{opacity:.6}}.tt.tt-alarma{background:radial-gradient(120% 70% at 50% 0%,#e0522e,#5a1030 75%)}.tt-alarma .tt-arco{stroke:#ffd36b}
+.tt .tt-coach{width:154px;height:150px}.tt-coach{overflow:visible;clip-path:inset(-40px -60px 0 -40px)}
+#ttFlash{position:fixed;inset:0;z-index:9800;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#fff;background:rgba(195,24,92,.93);animation:tt-fl .18s ease-out}#ttFlash.num{background:rgba(26,8,34,.55)}#ttFlash.amarilla{background:rgba(255,206,58,.96);color:#33210a}#ttFlash.roja{background:rgba(214,24,38,.96)}
+#ttFlash b{font-family:Fredoka,system-ui;font-weight:700;font-size:clamp(44px,15vw,84px);line-height:.98;text-wrap:balance;overflow-wrap:anywhere;animation:tt-zas .32s cubic-bezier(.2,1.6,.4,1)}#ttFlash.num b{font-size:min(56vw,260px)}#ttFlash span{font-weight:700;font-size:18px;line-height:1.3;max-width:320px}@keyframes tt-fl{from{opacity:0}}@keyframes tt-zas{from{transform:scale(2.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){#ttFlash,#ttFlash b,.tt-esprint .tt-num b,.tt-furia::before,.tt-alarma .tt-num b{animation:none}}
 .tt-rondas{margin-top:14px;border-top:1px solid var(--line)}.tt-rondas summary{padding:13px 0;font-size:14px;font-weight:650;cursor:pointer;color:var(--ink2)}
 html.oscuro .tt.tt-dia{background:#17101f;color:#f4edf9}html.oscuro .tt-go2,html.oscuro .tt-ir{background:#33285a;color:#d3c7ff}html.oscuro .tt-txt2{color:#b9a8ff}
 </style>`);

@@ -46,9 +46,12 @@ const SONIDOS = {
   golpe:  () => { ruido(0, .12, {vol:.25, filtro:500, q:1.5}); nota(220, 0, .18, {tipo:"square", vol:.08, glide:.5}); },
   grabar1:() => { nota(880, 0, .12, {vol:.15}); nota(1320, .1, .15, {vol:.15}); },
   racha:  () => [DO, MI, SOL, DO2, MI2].forEach((f,i)=>nota(f, i*.07, .35, {vol:.17, tipo:"triangle", brillo:2})),
+  silbato:() => { for(let i=0;i<14;i++) nota(2350+(i%2)*190, i*.028, .045, {vol:.16, tipo:"square"}); for(let i=0;i<26;i++) nota(2350+(i%2)*190, .52+i*.028, .045, {vol:.18, tipo:"square"}); },
+  tic:    () => { nota(980, 0, .07, {vol:.2, tipo:"square"}); },
+  bocina: () => { [196, 247, 294].forEach(f=>nota(f, 0, .8, {vol:.14, tipo:"sawtooth"})); },
   jefe:   () => { [196, 262, 330, 392, 523].forEach((f,i)=>nota(f, i*.1, .5, {vol:.2, tipo:"sawtooth"})); [DO2, MI2, SOL2].forEach((f,i)=>nota(f, .6+i*.08, .6, {vol:.14, brillo:2})); }
 };
-const VIBRA = { toque:8, puntos:[12,40,12], monedas:[10,30,10], tarea:[15,30,25], exito:[20,50,20,50,40], amor:[40,80,40,80,120], envio:15, error:[40,40,40], racha:[15,40,15,40,15,40,60], golpe:[30,30,60], jefe:[60,60,60,60,200] };
+const VIBRA = { toque:8, puntos:[12,40,12], monedas:[10,30,10], tarea:[15,30,25], exito:[20,50,20,50,40], amor:[40,80,40,80,120], envio:15, error:[40,40,40], racha:[15,40,15,40,15,40,60], golpe:[30,30,60], silbato:[120,60,320], tic:25, bocina:[400,80,200], jefe:[60,60,60,60,200] };
 window.VSonido = tipo => { const p = pref(); try{ if(p.son && SONIDOS[tipo]) SONIDOS[tipo](); }catch(e){} try{ if(p.vib && VIBRA[tipo] && navigator.vibrate) navigator.vibrate(VIBRA[tipo]); }catch(e){} };
 
 /* Engancharse a lo que ya hace la app */

@@ -90,7 +90,7 @@ Al abrir la app aparece la nevera: toca una puerta para abrirla, arrastra para g
 ## Más secciones (botón "Más")
 
 - 🎲 **Juegos de pareja**: "¿Cuánto me conoces?" (una responde sobre sí misma en secreto, la otra adivina y la primera dice si acertó), "¿Quién es más probable?" (votan sin verse) y cartas de verdad o reto.
-- 💻 **Teletrabajo juntas**: tandas de trabajo en bucle (al acabar preguntan cuánto descanso y luego toca otra), avisos de entrenadora si os salís de la app, "Solo 5 minutos", rondas con descansos, tres cosas para hoy, pensamientos aparcados, cierre del día y un despacho común que crece con las horas. Los avisos con el móvil bloqueado los manda el servidor (publicar.py).
+- 💻 **Teletrabajo juntas**: "Teletrabajar juntas" (una llama, la otra dice que sí y el reloj empieza a la vez), tandas de trabajo en bucle (al acabar preguntan cuánto descanso y luego toca otra), una entrenadora que grita y saca tarjetas si os salís de la app, duelo del día con meta de horas, "Solo 5 minutos", rondas con descansos, tres cosas para hoy, pensamientos aparcados, cierre del día y un despacho común que crece con las horas. Los avisos con el móvil bloqueado los manda el servidor (publicar.py).
 - 🍽️ **¿Qué cenamos?**: propone recetas con lo que hay, priorizando lo que caduca pronto.
 - 🌠 **Lista de deseos**: de Vale, de Achi o de las dos; se puede reservar un deseo en secreto para regalarlo.
 - 💶 **Gastos de la casa**: un círculo por mes con las categorías y cómo cambian, gastos fijos, foto del ticket, cuenta común y quién le debe a quién.

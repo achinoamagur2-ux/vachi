@@ -66,8 +66,21 @@ window.ttDespacho = (est, horas, fijo) => {
     ${T.has("planta")?planta(horas):""}${hay("globo")}${hay("cafetera")}${hay("disco")}${hay("lampara")}${V[1]}${A[1]}
   </svg>`;
 };
+/* La otra, vestida de entrenadora. gesto: "grita" | "contenta" | "vigila" */
+window.ttEntrenadora = (q, gesto) => {
+  let m = "", fiesta = null; try{ m = modeloSVG(q, gesto==="contenta"?"celebra":gesto==="grita"?"triste":"normal"); }catch(_){} try{ fiesta = fiestaHoy(); }catch(_){}
+  const c = q==="Vale" ? "#7c5cff" : "#f0508c", g = gesto==="grita";
+  const cinta = fiesta ? "" : `<path d="M-41 -42 Q0 -62 41 -42 L40 -29 Q0 -48 -40 -29Z" fill="${c}"/><path d="M-41 -37 Q0 -57 41 -37" stroke="#fff" stroke-width="3.500" fill="none"/>`;
+  const furia = g ? `<path d="M-29 -15 L-9 -7 M29 -15 L9 -7" stroke="#2a1420" stroke-width="5" stroke-linecap="round"/><ellipse class="tt-boca" cx="0" cy="25" rx="13" ry="10" fill="#5b1022"/><path d="M-10 20 Q0 16 10 20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>` : "";
+  const mega = g ? `<g class="tt-mega" transform="translate(30 34) rotate(-14)"><path d="M0 -7 L44 -27 V27 L0 7Z" fill="#ffd36b"/><path d="M44 -27 q9 27 0 54z" fill="#e0a52e"/><rect x="-10" y="-8" width="12" height="16" rx="4" fill="#fff"/><path d="M12 8 l3 17 h9 l-3 -20z" fill="#e0407c"/><path d="M60 -16 l14 -8 M63 0 h17 M60 16 l14 8" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>` : "";
+  const pito = `<path d="M-19 62 L-4 92 M19 62 L4 92" stroke="${c}" stroke-width="4" fill="none"/><path d="M-11 90 h23 v7 h-7 a10 10 0 1 1 -16 0z" fill="#ffd36b"/><circle cx="-3" cy="102" r="3.500" fill="#7a5410"/>`;
+  return `<svg class="tt-coach ${gesto}" viewBox="-110 -112 220 225" aria-hidden="true">${m}${cinta}${furia}${pito}${mega}</svg>`;
+};
 document.head.insertAdjacentHTML("beforeend", `<style>
 .tt-esc-svg{display:block;width:100%;height:auto}
+.tt-boca{transform-box:fill-box;transform-origin:center;animation:tt-boca .32s ease-in-out infinite alternate}@keyframes tt-boca{to{transform:scale(.8,.45)}}
+.tt-coach.grita{animation:tt-grita .5s linear infinite}@keyframes tt-grita{25%{transform:rotate(-1.500deg)}75%{transform:rotate(1.500deg)}}
+@media(prefers-reduced-motion:reduce){.tt-boca,.tt-coach.grita{animation:none}}
 .tt-teclea{animation:tt-teclea 2.6s ease-in-out infinite}@keyframes tt-teclea{50%{transform:translateY(3px)}}
 .tt-mece{animation:tt-mece 4s ease-in-out infinite}@keyframes tt-mece{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 .tt-humo{animation:tt-humo 3s ease-in-out infinite}@keyframes tt-humo{0%{opacity:0;transform:translateY(4px)}50%{opacity:.7}100%{opacity:0;transform:translateY(-5px)}}

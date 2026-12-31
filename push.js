@@ -25,7 +25,7 @@ window.estadoNotificaciones = estado;
 const b64aBytes = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)), c=>c.charCodeAt(0));
 const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch(e){ return "" } };
 
-async function suscribir(forzar){
+async function suscribir(forzar, otraVez){
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   // Una vez al día, y al pulsar «Activar»: si la suscripción es de otra clave (servidor nuevo), no sirve y se hace otra
@@ -45,10 +45,27 @@ async function suscribir(forzar){
   if(forzar || localStorage.getItem("vachi-push")!==marca){
     const r = await fetch(SERVIDOR+"/suscribir",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hogar:HOGAR,quien:yo,sub:sub.toJSON(),tz:tz()})});
     if(!r.ok) throw new Error("servidor "+r.status);
+    // el servidor sabe que a esta suscripción ya no le llega nada (pasa en el iPhone, que la sigue dando por buena): se hace otra
+    const j = await r.json().catch(()=>({})); if(j.muerta && !otraVez){ await sub.unsubscribe(); return suscribir(true, true); }
     localStorage.setItem("vachi-push", marca);
   }
   return sub;
 }
+
+/* Suscripción nueva de verdad y prueba de ida y vuelta. true = este móvil recibe avisos */
+let reparando = null;
+const repara = () => reparando = reparando || (async()=>{ try{
+    const {clave} = await (await fetch(SERVIDOR+"/clave")).json(); if(!clave) return false;             // sin servidor no se toca lo que hay
+    const reg = await navigator.serviceWorker.ready, vieja = await reg.pushManager.getSubscription(); if(vieja) await vieja.unsubscribe();
+    await suscribir(true);
+    const r = await fetch(SERVIDOR+"/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({hogar:HOGAR,para:yo,titulo:"🔔 Avisos al día",cuerpo:`Este móvil ya recibe los avisos de ${otra(yo)}`,tag:"vachi-prueba"})});
+    if(!r.ok || !(await r.json()).enviados) return false;
+    bien(); return true;
+  }catch(e){ return false; }finally{ reparando = null; } })();
+const bien = () => { S.avisoBien = {...(S.avisoBien||{}), [yo]:Date.now()}; localStorage.setItem(REV,"1"); guardar(); };
+const REV = "vachi-push-31dic";
+const noLlega = q => ((S.avisoFalla||{})[q]||0) > ((S.avisoBien||{})[q]||0);
+window.avisosNoLlegan = noLlega;
 
 window.activarNotificaciones = async function(){
   if(!yo){ elegirPersona(); return; }
@@ -60,7 +77,7 @@ window.activarNotificaciones = async function(){
   try{
     const p = await Notification.requestPermission();
     if(p!=="granted"){ toast("Sin permiso no puedo avisarte 🥺",3000); return; }
-    await suscribir(true);
+    if(!await repara()) await suscribir(true);
     const reg = await navigator.serviceWorker.ready;
     reg.showNotification("🔔 ¡Listo, "+yo+"!",{body:"Así te llegarán los avisos de "+otra(yo)+", aunque Vachi esté cerrada",icon:"icon-192.png",badge:"icon-192.png",tag:"vachi-prueba"});
     toast("🔔 Notificaciones activadas",3000); pintar();
@@ -106,8 +123,12 @@ const ultimos = {};
 function avisar(para, titulo, cuerpo, url, tag){
   if(!SERVIDOR || !para || para===yo) return;
   const k = tag+"|"+para+"|"+titulo; if(ultimos[k] && Date.now()-ultimos[k] < 8000) return; ultimos[k]=Date.now();
-  fetch(SERVIDOR+"/enviar",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,
-    body:JSON.stringify({hogar:HOGAR,para,titulo,cuerpo:cuerpo||"",url:url||"./",tag:tag||"vachi"})}).catch(()=>{});
+  // devuelve {ok} o {falla:"movil"|"red"}; si su móvil no está apuntado, se deja dicho para que se arregle al abrir Vachi
+  return fetch(SERVIDOR+"/enviar",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,
+    body:JSON.stringify({hogar:HOGAR,para,titulo,cuerpo:cuerpo||"",url:url||"./",tag:tag||"vachi"})}).then(async r=>{ if(!r.ok) return {falla:"red"}; const j = await r.json();
+      if(j.enviados!==0) return {ok:true};
+      if(j.moviles && (j.fallos||[]).every(x=>x<400 || x===429 || x>=500)) return {falla:"red"};   // Google o Apple saturados: el móvil está bien
+      if(!noLlega(para)){ S.avisoFalla = {...(S.avisoFalla||{}), [para]:Date.now()}; guardar(); } return {falla:"movil"}; }).catch(()=>({falla:"red"}));
 }
 window.avisarA = avisar;
 
@@ -153,6 +174,7 @@ if(SERVIDOR) window.activarAvisos = window.activarNotificaciones;
   window.avisosSuaves=function(){
     const a=base(), e=estado();
     if(yo && (e==="inactivo"||e==="ios-instalar")) a.unshift(["🔔",`Activa las notificaciones para enterarte cuando ${otra(yo)} te necesite`,"activarNotificaciones()"]);
+    if(yo && SERVIDOR && noLlega(otra(yo))) a.unshift(["🔕",`A ${otra(yo)} no le llegan los avisos. Que abra Vachi en su móvil y siga lo que le sale`,"ir('inicio')"]);
     return a;
   };
 })();
@@ -173,6 +195,26 @@ if(SERVIDOR && soporta() && Notification.permission==="granted" && yo){
   const alDia = () => navigator.serviceWorker.ready.then(()=>suscribir(false)).catch(()=>{});
   alDia(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) alDia(); });   // la app instalada puede pasar días sin recargarse
 }
+
+/* ---------- Este móvil no recibe avisos: arreglarlo solo o pedirlo una vez al día (Achi, 31 dic: a Vale no le llegaba nada) ---------- */
+let pedido = 0;
+async function revisa(){
+  if(!SERVIDOR || !yo || document.hidden || !navigator.onLine || reparando || (window.VachiEntrada && VachiEntrada.estado()==="fuera")) return;
+  const e = estado(), falla = noLlega(yo), t = (S.avisoFalla||{})[yo]||0;
+  if(soporta() && Notification.permission==="granted" && !(esIOS && !instalada())){
+    if((falla || !localStorage.getItem(REV)) && pedido!==(t||1)){ pedido = t||1; if(await repara()){ if(falla) toast(`🔔 Arreglado: ya te llegan los avisos de ${otra(yo)}`,4000); return; } if(falla) pide(e, true); }
+    return; }
+  if(e==="no-soporta") return;
+  if((falla && pedido!==t) || localStorage.getItem("vachi-push-pide")!==hoy()) pide(e, falla) && (pedido = t);
+}
+function pide(e, falla){
+  if(document.querySelector("dialog[open],#splash,#entrada,#tt") || (typeof ocupada==="function" && ocupada())) return false;
+  localStorage.setItem("vachi-push-pide", hoy()); const o = otra(yo);
+  if(e==="ios-instalar"){ instruccionesIOS(); return true; } if(e==="denegado"){ instruccionesDenegado(); return true; }
+  abrir(`<h3 style="margin-top:0">🔔 No te llegan los avisos</h3><p style="margin:0 0 14px">${falla?`${o} te ha llamado y tu móvil no se ha enterado.`:`Si ${o} te llama, este móvil no se entera.`} Se arregla con un toque y, si te pregunta, di que sí.</p><button style="width:100%" onclick="cerrar();activarNotificaciones()">Activar los avisos</button><button class="ghost" style="width:100%;margin-top:6px" onclick="cerrar()">Ahora no</button>`);
+  return true;
+}
+addEventListener("load",()=>{ setTimeout(revisa,5000); setInterval(revisa,8000); });
 
 const st=document.createElement("style");st.textContent=`
 .pasos-ios{margin:0;padding-left:20px;display:grid;gap:10px;font-size:.95rem;line-height:1.35}
