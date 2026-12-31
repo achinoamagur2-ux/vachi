@@ -209,6 +209,7 @@ function actriz(c, a, traje, reloj, pasada){
     capaCab(c,cab.rasgos, giro*7, a.my*2);
     const gx = cl(giro*1.1+a.mx*.5,-1.4,1.4);
     cejas(c,q,em[1]+(a.ab>.5?-1.5:0),em[2],gx); ojos(c,q,em[0],gx,a.my,a.parT<.13); boca(c,q,em[3],a.ab,gx);
+    if(a.cara) a.cara(c,gx,a);          // uvas-cine.js: mofletes llenos, gorrito y gafas de 2027
     gorro(c,t,reloj);
     if(a.emo==="miedo"){ c.fillStyle = "#8fd3ff"; const k = (reloj*1.3)%1; c.globalAlpha = 1-k; c.beginPath(); c.ellipse(46,-26+k*26,4,7,0,0,TAU); c.fill(); c.globalAlpha = 1; }
     if(a.emo==="enfado"){ c.strokeStyle = "#ff4f5e"; c.lineWidth = 4; c.stroke(P2("M40 -58 q2 8 -6 10 M46 -58 q-2 8 6 10 M40 -38 q2 -8 -6 -10 M46 -38 q-2 -8 6 -10")); }

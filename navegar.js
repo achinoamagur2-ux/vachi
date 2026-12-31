@@ -32,7 +32,7 @@ function llegada(){
   try{ if(vista==="inicio" || idx>0) history.replaceState({ vg:1, i:idx, v:vista }, "");
     else { history.replaceState({ vg:1, i:0, v:"inicio" }, ""); idx = 1; history.pushState({ vg:1, i:1, v:vista }, ""); } }catch(e){}
 }
-const CAPAS = ".pl,.avt,.tut,.cn-ov,.cn-mt,.hc,.jfe,.fi-compra,.fi-abrazo,.co-hito,.ent,.tm-victoria,#epViaje";
+const CAPAS = ".uv,.pl,.avt,.tut,.cn-ov,.cn-mt,.hc,.jfe,.fi-compra,.fi-abrazo,.co-hito,.ent,.tm-victoria,#epViaje";
 const PROPIAS = "#tt,#plnX,#plnE,#plnH,#trn"; // estas ya gestionan su propio "atrás"
 const capaDe = () => [...document.querySelectorAll("body>"+CAPAS.split(",").join(",body>"))].pop();
 function cerrarCapa(el){
@@ -73,7 +73,7 @@ const GRUPOS = [
   ["🏠","La casa",["limpieza","orden","armario","donde","recordatorios","gastos","hucha"]],
   ["🍳","Comer",["ruletaCena","menu","recetas"]],
   ["🗓️","Planes",["horario","calendario","cita","cine","fechas","viajes","deseos"]],
-  ["💞","Nosotras",["estamos","pregunta","corazones","rachas","musica","frases","recuerdos","capsula","logros","retos","resumen"]],
+  ["💞","Nosotras",["uvas","estamos","pregunta","corazones","rachas","musica","frases","recuerdos","capsula","logros","retos","resumen"]],
   ["🎲","Jugar y descubrir",["juegos","tiendita","tren","epocas","planeta","TUcatalogo","teletrabajo"]],
   ["⚙️","Ajustes",["Notificacion","elegirTema","ajustesSonido","verCopias"]]
 ];
@@ -81,7 +81,7 @@ const OTRAS = { // palabras con las que también se puede buscar cada sección
   limpieza:"limpiar zonas brillo fregar baño cocina visitas plan", orden:"ordenar zapatos ropa recoger rincones rutina", armario:"detergente lavadora lavados productos lejía", donde:"buscar llaves plano casa perdido cosas",
   recordatorios:"aviso alarma plantas", gastos:"dinero cuentas ticket pagar cuenta común euros", hucha:"ahorrar ahorro dinero", ruletaCena:"cena comer ideas qué cocino", menu:"cenas semana comida", recetas:"cocinar cocina plato",
   horario:"libre huecos planes eventos semana buscador radar gustos ayuda instagram", calendario:"eventos planes cuenta atrás", cita:"martes dados romántica", cine:"peli película serie netflix tele", fechas:"aniversario cumple cumpleaños días juntas", viajes:"mapa países pasaporte viajar", deseos:"regalo regalos",
-  estamos:"ánimo check-in diario emociones sueño", pregunta:"día", corazones:"amor tarro", rachas:"días seguidos fuego", musica:"canción canciones playlist", frases:"gracias graciosas", recuerdos:"fotos foto", capsula:"carta futuro", logros:"nivel trofeos", retos:"medallas semana", resumen:"semana domingo",
+  uvas:"nochevieja campanadas deseos año nuevo parra brindis", estamos:"ánimo check-in diario emociones sueño", pregunta:"día", corazones:"amor tarro", rachas:"días seguidos fuego", musica:"canción canciones playlist", frases:"gracias graciosas", recuerdos:"fotos foto", capsula:"carta futuro", logros:"nivel trofeos", retos:"medallas semana", resumen:"semana domingo",
   juegos:"jugar combate portera buceo trivia dibujar ruleta besos aventura entrevista sintonía", tiendita:"fichas armario ropa mascotas comprar", tren:"noche dormir mundo", epocas:"disfraz época pasado", planeta:"himno bandera leyes parlamento pasear", TUcatalogo:"guías diploma examen", teletrabajo:"concentrarme foco trabajar estudiar",
   Notificacion:"avisos push horas apagar silenciar", elegirTema:"modo oscuro claro tema", ajustesSonido:"vibración silencio", verCopias:"recuperar nube sincronizar copia" };
 const sinT = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
