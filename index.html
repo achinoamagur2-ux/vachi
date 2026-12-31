@@ -248,6 +248,8 @@ button:active::after{opacity:1;transition:0s}
 <script src="entrevista.js"></script>
 <script src="tren-datos.js"></script>
 <script src="tren-arte.js"></script>
+<script src="tren-trama-textos.js"></script>
+<script src="tren-trama.js"></script>
 <script src="tren.js"></script>
 <script src="epocas-arte.js"></script>
 <script src="epocas-retos.js"></script>
@@ -465,7 +467,7 @@ function darPuntos(quien, n, motivo, tipo){
   // racha diaria
   const h=hoy();
   if(S.racha.ultimo!==h){
-    const ayer=new Date();ayer.setDate(ayer.getDate()-1);
+    const ayer=new Date();ayer.setDate(ayer.getDate()-1); if(S.tren && S.tren.libre===fechaLocal(ayer) && S.racha.ultimo!==fechaLocal(ayer)) ayer.setDate(ayer.getDate()-1);
     S.racha.dias = (S.racha.ultimo===fechaLocal(ayer)) ? S.racha.dias+1 : 1;
     S.racha.ultimo=h;
   }
