@@ -78,7 +78,7 @@ const Son = (()=>{ let c = null, m = null, tac = 0, vel = 0, clima = null, base 
    (Achi, 28–30 dic) Cada destino con vídeo se ve como una película de una sola toma, con Vale, Achi y el invitado de muñecas de lana.
    VID[id] = versión de tren-video/<id>.mp4 (el viaje, con su sonido) y <id>-vagon.mp4 (el compartimento en bucle, de fondo mientras hablan).
    Un destino sin vídeo, o si el vídeo no arranca, usa el viaje dibujado de siempre. */
-const VID = {"bali":"74cb387e","valparaiso":"b8b0fe3a"};
+const VID = {"bali":"74cb387e","barcelona":"a5fa1a0f","lisboa":"7b4e7738","marrakech":"80de2f41","valparaiso":"b8b0fe3a"};
 const Pel = (()=>{ let v = null, b = null, id = "", us = [], bl = {}, on = false;
   const dir = (i,q="")=>`tren-video/${i}${q}.mp4?v=${VID[i]}`;
   const nuevo = (q,cl)=>{ const e = document.createElement("video"); e.className = "trn-vid "+cl; e.playsInline = true; e.setAttribute("playsinline",""); e.setAttribute("webkit-playsinline",""); e.preload = "auto"; e.disablePictureInPicture = true; e.src = bl[q] || dir(id,q); return e; };
