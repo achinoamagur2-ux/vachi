@@ -33,6 +33,7 @@ function volver(desp, antes, ahora){
     return out; }
   return clon(ahora);
 }
+window.ATconDeshacer = (html, fn) => barra(html, anota(fn));
 let ult = null, reloj = 0;
 const foto = () => { const o = {}; Object.keys(S).forEach(k=>{ if(k!=="actualizado") o[k] = J(S[k]); }); return o; };
 function cambios(f0){ const f1 = foto(), c = {}; new Set([...Object.keys(f0),...Object.keys(f1)]).forEach(k=>{ if(f0[k]!==f1[k]) c[k] = [f0[k], f1[k]]; }); return c; }
@@ -136,6 +137,7 @@ function entiende(texto){
       p = p.replace(/y\u2060/g,"y ").replace(/\u2060/g," ");
       let fx = fecha(p); if(fx && fx.resto && !p.startsWith(fx.resto) && (esVerbo(fx.resto) || DEBER.test(fx.resto))) p = fx.resto; else fx = null;   // "mañana ir al médico"
       const deb = DEBER.test(p), mio = /^(?:recu[eé]rdame|recordarme|acordarme)/i.test(p); p = p.replace(DEBER,"");
+      const din = window.GAdice && GAdice(p); if(din){ ctx = ""; out.push(din); return; }   // "12 euros de pizza"
       const prev = out[out.length-1];
       if(ACABO.test(p) || ACABO2.test(p)){ const c = cantidad(p.replace(ACABO,"").replace(ACABO2,"")); ctx = "acabo"; out.push({ d:"acabo", n:c.n, cant:"" }); return; }
       if(FALTA.test(p)){ p = p.replace(FALTA,""); if(!esVerbo(p)) ctx = "compra"; }
@@ -166,10 +168,11 @@ const conocidoCompra = p => { const s = norm(sinArt(p)); return comida(s) || lim
 window.ATentiende = entiende;
 
 /* ===================== Mandar cada cosa a su sitio ===================== */
-const SITIOS = [["compra","🛒 A la compra"],["tarea","✅ Tarea"],["rec","⏰ Recordatorio"],["casa","🧊 Ya hay en casa"],["acabo","🔴 Se acabó"],["nada","✕ No apuntar"]];
+const SITIOS = [["compra","🛒 A la compra"],["tarea","✅ Tarea"],["rec","⏰ Recordatorio"],["casa","🧊 Ya hay en casa"],["acabo","🔴 Se acabó"],["gasto","💶 Gasto"],["entra","💰 Entra en la cuenta"],["nada","✕ No apuntar"]];
 const enNevera = n => S.nevera.find(i=>norm(i.nombre)===norm(n)) || S.nevera.find(i=>mismo(i.nombre,n));
 const pendiente = n => S.compras.find(c=>!c.hecho && mismo(c.nombre,n));
 function coloca(o){ // devuelve "ya" si ya estaba
+  if(o.monto){ if(o.d==="gasto"||o.d==="entra") return GAcoloca(o); o = { ...o, cant:"" }; }
   if(o.d==="tarea"){ if(S.tareas.some(t=>!tareaHecha(t) && norm(t.titulo).replace(/\b(el|la|los|las) /g,"")===norm(o.n).replace(/\b(el|la|los|las) /g,""))) return "ya";
     S.tareas.push({ id:uid(), titulo:o.n, puntos:5, repite:o.rep&&/diaria|semanal/.test(o.rep)?o.rep:"una vez", para:o.para||"Ambas", hechoEn:null, por:null }); return; }
   if(o.d==="rec"){ (S.recordatorios = S.recordatorios||[]).push({ id:uid(), titulo:o.n, proxima:o.f||sumarDias(1), emoji:"⏰", rep:o.rep==="semana"?"semana":"una", n:3, para:o.para||"Ambas", de:yo }); return; }
@@ -186,7 +189,7 @@ function coloca(o){ // devuelve "ya" si ya estaba
 }
 const lista = l => l.length<2 ? l.join("") : l.slice(0,-1).join(", ")+" y "+l[l.length-1];
 const dia = f => { const k = diasHasta(f); return k===0?"hoy":k===1?"mañana":new Date(f+"T12:00").toLocaleDateString("es",{weekday:"short",day:"numeric",month:"short"}); };
-const EMO = { compra:"🛒", tarea:"✅", rec:"⏰", casa:"🧊", acabo:"🔴" };
+const EMO = { compra:"🛒", tarea:"✅", rec:"⏰", casa:"🧊", acabo:"🔴", gasto:"💶", entra:"💰" };
 
 let borrador = "", fijos = {}, items = [], voz = null, cuenta = 0;
 const calcula = t => entiende(t).map(o=>fijos[o.k] ? { ...o, d:fijos[o.k], f:o.f || (fijos[o.k]==="rec" ? sumarDias(1) : undefined) } : o);
@@ -194,7 +197,7 @@ function pinta(){ const l = $id("atL"), g = $id("atOk"); if(!l) return; items = 
   const t = $id("atT"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight+2, 190)+"px";
   const n = items.filter(o=>o.d!=="nada").length;
   l.innerHTML = items.map((o,i)=>`<div class="at-it${o.d==="nada"?" no":""}"><span class="at-e">${o.d==="compra"||o.d==="casa"||o.d==="acabo" ? (limpieza(o.n)?"🧴":emojiDe(o.n)==="🍱"?"🛒":emojiDe(o.n)) : EMO[o.d]||"✕"}</span><span class="grow"><b>${esc(o.n)}</b>${o.d==="rec"?`<small>${dia(o.f)}, aviso a las 9:00</small>`:o.cant&&o.d!=="tarea"?`<small>${esc(o.cant)}</small>`:o.para&&o.para!=="Ambas"?`<small>Para ${esc(o.para)}</small>`:""}</span>
-    <select aria-label="Dónde va ${esc(o.n)}" onchange="ATmueve(${i},this.value)">${SITIOS.map(([k,t])=>`<option value="${k}"${k===o.d?" selected":""}>${t}</option>`).join("")}</select></div>`).join("");
+    <select aria-label="Dónde va ${esc(o.n)}" onchange="ATmueve(${i},this.value)">${SITIOS.filter(([k])=>o.monto||(k!=="gasto"&&k!=="entra")).map(([k,t])=>`<option value="${k}"${k===o.d?" selected":""}>${t}</option>`).join("")}</select></div>`).join("");
   g.disabled = !n; g.querySelector("span").textContent = n>1 ? `Apuntar ${n} cosas` : "Apuntar"; }
 window.ATmueve = (i,d) => { para(); fijos[items[i].k] = d; pinta(); };
 window.ATescribe = v => { para(); borrador = v; pinta(); };

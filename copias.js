@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", ()=>{ const g0 = window.guardar; i
 
 const nombreDe = i => i && (i.nombre || i.titulo || i.texto || i.pregunta || i.que || i.titulo1 || i.desc) || "";
 const NOMBRES = { compras:"🛒 Compras", nevera:"🧊 Nevera", tareas:"✅ Tareas", metas:"🚩 Metas", lugares:"🗺️ Viajes", eventos:"📅 Planes", fechas:"⏳ Fechas", recetas:"📖 Recetas",
-  cosas:"🗝️ ¿Dónde está?", recordatorios:"⏰ Recordatorios", frases:"💬 Frases", canciones:"🎵 Canciones", huchas:"🐷 Huchas", capsulas:"💌 Cápsulas", gastos:"💶 Gastos", gastosFijos:"🔁 Gastos fijos" };
+  cosas:"🗝️ ¿Dónde está?", recordatorios:"⏰ Recordatorios", frases:"💬 Frases", canciones:"🎵 Canciones", huchas:"🐷 Huchas", capsulas:"💌 Cápsulas", gastos:"💶 Gastos", gastosFijos:"🔁 Gastos fijos", trabajos:"💼 Trabajos", gastosPlan:"📌 Gastos que vienen", catsGasto:"🏷️ Categorías de gasto" };
 /* lo que hay en la copia y ya no está ahora (por id) */
 function faltan(copia){
   const out = [];

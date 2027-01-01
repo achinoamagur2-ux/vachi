@@ -93,7 +93,7 @@ Al abrir la app aparece la nevera: toca una puerta para abrirla, arrastra para g
 - 💻 **Teletrabajo juntas**: "Teletrabajar juntas" (una llama, la otra dice que sí y el reloj empieza a la vez), tandas de trabajo en bucle (al acabar preguntan cuánto descanso y luego toca otra), una entrenadora que grita y saca tarjetas si os salís de la app, duelo del día con meta de horas, "Solo 5 minutos", rondas con descansos, tres cosas para hoy, pensamientos aparcados, cierre del día y un despacho común que crece con las horas. Los avisos con el móvil bloqueado los manda el servidor (publicar.py).
 - 🍽️ **¿Qué cenamos?**: propone recetas con lo que hay, priorizando lo que caduca pronto.
 - 🌠 **Lista de deseos**: de Vale, de Achi o de las dos; se puede reservar un deseo en secreto para regalarlo.
-- 💶 **Gastos de la casa**: un círculo por mes con las categorías y cómo cambian, gastos fijos, foto del ticket, cuenta común y quién le debe a quién.
+- 💶 **Nuestro dinero**: saldo de la cuenta común, lo que pone cada una, lo que ganáis trabajando y lo que os deben. En Gastos, un círculo por mes con las categorías y cómo cambian, gastos fijos, foto del ticket, cuenta común y quién le debe a quién.
 - 📅 **Calendario** con cuenta atrás para citas, aniversarios y viajes.
 - 🌡️ **Termómetro del ánimo** diario, 🏅 **retos semanales con medallas**, 🥦 **comida salvada**.
 - 🎙️ **Notas de voz** (hasta 20 s, se guardan las 4 últimas) y 📸 **cápsula de recuerdos** que se desbloquea con puntos.
